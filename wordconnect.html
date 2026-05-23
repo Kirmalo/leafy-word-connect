@@ -4441,10 +4441,10 @@ function showWordOfTheDay(){
   const wotd=getWOTD();
   const today=todayStr();
   const found=PD.dailyDone[today+'_wotd'];
-  // How many extra letters has the player peeked at today (beyond the always-visible first)
+  // Guard: wotdReveals may be absent on saves pre-dating this feature
+  if(!PD.wotdReveals) PD.wotdReveals={};
+  const PEEK_COST=25, PEEK_PENALTY=10;
   const peeks=PD.wotdReveals[today]||0;
-  const PEEK_COST=25;      // coins per peek
-  const PEEK_PENALTY=10;   // reward reduction per peek
   const effectiveReward=Math.max(wotd.reward - peeks*PEEK_PENALTY, Math.round(wotd.reward*0.4));
   const maxPeeks=wotd.word.length-2; // always keep at least 1 mystery letter
 
@@ -4453,46 +4453,59 @@ function showWordOfTheDay(){
   card.id='wotd-card';
   card.style.cssText='width:calc(100% - 28px);margin:6px 14px;background:linear-gradient(135deg,rgba(26,42,80,0.9),rgba(10,18,40,0.9));border:1.5px solid rgba(100,140,255,0.35);border-radius:20px;padding:14px 16px;position:relative;overflow:hidden;';
 
-  // Letter tiles — first letter always revealed; extras revealed by peeks
-  const revealedCount = 1 + peeks; // first always shown + peeked
-  const tiles = [...wotd.word].map((ch, i) => {
-    if (found) {
-      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;margin:1px;border-radius:6px;background:rgba(20,100,40,0.8);border:1px solid rgba(61,179,88,0.5);font-family:Cinzel,serif;font-size:14px;font-weight:700;color:#7aff9a;">${ch}</span>`;
-    } else if (i < revealedCount) {
-      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;margin:1px;border-radius:6px;background:rgba(90,55,0,0.85);border:1px solid rgba(232,184,75,0.55);font-family:Cinzel,serif;font-size:14px;font-weight:700;color:#ffd060;">${ch}</span>`;
+  // ── Build letter tiles using DOM to avoid nested-template-literal edge cases
+  const revealedCount=1+peeks;
+  let tilesHTML='';
+  for(let i=0;i<wotd.word.length;i++){
+    const ch=wotd.word[i];
+    if(found){
+      tilesHTML+=`<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;margin:1px;border-radius:6px;background:rgba(20,100,40,0.8);border:1px solid rgba(61,179,88,0.5);font-family:Cinzel,serif;font-size:14px;font-weight:700;color:#7aff9a;">${ch}</span>`;
+    } else if(i<revealedCount){
+      tilesHTML+=`<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;margin:1px;border-radius:6px;background:rgba(90,55,0,0.85);border:1px solid rgba(232,184,75,0.55);font-family:Cinzel,serif;font-size:14px;font-weight:700;color:#ffd060;">${ch}</span>`;
     } else {
-      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;margin:1px;border-radius:6px;background:rgba(30,40,70,0.7);border:1px solid rgba(100,140,255,0.2);font-size:11px;color:rgba(180,200,255,0.25);">·</span>`;
+      tilesHTML+='<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;margin:1px;border-radius:6px;background:rgba(30,40,70,0.7);border:1px solid rgba(100,140,255,0.2);font-size:11px;color:rgba(180,200,255,0.25);">·</span>';
     }
-  }).join('');
+  }
 
-  // Teaser clue: first 5 words of meaning, always visible (gives domain without spoiling)
-  const meaningWords = wotd.meaning.split(' ');
-  const teaser = meaningWords.slice(0,5).join(' ') + (meaningWords.length > 5 ? '…' : '');
-  const clueText = found ? wotd.meaning : teaser;
+  // ── Teaser: first 5 words of meaning (gives domain context without spoiling the answer)
+  const meaningWords=wotd.meaning.split(' ');
+  const teaser=meaningWords.slice(0,5).join(' ')+(meaningWords.length>5?'…':'');
+  const clueText=found?wotd.meaning:teaser;
+  const clueStyle='font-size:11px;line-height:1.5;margin-top:2px;color:rgba(180,200,255,'+(found?'0.75':'0.5')+');font-style:'+(found?'normal':'italic')+';';
 
-  // Peek button (hidden once found or max peeks used)
-  const showPeek = !found && peeks < maxPeeks;
-  const peekBtn = showPeek
-    ? `<button onclick="peekWOTDLetter()" style="margin-top:10px;background:rgba(232,184,75,0.15);border:1px solid rgba(232,184,75,0.4);border-radius:10px;padding:5px 12px;color:#ffd060;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;"><span>💡 Peek +1 letter</span><span style="opacity:0.7;">· ${PEEK_COST}🪙${peeks>0?' (reward −'+PEEK_PENALTY+'🪙)':''}</span></button>`
+  // ── Peek button
+  const peekHTML=(!found&&peeks<maxPeeks)
+    ? '<button onclick="peekWOTDLetter()" style="margin-top:10px;background:rgba(232,184,75,0.15);border:1px solid rgba(232,184,75,0.4);border-radius:10px;padding:5px 12px;color:#ffd060;font-size:11px;font-weight:700;cursor:pointer;">'+
+      '💡 Peek +1 letter &nbsp;·&nbsp; '+PEEK_COST+'🪙'+(peeks>0?' (reward −'+PEEK_PENALTY+'🪙)':'')+'</button>'
     : '';
 
-  // Reward badge
-  const rewardBadge = found
-    ? `<div style="font-size:22px;text-align:center;">✅</div><div style="font-size:10px;color:var(--gold);font-weight:700;text-align:center;">+${effectiveReward}🪙 earned</div>`
-    : `<div style="font-size:10px;color:rgba(255,255,255,0.35);text-align:center;line-height:1.5;">${wotd.word.length} letters<br><span style="color:var(--gold);font-weight:700;">${effectiveReward}🪙${peeks>0?'<br><span style="color:rgba(255,180,60,0.6);font-size:9px;">−'+peeks*PEEK_PENALTY+' from peeks</span>':''}</span></div>`;
+  // ── Reward badge (right column)
+  let badgeHTML;
+  if(found){
+    badgeHTML='<div style="font-size:22px;text-align:center;">✅</div><div style="font-size:10px;color:var(--gold);font-weight:700;text-align:center;">+'+effectiveReward+'🪙 earned</div>';
+  } else {
+    badgeHTML='<div style="font-size:10px;color:rgba(255,255,255,0.35);text-align:center;line-height:1.8;">'+
+      wotd.word.length+' letters<br><span style="color:var(--gold);font-weight:700;">'+effectiveReward+'🪙</span>'+
+      (peeks>0?'<br><span style="color:rgba(255,180,60,0.6);font-size:9px;">−'+(peeks*PEEK_PENALTY)+' from peeks</span>':'')+
+      '</div>';
+  }
 
-  card.innerHTML=`
-    <div style="font-size:10px;color:rgba(100,160,255,0.8);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px;">📖 Word of the Day</div>
-    <div style="display:flex;align-items:flex-start;gap:12px;">
-      <div style="flex:1;">
-        <div style="display:flex;flex-wrap:wrap;gap:0;margin-bottom:8px;">${tiles}</div>
-        <div style="font-size:11px;color:rgba(180,200,255,${found?'0.75':'0.5'});line-height:1.5;font-style:${found?'normal':'italic'};">${clueText}</div>
-        ${!found?`<div style="font-size:10px;color:rgba(130,160,255,0.4);margin-top:4px;">Find it in any puzzle to earn ${effectiveReward}🪙</div>`:''}
-        ${peekBtn}
-      </div>
-      <div style="flex-shrink:0;padding-top:2px;">${rewardBadge}</div>
-    </div>`;
-  document.getElementById('login-strip')?.after(card);
+  card.innerHTML=
+    '<div style="font-size:10px;color:rgba(100,160,255,0.8);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px;">📖 Word of the Day</div>'+
+    '<div style="display:flex;align-items:flex-start;gap:12px;">'+
+      '<div style="flex:1;min-width:0;">'+
+        '<div style="display:flex;flex-wrap:wrap;gap:0;margin-bottom:6px;">'+tilesHTML+'</div>'+
+        '<div style="'+clueStyle+'">'+clueText+'</div>'+
+        (found?'':'<div style="font-size:10px;color:rgba(130,160,255,0.4);margin-top:4px;">Find it in any puzzle to earn '+effectiveReward+'🪙</div>')+
+        peekHTML+
+      '</div>'+
+      '<div style="flex-shrink:0;padding-top:2px;">'+badgeHTML+'</div>'+
+    '</div>';
+
+  // Insert before login-strip so it's above the fold; fall back to after if strip missing
+  const strip=document.getElementById('login-strip');
+  if(strip) strip.before(card);
+  else document.getElementById('screen-home')?.appendChild(card);
 }
 
 function peekWOTDLetter(){
