@@ -2488,16 +2488,17 @@ function drawCrossword(){
     if(wd.dir==='H'){maxR=Math.max(maxR,wd.row);maxC=Math.max(maxC,wd.col+wd.word.length-1);}
     else{maxR=Math.max(maxR,wd.row+wd.word.length-1);maxC=Math.max(maxC,wd.col);}
   });
-  const rows=maxR+1,cols=maxC+1,PAD=4;
-  const W=cols*CELL+PAD*2,H=rows*CELL+PAD*2;
+  const rows=maxR+1,cols=maxC+1,PAD=4,BADGE_W=22;
+  const W=cols*CELL+PAD*2+BADGE_W,H=rows*CELL+PAD*2;
   cv.width=W;cv.height=H;
-  const maxW=Math.min(W,320);
+  const maxW=Math.min(W,342);
   cv.style.width=maxW+'px';
   cv.style.height=Math.round(maxW/W*H)+'px';
   const ctx=cv.getContext('2d');
   ctx.clearRect(0,0,W,H);
-  defs.forEach(wd=>{
+  defs.forEach((wd,wi)=>{
     const found=G.foundWords.has(wd.word);
+    const isTheme=wi===0; // first word is the theme word
     [...wd.word].forEach((letter,i)=>{
       const r=wd.dir==='H'?wd.row:wd.row+i;
       const c=wd.dir==='H'?wd.col+i:wd.col;
@@ -2510,6 +2511,8 @@ function drawCrossword(){
         ctx.fillStyle=cg;
       } else if(revealed){
         ctx.fillStyle='rgba(90,55,0,0.9)';
+      } else if(isTheme){
+        ctx.fillStyle='rgba(38,28,8,0.88)'; // warm gold-tinted for theme word
       } else {
         ctx.fillStyle='rgba(16,36,60,0.85)';
       }
@@ -2517,8 +2520,8 @@ function drawCrossword(){
       if(ctx.roundRect) ctx.roundRect(x+1,y+1,CELL-2,CELL-2,4);
       else{rRect(ctx,x+1,y+1,CELL-2,CELL-2,4);}
       ctx.fill();
-      // Border
-      ctx.strokeStyle=found?'rgba(61,179,88,0.5)':revealed?'rgba(232,184,75,0.5)':'rgba(255,255,255,0.07)';
+      // Border — theme word gets a subtle gold tint when unfound
+      ctx.strokeStyle=found?'rgba(61,179,88,0.5)':revealed?'rgba(232,184,75,0.5)':isTheme?'rgba(232,184,75,0.22)':'rgba(255,255,255,0.07)';
       ctx.lineWidth=1;
       ctx.beginPath();
       rRect(ctx,x+1,y+1,CELL-2,CELL-2,4);ctx.stroke();
@@ -2529,7 +2532,24 @@ function drawCrossword(){
         ctx.textAlign='center';ctx.textBaseline='middle';
         ctx.fillText(letter,x+CELL/2,y+CELL/2+1);
       }
+      // Theme-word left accent bar — gold 2px bar on left edge of first cell
+      if(isTheme&&!found&&i===0&&wd.dir==='H'){
+        ctx.fillStyle='rgba(232,184,75,0.5)';
+        ctx.fillRect(x+1,y+4,2,CELL-8);
+      }
     });
+    // Word length badge — small numeral pill to the right of each horizontal row
+    if(wd.dir==='H'){
+      const bx=PAD+(wd.col+wd.word.length)*CELL+3;
+      const by=PAD+wd.row*CELL+3;
+      const bw=BADGE_W-8,bh=CELL-6;
+      ctx.fillStyle=found?'rgba(16,72,32,0.75)':'rgba(14,28,48,0.7)';
+      rRect(ctx,bx,by,bw,bh,3);ctx.fill();
+      ctx.font=`700 9px Nunito,sans-serif`;
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle=found?'rgba(90,210,120,0.9)':'rgba(90,130,170,0.65)';
+      ctx.fillText(wd.word.length,bx+bw/2,by+bh/2+0.5);
+    }
   });
 }
 
@@ -2987,7 +3007,9 @@ function startLevel(wi,li,mode,isDaily){
   G.startTime=Date.now();
   G.wheelTheme=PD.settings?.theme||'leaf';
   document.getElementById('game-title').textContent=(isDaily?'🌞 ':'')+level.name;
-  document.getElementById('game-world').textContent=world.icon+' '+world.name;
+  const nTargets=G.wordDefs.length;
+  document.getElementById('game-world').textContent=`${world.icon} ${world.name} · Find ${nTargets} word${nTargets!==1?'s':''}`;
+
   document.getElementById('mode-pill').textContent=mode==='blitz'?'⚡ Blitz':mode==='zen'?'🧘 Zen':'Classic';
   document.getElementById('mode-pill').className='mode-pill'+(mode!=='classic'?' active':'');
   updateGameCoins();buildWheel();drawCrossword();updateProgBar();
