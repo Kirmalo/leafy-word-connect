@@ -1303,7 +1303,7 @@ function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(PD));}catch(e){
 let PD=load();
 const DEF={
   coins:500,xp:0,rank:0,dayStreak:0,lastPlay:'',lastClaim:'',claimDay:0,
-  completed:{},dailyDone:{},
+  completed:{},dailyDone:{},wotdReveals:{},
   powerups:{hint:3,shuffle:3,reveal:2,extra:2},
   totalWords:0,totalDone:0,encyclopedia:{},
   garden:{plots:[],spent:0},
@@ -4396,27 +4396,41 @@ function checkShowTutorial(){
   }
 }
 // ═══════════════════════════════════════════════════════════════
+// All words are 5-6 letters so they can be formed from a 6-letter puzzle wheel.
+// 7+ letter words (THICKET, BLOSSOM, SAPLING, FOLIAGE, VERDURE, PETRICHOR,
+// SOLSTICE, EQUINOX, COPPICE, DAPPLED) were removed — they can never be formed
+// from a 6-letter wheel and would be permanently unfindable.
 const WOTD_LIST=[
   {word:'ZENITH',meaning:'The highest point directly overhead',reward:150},
   {word:'AURORA',meaning:'Natural light display in polar skies',reward:150},
   {word:'NEBULA',meaning:'A cloud of gas and dust in outer space',reward:150},
   {word:'SERENE',meaning:'Calm, peaceful, and untroubled',reward:120},
-  {word:'ARBOR',meaning:'A shady garden shelter enclosed by trees',reward:110},
+  {word:'ARBOR', meaning:'A shady garden shelter enclosed by trees',reward:110},
   {word:'POLLEN',meaning:'Powder produced by flowers for fertilization',reward:120},
-  {word:'THICKET',meaning:'A dense group of bushes or trees',reward:160},
   {word:'MEADOW',meaning:'A field of grass used for hay or grazing',reward:120},
-  {word:'BLOSSOM',meaning:'A flower or a mass of flowers on a tree',reward:150},
-  {word:'DAPPLED',meaning:'Marked with spots or patches of light',reward:160},
-  {word:'SAPLING',meaning:'A young tree with a slender trunk',reward:150},
-  {word:'FOLIAGE',meaning:'The leaves of a plant or tree',reward:150},
-  {word:'ZEPHYR',meaning:'A soft gentle breeze',reward:160},
+  {word:'ZEPHYR',meaning:'A soft gentle breeze from the west',reward:160},
   {word:'SYLVAN',meaning:'Consisting of or associated with woods',reward:160},
-  {word:'VERDURE',meaning:'Lush green vegetation',reward:170},
-  {word:'PETRICHOR',meaning:'Earthy scent after rain on dry soil',reward:250},
-  {word:'SOLSTICE',meaning:'When sun is at maximum declination',reward:200},
-  {word:'EQUINOX',meaning:'When day and night are of equal length',reward:180},
-  {word:'COPPICE',meaning:'Woodland regularly cut back to ground',reward:180},
-  {word:'FALLOW',meaning:'Land plowed but left unseeded',reward:130},
+  {word:'FALLOW',meaning:'Land plowed but left unseeded to recover',reward:130},
+  {word:'FLORET',meaning:'A small flower in a clustered head',reward:140},
+  {word:'GARNET',meaning:'A deep red gemstone or mineral',reward:140},
+  {word:'CANOPY',meaning:'The upper leafy layer of a forest',reward:130},
+  {word:'FRONDS',meaning:'The feathery leaves of a fern or palm',reward:130},
+  {word:'SORREL',meaning:'A sour-tasting herb used in salads',reward:130},
+  {word:'VELVET',meaning:'Fabric with a short soft dense pile',reward:130},
+  {word:'GROTTO',meaning:'A small picturesque cave or cavern',reward:150},
+  {word:'CLOVER',meaning:'A small plant with three-part leaves',reward:120},
+  {word:'MALLOW',meaning:'A wildflower plant with pink blooms',reward:130},
+  {word:'RUSSET',meaning:'A reddish-brown colour like autumn leaves',reward:130},
+  {word:'LAUREL',meaning:'An evergreen shrub used to crown victors',reward:140},
+  {word:'CINDER',meaning:'A small piece of partly burned coal or wood',reward:130},
+  {word:'FENNEL',meaning:'A fragrant herb with feathery leaves',reward:120},
+  {word:'PASTEL',meaning:'A soft pale shade of colour',reward:120},
+  {word:'LICHEN',meaning:'A plant-like organism on rocks or bark',reward:150},
+  {word:'LUSTER',meaning:'A gentle glow or soft sheen on a surface',reward:130},
+  {word:'NETHER',meaning:'Lower in position; situated below',reward:140},
+  {word:'CORNET',meaning:'A small trumpet-shaped brass instrument',reward:130},
+  {word:'STARVE',meaning:'To suffer severely from lack of food',reward:130},
+  {word:'WINTER',meaning:'The coldest season of the year',reward:110},
 ];
 function getWOTD(){
   const d=new Date();
@@ -4425,28 +4439,87 @@ function getWOTD(){
 }
 function showWordOfTheDay(){
   const wotd=getWOTD();
-  const found=PD.dailyDone[todayStr()+'_wotd'];
+  const today=todayStr();
+  const found=PD.dailyDone[today+'_wotd'];
+  // How many extra letters has the player peeked at today (beyond the always-visible first)
+  const peeks=PD.wotdReveals[today]||0;
+  const PEEK_COST=25;      // coins per peek
+  const PEEK_PENALTY=10;   // reward reduction per peek
+  const effectiveReward=Math.max(wotd.reward - peeks*PEEK_PENALTY, Math.round(wotd.reward*0.4));
+  const maxPeeks=wotd.word.length-2; // always keep at least 1 mystery letter
+
   document.getElementById('wotd-card')?.remove();
   const card=document.createElement('div');
   card.id='wotd-card';
-  card.style.cssText='width:calc(100% - 28px);margin:6px 14px;background:linear-gradient(135deg,rgba(26,42,80,0.9),rgba(10,18,40,0.9));border:1.5px solid rgba(100,140,255,0.35);border-radius:20px;padding:14px 16px;cursor:pointer;transition:transform 0.15s;position:relative;overflow:hidden;';
-  card.innerHTML=`<div style="font-size:10px;color:rgba(100,160,255,0.8);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:6px;">📖 Word of the Day</div>
-    <div style="display:flex;align-items:center;gap:12px;">
+  card.style.cssText='width:calc(100% - 28px);margin:6px 14px;background:linear-gradient(135deg,rgba(26,42,80,0.9),rgba(10,18,40,0.9));border:1.5px solid rgba(100,140,255,0.35);border-radius:20px;padding:14px 16px;position:relative;overflow:hidden;';
+
+  // Letter tiles — first letter always revealed; extras revealed by peeks
+  const revealedCount = 1 + peeks; // first always shown + peeked
+  const tiles = [...wotd.word].map((ch, i) => {
+    if (found) {
+      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;margin:1px;border-radius:6px;background:rgba(20,100,40,0.8);border:1px solid rgba(61,179,88,0.5);font-family:Cinzel,serif;font-size:14px;font-weight:700;color:#7aff9a;">${ch}</span>`;
+    } else if (i < revealedCount) {
+      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;margin:1px;border-radius:6px;background:rgba(90,55,0,0.85);border:1px solid rgba(232,184,75,0.55);font-family:Cinzel,serif;font-size:14px;font-weight:700;color:#ffd060;">${ch}</span>`;
+    } else {
+      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;margin:1px;border-radius:6px;background:rgba(30,40,70,0.7);border:1px solid rgba(100,140,255,0.2);font-size:11px;color:rgba(180,200,255,0.25);">·</span>`;
+    }
+  }).join('');
+
+  // Teaser clue: first 5 words of meaning, always visible (gives domain without spoiling)
+  const meaningWords = wotd.meaning.split(' ');
+  const teaser = meaningWords.slice(0,5).join(' ') + (meaningWords.length > 5 ? '…' : '');
+  const clueText = found ? wotd.meaning : teaser;
+
+  // Peek button (hidden once found or max peeks used)
+  const showPeek = !found && peeks < maxPeeks;
+  const peekBtn = showPeek
+    ? `<button onclick="peekWOTDLetter()" style="margin-top:10px;background:rgba(232,184,75,0.15);border:1px solid rgba(232,184,75,0.4);border-radius:10px;padding:5px 12px;color:#ffd060;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;"><span>💡 Peek +1 letter</span><span style="opacity:0.7;">· ${PEEK_COST}🪙${peeks>0?' (reward −'+PEEK_PENALTY+'🪙)':''}</span></button>`
+    : '';
+
+  // Reward badge
+  const rewardBadge = found
+    ? `<div style="font-size:22px;text-align:center;">✅</div><div style="font-size:10px;color:var(--gold);font-weight:700;text-align:center;">+${effectiveReward}🪙 earned</div>`
+    : `<div style="font-size:10px;color:rgba(255,255,255,0.35);text-align:center;line-height:1.5;">${wotd.word.length} letters<br><span style="color:var(--gold);font-weight:700;">${effectiveReward}🪙${peeks>0?'<br><span style="color:rgba(255,180,60,0.6);font-size:9px;">−'+peeks*PEEK_PENALTY+' from peeks</span>':''}</span></div>`;
+
+  card.innerHTML=`
+    <div style="font-size:10px;color:rgba(100,160,255,0.8);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px;">📖 Word of the Day</div>
+    <div style="display:flex;align-items:flex-start;gap:12px;">
       <div style="flex:1;">
-        <div style="font-family:Cinzel,serif;font-size:22px;font-weight:700;color:#d0e8ff;letter-spacing:1px;">${found?wotd.word:'?'.repeat(wotd.word.length)}</div>
-        <div style="font-size:11px;color:rgba(180,200,255,0.6);margin-top:4px;line-height:1.5;">${found?wotd.meaning:'Find this word in any puzzle to reveal!'}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0;margin-bottom:8px;">${tiles}</div>
+        <div style="font-size:11px;color:rgba(180,200,255,${found?'0.75':'0.5'});line-height:1.5;font-style:${found?'normal':'italic'};">${clueText}</div>
+        ${!found?`<div style="font-size:10px;color:rgba(130,160,255,0.4);margin-top:4px;">Find it in any puzzle to earn ${effectiveReward}🪙</div>`:''}
+        ${peekBtn}
       </div>
-      <div style="text-align:center;flex-shrink:0;">${found?`<div style="font-size:22px;">✅</div><div style="font-size:10px;color:var(--gold);font-weight:700;">+${wotd.reward}🪙</div>`:`<div style="font-size:28px;opacity:0.6;">🔒</div><div style="font-size:10px;color:rgba(255,255,255,0.4);font-weight:700;">${wotd.reward}🪙</div>`}</div>
+      <div style="flex-shrink:0;padding-top:2px;">${rewardBadge}</div>
     </div>`;
-  card.onclick=()=>toast(found?`📖 ${wotd.word}: ${wotd.meaning}`:`Find "${wotd.word.charAt(0)}${'_'.repeat(wotd.word.length-1)}" in any puzzle!`,'gold',3500);
   document.getElementById('login-strip')?.after(card);
 }
+
+function peekWOTDLetter(){
+  const wotd=getWOTD();
+  const today=todayStr();
+  const peeks=PD.wotdReveals[today]||0;
+  const maxPeeks=wotd.word.length-2;
+  if(peeks>=maxPeeks){toast('All available letters revealed!','gold');return;}
+  if(PD.coins<25){toast('Not enough coins! 🪙','gold');return;}
+  addCoins(-25);
+  PD.wotdReveals[today]=(peeks+1);
+  save();
+  showWordOfTheDay();
+  const nextLetter=wotd.word[1+peeks]; // the letter just revealed
+  toast(`💡 Letter ${2+peeks} revealed: "${nextLetter}"  — find it in any puzzle!`,'gold',2500);
+}
+
 function checkWordOfTheDay(word){
   const wotd=getWOTD();
-  const key=todayStr()+'_wotd';
+  const today=todayStr();
+  const key=today+'_wotd';
   if(word===wotd.word&&!PD.dailyDone[key]){
-    PD.dailyDone[key]=true;addCoins(wotd.reward);addXP(wotd.reward/2);save();
-    toast(`🌟 WORD OF THE DAY: ${word}! +${wotd.reward}🪙`,'gold',4000);
+    const peeks=PD.wotdReveals[today]||0;
+    const PEEK_PENALTY=10;
+    const effectiveReward=Math.max(wotd.reward - peeks*PEEK_PENALTY, Math.round(wotd.reward*0.4));
+    PD.dailyDone[key]=true;addCoins(effectiveReward);addXP(effectiveReward/2);save();
+    toast(`🌟 WORD OF THE DAY: ${word}! +${effectiveReward}🪙`,'gold',4000);
     spawnParticles(25,window.innerWidth/2,window.innerHeight/2);
     showWordOfTheDay();
   }
