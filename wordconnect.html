@@ -3499,7 +3499,11 @@ function renderShop(){
         ctx.strokeStyle=th.selBorder;ctx.lineWidth=1.5;rRect(ctx,20,10,30,30,6);ctx.stroke();
         ctx.fillStyle=th.selLetter;ctx.font='bold 14px Cinzel,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('A',35,26);
         chip.appendChild(cv);
-        chip.innerHTML+=`<div class="theme-name">${id.charAt(0).toUpperCase()+id.slice(1)}</div>`;
+        // Use appendChild (not innerHTML+=) so the canvas is not destroyed
+        const lbl=document.createElement('div');
+        lbl.className='theme-name';
+        lbl.textContent=id.charAt(0).toUpperCase()+id.slice(1);
+        chip.appendChild(lbl);
         chip.onclick=()=>{
           PD.settings={...PD.settings,theme:id};save();
           G.wheelTheme=id;
