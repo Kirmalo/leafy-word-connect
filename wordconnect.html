@@ -3180,8 +3180,15 @@ function renderLevelSelect(wi){
     else if(done) body.innerHTML=`<div class="lv-num" style="color:var(--green3)">${li+1}</div><div class="lv-stars">${'⭐'.repeat(done)}</div>`;
     else body.innerHTML=`<div class="lv-num" style="color:var(--gold2)">${li+1}</div>`;
     tile.appendChild(body);
+    // Pulse animation on the "next" level (first incomplete level in this world)
+    const isNext=!locked&&!done&&(li===0||!!PD.completed[`${wi}_${li-1}`]);
+    if(isNext) tile.style.boxShadow='0 0 12px rgba(232,184,75,0.4)';
     setTimeout(()=>drawLvlTile(cv,state),10);
-    if(!locked) tile.onclick=()=>startLevel(wi,li,selectedMode,false);
+    if(locked){
+      tile.onclick=()=>{haptic('light');toast(`Complete Level ${li} first to unlock this one! 🔒`,'',2000);};
+    } else {
+      tile.onclick=()=>startLevel(wi,li,selectedMode,false);
+    }
     grid.appendChild(tile);
   });
   sec.appendChild(grid);cont.appendChild(sec);
