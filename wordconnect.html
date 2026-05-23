@@ -4449,17 +4449,23 @@ function checkWord(){
 // ═══════════════════════════════════════════════════════════════
 //  BOOT
 // ═══════════════════════════════════════════════════════════════
-// C10: save player name from first-launch prompt
+// C10: save player name from first-launch prompt (or settings name edit)
 function savePlayerName(){
   const input=document.getElementById('name-prompt-input');
   const name=(input?.value||'').trim();
+  const isFirstTime=!PD.playerName;// empty before this call = first-launch
   PD.playerName=name||'Word Explorer';
   save();
   document.getElementById('name-prompt-overlay').style.display='none';
   document.getElementById('profile-name').textContent=PD.playerName;
-  // First-time player: show how-to-play then auto-start Level 1
-  firstLaunchFlow=true;
-  showHowToPlay(true);
+  // Update settings name desc if settings is open
+  const nd=document.getElementById('settings-name-desc');
+  if(nd) nd.textContent=PD.playerName;
+  // First-time player only: show how-to-play then auto-start Level 1
+  if(isFirstTime){
+    firstLaunchFlow=true;
+    showHowToPlay(true);
+  }
 }
 
 // ─── SETTINGS ────────────────────────────────────
