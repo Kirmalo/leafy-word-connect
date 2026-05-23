@@ -2478,8 +2478,102 @@ function renderWheel(){
   });
 }
 
-// Crossword renderer
+// ─── CROSSWORD LAYOUT ────────────────────────────────────────────────────────
+// Computes an intersecting crossword layout from parallel level data.
+// Preserves all fields (hint, word, …); only row/col/dir are recomputed.
 const CELL=26;
+function computeLayout(wordDefs){
+  if(!wordDefs||!wordDefs.length) return wordDefs;
+
+  // helpers ─────────────────────────────────────────────────────────────────
+  function wcells(w){
+    return [...w.word].map((ch,i)=>({
+      r:w.dir==='H'?w.row:w.row+i,
+      c:w.dir==='H'?w.col+i:w.col,ch
+    }));
+  }
+  function cellMap(ws){
+    const m=new Map();
+    ws.forEach(w=>wcells(w).forEach(({r,c,ch})=>m.set(`${r},${c}`,ch)));
+    return m;
+  }
+  function bbox(ws){
+    let r0=Infinity,r1=-Infinity,c0=Infinity,c1=-Infinity;
+    ws.forEach(w=>wcells(w).forEach(({r,c})=>{
+      r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c);
+    }));
+    return(r1-r0+1)*(c1-c0+1);
+  }
+  function conflicts(word,row,col,dir,placed){
+    const nc=[...word].map((ch,i)=>({r:dir==='H'?row:row+i,c:dir==='H'?col+i:col,ch}));
+    const cm=cellMap(placed);
+    for(const n of nc){
+      const key=`${n.r},${n.c}`;
+      if(cm.has(key)){
+        if(cm.get(key)!==n.ch) return true; // different letter
+        // Same letter — valid only if perpendicular to every owner at this cell
+        for(const pw of placed){
+          if(pw.dir===dir&&wcells(pw).some(p=>p.r===n.r&&p.c===n.c)) return true;
+        }
+      }
+    }
+    // Adjacent same-direction words look merged — reject
+    const adjM=new Map();
+    placed.filter(pw=>pw.dir===dir).forEach(pw=>wcells(pw).forEach(({r,c})=>adjM.set(`${r},${c}`,1)));
+    for(const n of nc){
+      if(dir==='H'&&(adjM.has(`${n.r-1},${n.c}`)||adjM.has(`${n.r+1},${n.c}`))) return true;
+      if(dir==='V'&&(adjM.has(`${n.r},${n.c-1}`)||adjM.has(`${n.r},${n.c+1}`))) return true;
+    }
+    return false;
+  }
+
+  // placement ───────────────────────────────────────────────────────────────
+  const words=wordDefs.map(wd=>({...wd}));
+  words[0]={...words[0],row:0,col:0,dir:'H'};
+  const placed=[words[0]];
+
+  for(let i=1;i<words.length;i++){
+    const wd=words[i];
+    const candidates=[];
+    for(const pw of placed){
+      const nd=pw.dir==='H'?'V':'H';
+      for(let wi=0;wi<wd.word.length;wi++){
+        for(const pwc of wcells(pw)){
+          if(pwc.ch!==wd.word[wi]) continue;
+          const nr=nd==='V'?pwc.r-wi:pwc.r;
+          const nc=nd==='H'?pwc.c-wi:pwc.c;
+          if(!conflicts(wd.word,nr,nc,nd,placed)) candidates.push({row:nr,col:nc,dir:nd});
+        }
+      }
+    }
+    if(candidates.length>0){
+      // Pick most compact layout
+      let best=Infinity,bestC=candidates[0];
+      for(const cand of candidates){
+        const s=bbox([...placed,{...wd,...cand}]);
+        if(s<best){best=s;bestC=cand;}
+      }
+      words[i]={...wd,...bestC};
+    } else {
+      // Fallback: new horizontal row with a gap
+      let maxRow=0;
+      placed.forEach(pw=>{const er=pw.dir==='H'?pw.row:pw.row+pw.word.length-1;maxRow=Math.max(maxRow,er);});
+      words[i]={...wd,row:maxRow+2,col:0,dir:'H'};
+    }
+    placed.push(words[i]);
+  }
+
+  // normalize to (0,0) origin ───────────────────────────────────────────────
+  let minR=0,minC=0;
+  words.forEach(w=>{minR=Math.min(minR,w.row);minC=Math.min(minC,w.col);});
+  if(minR<0||minC<0){
+    const dr=-Math.min(0,minR),dc=-Math.min(0,minC);
+    words.forEach(w=>{w.row+=dr;w.col+=dc;});
+  }
+  return words;
+}
+
+// ─── CROSSWORD RENDERER ───────────────────────────────────────────────────
 function drawCrossword(){
   const cv=document.getElementById('xword-canvas');
   const defs=G.wordDefs;
@@ -2489,66 +2583,98 @@ function drawCrossword(){
     if(wd.dir==='H'){maxR=Math.max(maxR,wd.row);maxC=Math.max(maxC,wd.col+wd.word.length-1);}
     else{maxR=Math.max(maxR,wd.row+wd.word.length-1);maxC=Math.max(maxC,wd.col);}
   });
-  const rows=maxR+1,cols=maxC+1,PAD=4,BADGE_W=22;
-  const W=cols*CELL+PAD*2+BADGE_W,H=rows*CELL+PAD*2;
+  const PAD=4,BADGE_W=22;
+  const W=(maxC+1)*CELL+PAD*2+BADGE_W,H=(maxR+1)*CELL+PAD*2;
   cv.width=W;cv.height=H;
-  const maxW=Math.min(W,342);
-  cv.style.width=maxW+'px';
-  cv.style.height=Math.round(maxW/W*H)+'px';
+
+  // Scale to fit width ≤320px AND height ≤210px
+  const scale=Math.min(1,320/W,210/H);
+  cv.style.width=Math.round(W*scale)+'px';
+  cv.style.height=Math.round(H*scale)+'px';
+
   const ctx=cv.getContext('2d');
   ctx.clearRect(0,0,W,H);
+
+  // Pre-compute cell→owner-set map to handle shared intersection cells
+  const cellOwners=new Map();
   defs.forEach((wd,wi)=>{
-    const found=G.foundWords.has(wd.word);
-    const isTheme=wi===0; // first word is the theme word
+    [...wd.word].forEach((ch,i)=>{
+      const r=wd.dir==='H'?wd.row:wd.row+i;
+      const c=wd.dir==='H'?wd.col+i:wd.col;
+      const key=`${r},${c}`;
+      if(!cellOwners.has(key)) cellOwners.set(key,new Set());
+      cellOwners.get(key).add(wi);
+    });
+  });
+
+  const drawnCells=new Set();
+
+  defs.forEach((wd,wi)=>{
+    const isTheme=wi===0;
+    const wFound=G.foundWords.has(wd.word);
+
     [...wd.word].forEach((letter,i)=>{
       const r=wd.dir==='H'?wd.row:wd.row+i;
       const c=wd.dir==='H'?wd.col+i:wd.col;
+      const key=`${r},${c}`;
+      if(drawnCells.has(key)) return; // intersection cell already drawn
+      drawnCells.add(key);
+
       const x=PAD+c*CELL,y=PAD+r*CELL;
-      const revealed=G.revealedCells.has(`${r},${c}`);
-      // Cell bg
-      if(found){
+      const owners=cellOwners.get(key)||new Set();
+      // Cell is "found" if ANY word passing through it has been found
+      const anyFound=[...owners].some(oi=>G.foundWords.has(defs[oi].word));
+      const revealed=G.revealedCells.has(key);
+      const isTCell=owners.has(0); // theme word passes through this cell
+
+      // Cell background
+      if(anyFound){
         const cg=ctx.createLinearGradient(x,y,x,y+CELL);
         cg.addColorStop(0,'rgba(20,100,40,0.9)');cg.addColorStop(1,'rgba(8,50,20,0.9)');
         ctx.fillStyle=cg;
       } else if(revealed){
         ctx.fillStyle='rgba(90,55,0,0.9)';
-      } else if(isTheme){
-        ctx.fillStyle='rgba(38,28,8,0.88)'; // warm gold-tinted for theme word
+      } else if(isTCell){
+        ctx.fillStyle='rgba(38,28,8,0.88)'; // warm gold tint for theme-word cells
       } else {
         ctx.fillStyle='rgba(16,36,60,0.85)';
       }
       ctx.beginPath();
       if(ctx.roundRect) ctx.roundRect(x+1,y+1,CELL-2,CELL-2,4);
-      else{rRect(ctx,x+1,y+1,CELL-2,CELL-2,4);}
+      else rRect(ctx,x+1,y+1,CELL-2,CELL-2,4);
       ctx.fill();
-      // Border — theme word gets a subtle gold tint when unfound
-      ctx.strokeStyle=found?'rgba(61,179,88,0.5)':revealed?'rgba(232,184,75,0.5)':isTheme?'rgba(232,184,75,0.22)':'rgba(255,255,255,0.07)';
+
+      // Border
+      ctx.strokeStyle=anyFound?'rgba(61,179,88,0.5)':revealed?'rgba(232,184,75,0.5)':isTCell?'rgba(232,184,75,0.22)':'rgba(255,255,255,0.07)';
       ctx.lineWidth=1;
-      ctx.beginPath();
-      rRect(ctx,x+1,y+1,CELL-2,CELL-2,4);ctx.stroke();
-      // Letter
-      if(found||revealed){
-        ctx.fillStyle=found?'#7aff9a':'#ffd060';
+      ctx.beginPath();rRect(ctx,x+1,y+1,CELL-2,CELL-2,4);ctx.stroke();
+
+      // Letter (shown when found or revealed)
+      if(anyFound||revealed){
+        ctx.fillStyle=anyFound?'#7aff9a':'#ffd060';
         ctx.font=`700 ${CELL*0.56}px Cinzel,serif`;
         ctx.textAlign='center';ctx.textBaseline='middle';
         ctx.fillText(letter,x+CELL/2,y+CELL/2+1);
       }
-      // Theme-word left accent bar — gold 2px bar on left edge of first cell
-      if(isTheme&&!found&&i===0&&wd.dir==='H'){
+
+      // Theme-word accent bar (first cell of theme word, unfound)
+      if(isTheme&&!anyFound&&i===0){
         ctx.fillStyle='rgba(232,184,75,0.5)';
-        ctx.fillRect(x+1,y+4,2,CELL-8);
+        if(wd.dir==='H') ctx.fillRect(x+1,y+4,2,CELL-8);  // left bar
+        else             ctx.fillRect(x+4,y+1,CELL-8,2);  // top bar
       }
     });
-    // Word length badge — small numeral pill to the right of each horizontal row
+
+    // Length badge — right side of horizontal words only
     if(wd.dir==='H'){
       const bx=PAD+(wd.col+wd.word.length)*CELL+3;
       const by=PAD+wd.row*CELL+3;
       const bw=BADGE_W-8,bh=CELL-6;
-      ctx.fillStyle=found?'rgba(16,72,32,0.75)':'rgba(14,28,48,0.7)';
+      ctx.fillStyle=wFound?'rgba(16,72,32,0.75)':'rgba(14,28,48,0.7)';
       rRect(ctx,bx,by,bw,bh,3);ctx.fill();
-      ctx.font=`700 9px Nunito,sans-serif`;
+      ctx.font='700 9px Nunito,sans-serif';
       ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillStyle=found?'rgba(90,210,120,0.9)':'rgba(90,130,170,0.65)';
+      ctx.fillStyle=wFound?'rgba(90,210,120,0.9)':'rgba(90,130,170,0.65)';
       ctx.fillText(wd.word.length,bx+bw/2,by+bh/2+0.5);
     }
   });
@@ -3003,7 +3129,7 @@ function startLevel(wi,li,mode,isDaily){
   const world=WORLDS[wi],level=world.levels[li];
   G.worldIdx=wi;G.levelIdx=li;G.mode=mode||'classic';G.isDaily=isDaily||false;
   G.letters=[...level.letters];
-  G.wordDefs=level.words;
+  G.wordDefs=computeLayout(level.words);
   G.bonusList=level.bonus||[];
   G.foundWords=new Set();G.foundBonus=new Set();
   G.revealedCells=new Set();
@@ -3881,8 +4007,12 @@ function showDefFlash(word,def){
 function showClueFlash(wd){
   if(!wd) return;
   const clue=wd.hint||(DEFINITIONS&&DEFINITIONS[wd.word])||null;
-  const rowNum=wd.row+1;
   const len=wd.word.length;
+  // Direction-aware label: H words span a row, V words span a column
+  const isVert=wd.dir==='V';
+  const posLabel=isVert
+    ?`Col ${wd.col+1}, reads down (${len} letters)`
+    :`Row ${wd.row+1} (${len} letters)`;
 
   document.getElementById('clue-flash')?.remove();
   const el=document.createElement('div');
@@ -3895,7 +4025,7 @@ function showClueFlash(wd){
     'pointer-events:none;opacity:0;'+
     'transition:opacity 0.3s ease,transform 0.3s ease;';
   const rowLabel=`<span style="font-size:10px;font-weight:700;color:rgba(232,184,75,0.7);`+
-    `letter-spacing:0.5px;text-transform:uppercase;">💬 Clue · Row ${rowNum} (${len} letters)</span>`;
+    `letter-spacing:0.5px;text-transform:uppercase;">💬 Clue · ${posLabel}</span>`;
   const body=clue
     ?`<span style="font-size:12px;color:rgba(255,255,255,0.82);font-style:italic;display:block;margin-top:4px;">${clue}</span>`
     :`<span style="font-size:12px;color:rgba(255,255,255,0.55);display:block;margin-top:4px;">A ${len}-letter word — keep swiping!</span>`;
