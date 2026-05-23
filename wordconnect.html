@@ -1124,6 +1124,16 @@ body{font-family:'Nunito',sans-serif;color:var(--text-bright);position:relative;
       <div class="settings-sec-label">Data</div>
       <button class="settings-btn" onclick="confirmResetProgress()" style="color:rgba(255,80,80,0.8);border-color:rgba(255,80,80,0.2);">⚠️ Reset All Progress</button>
     </div>
+
+    <div style="padding:20px 0 0;text-align:center;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;gap:16px;justify-content:center;">
+        <span onclick="window.open('https://leafywordconnect.com/privacy','_blank')"
+          style="font-size:11px;color:var(--text-mid);text-decoration:underline;cursor:pointer;">Privacy Policy</span>
+        <span onclick="window.open('https://leafywordconnect.com/terms','_blank')"
+          style="font-size:11px;color:var(--text-mid);text-decoration:underline;cursor:pointer;">Terms of Use</span>
+      </div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.2);">Leafy Word Connect · v1.0.0</div>
+    </div>
   </div>
 </div>
 
@@ -3308,12 +3318,58 @@ function updateHomeStats(){
     `<div class="daily-streak">🔥 ${PD.dayStreak||0}</div>`;
 }
 
+function getNextIncompleteLevel(){
+  // Find the first level the player hasn't completed yet, in the first unlocked world
+  const totalDone=Object.keys(PD.completed).length;
+  for(let wi=0;wi<WORLDS.length;wi++){
+    const w=WORLDS[wi];
+    if(totalDone<(w.unlockAt||0)) break;// world not unlocked
+    for(let li=0;li<w.levels.length;li++){
+      if(!PD.completed[`${wi}_${li}`]) return{wi,li};
+    }
+  }
+  return null;// All levels complete!
+}
+
+function startRandomBlitz(){
+  const totalDone=Object.keys(PD.completed).length;
+  // Pick from worlds the player has unlocked
+  const unlocked=WORLDS.filter((_,wi)=>totalDone>=(WORLDS[wi].unlockAt||0));
+  const w=unlocked[Math.floor(Math.random()*unlocked.length)]||WORLDS[0];
+  const wi=WORLDS.indexOf(w);
+  const li=Math.floor(Math.random()*w.levels.length);
+  startLevel(wi,li,'blitz',false);
+}
+
 function renderHomeActions(){
   const cont=document.getElementById('home-actions');
   cont.innerHTML='';
+  // "Continue" shortcut
+  const next=getNextIncompleteLevel();
+  if(next){
+    const w=WORLDS[next.wi];
+    const continueTile=document.createElement('div');
+    continueTile.className='action-tile';
+    continueTile.style.cssText='grid-column:1/-1;'; // span full width
+    continueTile.innerHTML=`<canvas></canvas>
+      <div class="action-tile-content" style="flex-direction:row;justify-content:space-between;padding:0 18px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:28px;">${w.icon}</span>
+          <div>
+            <div class="action-tile-name">Continue Playing</div>
+            <div class="action-tile-sub">${w.name} · Level ${next.li+1}</div>
+          </div>
+        </div>
+        <span style="font-size:20px;color:var(--gold2);">▶</span>
+      </div>`;
+    const cv=continueTile.querySelector('canvas');
+    setTimeout(()=>drawActionTile(cv,'#0a2818','#040e08'),10);
+    continueTile.onclick=()=>startLevel(next.wi,next.li,'classic',false);
+    cont.appendChild(continueTile);
+  }
   const tiles=[
-    {icon:'🗺️',name:'Play',sub:'100 levels',color1:'#0a2818',color2:'#040e08',cb:()=>{navTo('map');renderWorldMap();}},
-    {icon:'⚡',name:'Blitz',sub:'60 second rush',color1:'#2a1808',color2:'#100804',cb:()=>{navTo('map');renderWorldMap();}},
+    {icon:'🗺️',name:'All Worlds',sub:'100 levels',color1:'#0a2818',color2:'#040e08',cb:()=>{navTo('map');renderWorldMap();}},
+    {icon:'⚡',name:'Blitz',sub:'60 second rush',color1:'#2a1808',color2:'#100804',cb:()=>startRandomBlitz()},
     {icon:'🏅',name:'Achievements',sub:Object.keys(PD.achievements).filter(k=>!k.startsWith('_')).length+'/'+ACHIEVEMENTS.length,color1:'#0a0a2a',color2:'#04040e',cb:()=>navTo('achievements')},
     {icon:'📚',name:'Encyclopedia',sub:Object.keys(PD.encyclopedia).length+' words',color1:'#1a1a08',color2:'#0a0a04',cb:()=>navTo('encyclopedia')},
     {icon:'🏆',name:'Leaderboard',sub:'Weekly ranking',color1:'#1a0a28',color2:'#0a0414',cb:()=>navTo('leaderboard')},
@@ -3684,6 +3740,39 @@ function toast(msg,type='',dur=2200){
   setTimeout(()=>{wrap.classList.remove('show');setTimeout(()=>wrap.remove(),400);},dur);
 }
 
+// ─── WORD DEFINITION FLASH ───────────────────────
+let defFlashTimeout=null;
+function showDefFlash(word,def){
+  // Remove any existing def flash
+  document.getElementById('def-flash')?.remove();
+  if(defFlashTimeout) clearTimeout(defFlashTimeout);
+  const el=document.createElement('div');
+  el.id='def-flash';
+  // Truncate long definitions
+  const shortDef=def.length>60?def.slice(0,57)+'…':def;
+  el.style.cssText='position:fixed;bottom:160px;left:50%;transform:translateX(-50%);z-index:255;'+
+    'background:rgba(10,22,40,0.95);border:1px solid rgba(232,184,75,0.35);'+
+    'border-radius:12px;padding:8px 14px;max-width:300px;text-align:center;'+
+    'box-shadow:0 4px 20px rgba(0,0,0,0.5);pointer-events:none;'+
+    'opacity:0;transform:translateX(-50%) translateY(6px);'+
+    'transition:opacity 0.25s ease,transform 0.25s ease;';
+  el.innerHTML=`<span style="font-family:Cinzel,serif;font-size:11px;font-weight:700;color:var(--gold2);letter-spacing:0.5px;">${word}</span>`+
+    `<span style="font-size:10px;color:rgba(255,255,255,0.6);margin:0 5px;">—</span>`+
+    `<span style="font-size:11px;color:rgba(255,255,255,0.75);font-style:italic;">${shortDef}</span>`;
+  document.body.appendChild(el);
+  // Animate in
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    el.style.opacity='1';
+    el.style.transform='translateX(-50%) translateY(0)';
+  }));
+  // Fade out after 2.5s
+  defFlashTimeout=setTimeout(()=>{
+    el.style.opacity='0';
+    el.style.transform='translateX(-50%) translateY(-6px)';
+    setTimeout(()=>el.remove(),300);
+  },2500);
+}
+
 // ═══════════════════════════════════════════════════════════════
 //  NAVIGATION
 // ═══════════════════════════════════════════════════════════════
@@ -3925,6 +4014,8 @@ function closeTutorial(){
   // First-launch flow: drop the player straight into Level 1
   if(firstLaunchFlow){
     firstLaunchFlow=false;
+    PD.tutorialDone=true;// mark done so startLevel doesn't re-show it
+    save();
     startLevel(0,0,'classic',false);
     return;
   }
@@ -4102,8 +4193,9 @@ function checkFlashChallenge(){
     PD.dailyDone[key]='pending'; // mark pending — completion + reward handled in showBlitzResult
     G.activeFlashKey=key;
     save();banner.remove();
-    toast('⚡ Flash Challenge active! Score 300+ in Blitz to earn 500🪙!','',3500);
-    navTo('map');renderWorldMap();
+    toast('⚡ Flash Challenge! Score 300+ in Blitz to earn 500🪙!','',2500);
+    // Start a random blitz game immediately
+    setTimeout(()=>startRandomBlitz(),400);
   };
   document.getElementById('home-actions')?.before(banner);
 }
@@ -4317,6 +4409,11 @@ function checkWord(){
     playSound('found');haptic('medium');
     const tag=mult>1?` ×${mult.toFixed(1)}`:'';
     toast(`✨ ${word}! +${coins}🪙${tag}`,'green');
+    // Brief definition flash for target words with known definitions
+    const def=DEFINITIONS[word];
+    if(def&&PD.settings?.sound!==false){// reuse sound flag as "show definitions" proxy (always true by default)
+      setTimeout(()=>showDefFlash(word,def),600);
+    }
     if(G.mode==='blitz'){G.blitzScore+=coins;G.blitzWords.push({word,coins});}
     save();
     if(G.foundWords.size===G.wordDefs.length) setTimeout(showWin,500);
