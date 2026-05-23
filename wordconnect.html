@@ -2857,7 +2857,8 @@ function usePowerup(type,cost){
     const pick=unfound[Math.floor(Math.random()*unfound.length)];
     G.revealedCells.add(`${pick.row},${pick.col}`);
     drawCrossword();
-    toast(`💡 First letter of "${pick.word}" highlighted!`,'gold');
+    const _hpos=pick.dir==='V'?`Col ${pick.col+1}`:`Row ${pick.row+1}`;
+    toast(`💡 ${_hpos} · ${pick.word.length}-letter word — first letter lit`,'gold');
     G.hintsUsed++;
   } else if(type==='shuffle'){
     G.letters.sort(()=>Math.random()-0.5);buildWheel();

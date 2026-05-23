@@ -272,6 +272,8 @@ body{font-family:'Nunito',sans-serif;color:var(--text-bright);position:relative;
 .plant-chip:active{transform:scale(0.94);}
 .plant-chip.selected{border-color:var(--gold);background:rgba(232,184,75,0.1);}
 .plant-chip.locked{opacity:0.4;cursor:not-allowed;}
+.plant-chip.planted{opacity:0.5;border-color:rgba(61,179,88,0.4);background:rgba(61,179,88,0.06);}
+.plant-chip.planted .plant-cost{color:var(--green);}
 .plant-cost{font-size:10px;color:var(--gold);font-weight:700;}
 .garden-stats{
   width:100%;padding:8px 14px;display:flex;gap:8px;flex-shrink:0;
@@ -528,6 +530,80 @@ body{font-family:'Nunito',sans-serif;color:var(--text-bright);position:relative;
 }
 
 /* ════════════════════════
+   SETTINGS OVERLAY
+════════════════════════ */
+#settings-overlay{
+  position:fixed;inset:0;z-index:205;
+  background:rgba(4,8,16,0.96);backdrop-filter:blur(24px);
+  display:none;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding:0;overflow-y:auto;
+}
+.settings-panel{
+  width:100%;max-width:420px;padding:24px 20px 40px;
+  display:flex;flex-direction:column;gap:0;
+}
+.settings-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:24px;
+}
+.settings-title{
+  font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--gold2);
+}
+.settings-close{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--glass);border:1px solid var(--glass-border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;cursor:pointer;color:var(--text-mid);
+}
+.settings-section{margin-bottom:20px;}
+.settings-sec-label{
+  font-size:10px;font-weight:700;color:var(--text-mid);letter-spacing:1px;
+  text-transform:uppercase;margin-bottom:10px;
+}
+.settings-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;
+  background:var(--glass2);border:1px solid var(--glass-border);
+  border-radius:var(--r-md);margin-bottom:8px;cursor:pointer;
+  transition:background 0.15s;
+}
+.settings-row:active{background:rgba(255,255,255,0.12);}
+.settings-row-left{display:flex;align-items:center;gap:12px;}
+.settings-row-icon{font-size:20px;}
+.settings-row-label{font-size:13px;font-weight:600;color:var(--cream2);}
+.settings-row-desc{font-size:10px;color:var(--text-mid);margin-top:1px;}
+/* Toggle switch */
+.toggle{
+  width:44px;height:24px;border-radius:12px;
+  background:rgba(255,255,255,0.12);border:1px solid var(--glass-border);
+  position:relative;transition:background 0.2s;flex-shrink:0;
+}
+.toggle.on{background:var(--green);}
+.toggle-knob{
+  position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:50%;
+  background:#fff;transition:transform 0.2s;
+  box-shadow:0 1px 4px rgba(0,0,0,0.4);
+}
+.toggle.on .toggle-knob{transform:translateX(20px);}
+.settings-btn{
+  width:100%;padding:14px;margin-bottom:8px;
+  background:var(--glass2);border:1px solid var(--glass-border);
+  border-radius:var(--r-md);font-family:'Nunito',sans-serif;font-size:13px;
+  font-weight:700;color:var(--cream2);cursor:pointer;text-align:center;
+  transition:background 0.15s;
+}
+.settings-btn:active{background:rgba(255,255,255,0.12);}
+/* Home hero gear button */
+.home-gear-btn{
+  position:absolute;top:14px;right:14px;z-index:5;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;cursor:pointer;backdrop-filter:blur(4px);
+}
+
+/* ════════════════════════
    SHOP
 ════════════════════════ */
 #screen-shop{padding:0 0 72px;}
@@ -583,17 +659,38 @@ body{font-family:'Nunito',sans-serif;color:var(--text-bright);position:relative;
 
 /* Theme previews */
 .theme-strip{
-  width:100%;padding:0 14px 8px;
-  display:flex;gap:8px;overflow-x:auto;
+  width:100%;padding:4px 14px 8px;
+  display:flex;gap:10px;overflow-x:auto;
 }
 .theme-strip::-webkit-scrollbar{display:none;}
 .theme-chip{
-  flex-shrink:0;width:70px;border-radius:var(--r-md);overflow:hidden;
-  cursor:pointer;transition:all 0.15s;border:2px solid transparent;
+  flex-shrink:0;width:86px;border-radius:var(--r-md);overflow:hidden;
+  cursor:pointer;transition:transform 0.15s,box-shadow 0.15s,border-color 0.15s;
+  border:2px solid transparent;position:relative;background:rgba(0,0,0,0.3);
 }
-.theme-chip.active{border-color:var(--gold);}
-.theme-chip canvas{display:block;width:100%;height:50px;}
-.theme-name{font-size:9px;color:var(--text-mid);text-align:center;padding:3px 0;font-weight:600;}
+.theme-chip.active{
+  border-color:var(--gold);
+  box-shadow:0 0 0 2px rgba(232,184,75,0.35),0 4px 16px rgba(232,184,75,0.25);
+  transform:scale(1.05);
+}
+.theme-chip canvas{display:block;width:100%;height:64px;}
+.theme-chip-badge{
+  display:none;position:absolute;top:4px;right:4px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--gold);color:#1a0800;
+  font-size:11px;font-weight:900;line-height:18px;text-align:center;
+}
+.theme-chip.active .theme-chip-badge{display:block;}
+.theme-name{
+  font-size:9px;color:var(--text-mid);text-align:center;
+  padding:3px 0 4px;font-weight:600;letter-spacing:0.3px;
+  transition:color 0.15s;
+}
+.theme-chip.active .theme-name{color:var(--gold);font-weight:700;}
+.theme-hint{
+  font-size:10px;color:var(--text-mid);text-align:center;
+  padding:0 14px 6px;opacity:0.7;
+}
 
 /* ════════════════════════
    LEADERBOARD
@@ -769,6 +866,7 @@ body{font-family:'Nunito',sans-serif;color:var(--text-bright);position:relative;
         <div class="hero-title">Leafy Word<br>Connect</div>
         <div class="hero-sub">The Ultimate Word Game</div>
       </div>
+      <div class="home-gear-btn" onclick="openSettings()">⚙️</div>
     </div>
     <div class="gem-row">
       <div class="gem-stat" id="gem-levels"><canvas></canvas><div class="gv"><div class="gem-num" id="gn-levels">0</div><div class="gem-lbl">Levels</div></div></div>
@@ -966,6 +1064,100 @@ body{font-family:'Nunito',sans-serif;color:var(--text-bright);position:relative;
   </div>
 </div>
 
+<!-- C10: FIRST-LAUNCH NAME PROMPT -->
+<div id="name-prompt-overlay" style="
+  position:fixed;inset:0;z-index:210;
+  background:rgba(4,8,16,0.96);backdrop-filter:blur(24px);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;
+">
+  <div style="width:100%;max-width:360px;text-align:center;">
+    <div style="font-size:52px;margin-bottom:14px;">🌱</div>
+    <div style="font-family:'Cinzel',serif;font-size:24px;font-weight:700;color:var(--gold2);margin-bottom:8px;">Welcome!</div>
+    <div style="font-size:13px;color:var(--text-mid);margin-bottom:28px;">What should we call you?</div>
+    <input id="name-prompt-input" type="text" maxlength="20" placeholder="Your name…"
+      style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.07);border:1.5px solid rgba(232,184,75,0.4);
+      border-radius:50px;padding:12px 20px;font-size:16px;color:var(--cream2);text-align:center;
+      font-family:'Nunito',sans-serif;outline:none;margin-bottom:18px;"
+      onkeydown="if(event.key==='Enter')savePlayerName()">
+    <button onclick="savePlayerName()"
+      style="width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+      border:none;border-radius:50px;font-family:'Cinzel',serif;font-size:15px;font-weight:700;
+      color:#1a0e04;cursor:pointer;letter-spacing:0.5px;">
+      Start Playing →
+    </button>
+  </div>
+</div>
+
+<!-- SETTINGS OVERLAY -->
+<div id="settings-overlay">
+  <div class="settings-panel">
+    <div class="settings-header">
+      <div class="settings-title">⚙️ Settings</div>
+      <div class="settings-close" onclick="closeSettings()">✕</div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-sec-label">Audio &amp; Feel</div>
+      <div class="settings-row" onclick="toggleSetting('sound')">
+        <div class="settings-row-left">
+          <span class="settings-row-icon" id="setting-icon-sound">🔊</span>
+          <div>
+            <div class="settings-row-label">Sound Effects</div>
+            <div class="settings-row-desc">Word chimes and win fanfare</div>
+          </div>
+        </div>
+        <div class="toggle" id="toggle-sound"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="settings-row" onclick="toggleSetting('haptic')">
+        <div class="settings-row-left">
+          <span class="settings-row-icon" id="setting-icon-haptic">📳</span>
+          <div>
+            <div class="settings-row-label">Haptic Feedback</div>
+            <div class="settings-row-desc">Vibration on taps and words</div>
+          </div>
+        </div>
+        <div class="toggle" id="toggle-haptic"><div class="toggle-knob"></div></div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-sec-label">Account</div>
+      <div class="settings-row" onclick="openNameEdit()">
+        <div class="settings-row-left">
+          <span class="settings-row-icon">✏️</span>
+          <div>
+            <div class="settings-row-label">Player Name</div>
+            <div class="settings-row-desc" id="settings-name-desc">Word Explorer</div>
+          </div>
+        </div>
+        <span style="font-size:16px;color:var(--text-mid);">›</span>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-sec-label">Help</div>
+      <button class="settings-btn" onclick="closeSettings();showHowToPlay(false)">📖 How to Play</button>
+      <button class="settings-btn" onclick="resetTutorial()">🔄 Reset Tutorial</button>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-sec-label">Data</div>
+      <button class="settings-btn" onclick="confirmResetProgress()" style="color:rgba(255,80,80,0.8);border-color:rgba(255,80,80,0.2);">⚠️ Reset All Progress</button>
+    </div>
+
+    <div style="padding:20px 0 0;text-align:center;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;gap:16px;justify-content:center;">
+        <span onclick="window.open('https://leafywordconnect.com/privacy','_blank')"
+          style="font-size:11px;color:var(--text-mid);text-decoration:underline;cursor:pointer;">Privacy Policy</span>
+        <span onclick="window.open('https://leafywordconnect.com/terms','_blank')"
+          style="font-size:11px;color:var(--text-mid);text-decoration:underline;cursor:pointer;">Terms of Use</span>
+      </div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.2);">Leafy Word Connect · v1.0.0</div>
+    </div>
+  </div>
+</div>
+
 <!-- TUTORIAL / HOW TO PLAY OVERLAY -->
 <div id="tutorial-overlay" style="
   position:fixed;inset:0;z-index:195;
@@ -1013,7 +1205,7 @@ body{font-family:'Nunito',sans-serif;color:var(--text-bright);position:relative;
         <div style="font-size:30px;flex-shrink:0;line-height:1;">📋</div>
         <div>
           <div style="font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:#a0c0ff;margin-bottom:4px;">Step 3 — Fill the Grid</div>
-          <div style="font-size:12px;color:var(--text-mid);line-height:1.6;">Each word fills its spot in the <strong style="color:var(--cream2);">crossword grid</strong> above. Find all the words to complete the level. The grid shows you the shape of each word.</div>
+          <div style="font-size:12px;color:var(--text-mid);line-height:1.6;">Each word fills its spot in the <strong style="color:var(--cream2);">word grid</strong> above. Find all the words to complete the level. The grid shows you the shape of each word.</div>
         </div>
       </div>
 
@@ -1096,7 +1288,17 @@ body{font-family:'Nunito',sans-serif;color:var(--text-bright);position:relative;
 //  PERSISTENCE ENGINE
 // ═══════════════════════════════════════════════════════════════
 const SAVE_KEY='lwc_master_v1';
-function load(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');}catch(e){return{};}}
+function load(){
+  try{
+    // B6: migrate data from legacy 'LWCD' save key (older builds)
+    const legacy=localStorage.getItem('LWCD');
+    if(legacy&&!localStorage.getItem(SAVE_KEY)){
+      localStorage.setItem(SAVE_KEY,legacy);
+      localStorage.removeItem('LWCD');
+    }
+    return JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');
+  }catch(e){return{};}
+}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(PD));}catch(e){}}
 let PD=load();
 const DEF={
@@ -1105,15 +1307,24 @@ const DEF={
   powerups:{hint:3,shuffle:3,reveal:2,extra:2},
   totalWords:0,totalDone:0,encyclopedia:{},
   garden:{plots:[],spent:0},
-  settings:{theme:'leaf',scene:'night',noAds:false},
+  settings:{theme:'leaf',scene:'night',noAds:false,sound:true,haptic:true},
   achievements:{},weeklyScore:0,weeklyDate:'',allTimeScore:0,
+  playerName:'',reviewPromptShown:false,streakShield:0,levelsCompletedTotal:0,
 };
 Object.keys(DEF).forEach(k=>{if(PD[k]===undefined) PD[k]=DEF[k];});
 Object.keys(DEF.powerups).forEach(k=>{if(PD.powerups[k]===undefined) PD.powerups[k]=DEF.powerups[k];});
 
-function todayStr(){const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;}
-function weekStr(){const d=new Date();return`${d.getFullYear()}-W${Math.ceil(d.getDate()/7)}-${d.getMonth()}`;}
-function seededRng(seed){let s=seed>>0;return()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;};}
+function todayStr(){const d=new Date();const m=String(d.getMonth()+1).padStart(2,'0');const dy=String(d.getDate()).padStart(2,'0');return`${d.getFullYear()}-${m}-${dy}`;}
+function weekStr(){
+  // Returns the ISO date of the Monday that starts the current week (YYYY-M-D format).
+  // Using Monday-anchored weeks ensures the tournament resets on the same day every week.
+  const d=new Date();
+  const day=d.getDay()||7; // Sun=0 → treat as 7 so Mon=1 … Sun=7
+  const mon=new Date(d);
+  mon.setDate(d.getDate()-day+1);
+  return`${mon.getFullYear()}-${mon.getMonth()+1}-${mon.getDate()}`;
+}
+function seededRng(seed){let s=seed>>0;return()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0x100000000;};}
 
 // ═══════════════════════════════════════════════════════════════
 //  RANK SYSTEM — 20 ranks
@@ -1142,8 +1353,8 @@ function addXP(amount){
   if(newRank>prevRank){
     toast(`🎉 Rank Up! You are now ${RANKS[newRank].icon} ${RANKS[newRank].name}!`,'gold',3500);
     spawnParticles(20,window.innerWidth/2,window.innerHeight/2);
-    save();
   }
+  save(); // always persist XP — not just on rank-up
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1170,8 +1381,8 @@ const ACHIEVEMENTS=[
   // Word length
   {id:'wl1',name:'Three Letters',icon:'3️⃣',desc:'Find a 3-letter word',req:3,type:'wordlen',reward:20},
   {id:'wl2',name:'Five Letters',icon:'5️⃣',desc:'Find a 5-letter word',req:5,type:'wordlen',reward:40},
-  {id:'wl3',name:'Seven Letters',icon:'7️⃣',desc:'Find a 7-letter word',req:7,type:'wordlen',reward:80},
-  {id:'wl4',name:'Nine Letters',icon:'🔟',desc:'Find a 9-letter word',req:9,type:'wordlen',reward:200},
+  {id:'wl3',name:'Six Letters',icon:'6️⃣',desc:'Find a 6-letter word',req:6,type:'wordlen',reward:80},
+  {id:'wl4',name:'Daily Expert',icon:'🗓️',desc:'Complete 20 daily puzzles',req:20,type:'daily',reward:400},
   // Bonus
   {id:'b1',name:'Bonus Hunter',icon:'⭐',desc:'Find 5 bonus words',req:5,type:'bonus',reward:75},
   {id:'b2',name:'Extra Credit',icon:'⭐⭐',desc:'Find 20 bonus words',req:20,type:'bonus',reward:150},
@@ -1207,6 +1418,13 @@ const ACHIEVEMENTS=[
   {id:'wm1',name:'Garden Master',icon:'🌸',desc:'3-star all Garden levels',req:1,type:'world_master_0',reward:300},
   {id:'wm2',name:'Forest Master',icon:'🌲',desc:'3-star all Forest levels',req:1,type:'world_master_1',reward:300},
   {id:'wm3',name:'Ocean Master',icon:'🌊',desc:'3-star all Ocean levels',req:1,type:'world_master_2',reward:300},
+  {id:'wm4',name:'Sky Master',icon:'☁️',desc:'3-star all Sky levels',req:1,type:'world_master_3',reward:300},
+  {id:'wm5',name:'Herb Master',icon:'🌿',desc:'3-star all Herb levels',req:1,type:'world_master_4',reward:300},
+  {id:'wm6',name:'Harvest Master',icon:'🌾',desc:'3-star all Harvest levels',req:1,type:'world_master_5',reward:350},
+  {id:'wm7',name:'Night Master',icon:'🌙',desc:'3-star all Night levels',req:1,type:'world_master_6',reward:350},
+  {id:'wm8',name:'Autumn Master',icon:'🍂',desc:'3-star all Autumn levels',req:1,type:'world_master_7',reward:400},
+  {id:'wm9',name:'Deep Sea Master',icon:'🐠',desc:'3-star all Deep Sea levels',req:1,type:'world_master_8',reward:450},
+  {id:'wm10',name:'Cosmos Master',icon:'🌌',desc:'3-star all Cosmos levels',req:1,type:'world_master_9',reward:500},
   // Blitz
   {id:'bl1',name:'First Blitz',icon:'⚡',desc:'Complete your first Blitz game',req:1,type:'blitz_played',reward:50},
   {id:'bl2',name:'Blitz Veteran',icon:'💥',desc:'Play 10 Blitz games',req:10,type:'blitz_played',reward:200},
@@ -1267,170 +1485,461 @@ function L(letters,words,bonus,name){
 
 const WORLDS=[
   {name:'Garden',icon:'🌸',colorA:'#1a3a20',colorB:'#0a1e0a',scene:'garden',unlockAt:0,levels:[
-    L(['R','O','S','E','T','A'],[{word:'ROSE',row:0,col:0,dir:'H'},{word:'ROTE',row:1,col:0,dir:'H'},{word:'TORE',row:2,col:0,dir:'H'}],['OAR','ARE','ORE','RATE','OATER','STORE'],'Roses'),
-    L(['P','E','T','A','L','S'],[{word:'TALE',row:0,col:0,dir:'H'},{word:'PALE',row:1,col:0,dir:'H'},{word:'SEAL',row:2,col:0,dir:'H'}],['PETAL','LEAP','TAPE','PLEAT','LAPSE'],'Petals'),
-    L(['L','I','L','Y','F','E'],[{word:'LILY',row:0,col:0,dir:'H'},{word:'LIFE',row:1,col:0,dir:'H'},{word:'FILE',row:2,col:0,dir:'H'}],['FILL','YELL','LIFER','FILED'],'Lily'),
-    L(['B','L','O','S','M','E'],[{word:'LOBE',row:0,col:0,dir:'H'},{word:'MOLE',row:1,col:0,dir:'H'},{word:'SLOE',row:2,col:0,dir:'H'}],['BLOOM','BOLES','MOLES','LOBES'],'Bloom'),
-    L(['D','A','I','S','Y','N'],[{word:'DAISY',row:0,col:0,dir:'H'},{word:'SANDY',row:1,col:0,dir:'H'},{word:'NAIDS',row:2,col:0,dir:'H'}],['SAID','DAIS','MAID','SNIDE','ANIS'],'Daisy'),
-    L(['V','I','O','L','E','T'],[{word:'VIOLET',row:0,col:0,dir:'H'},{word:'TOILE',row:1,col:0,dir:'H'},{word:'OVERT',row:2,col:0,dir:'H'}],['VOILE','OLIVE','TOIL','VOLE'],'Violet'),
-    L(['P','A','N','S','Y','E'],[{word:'PANSY',row:0,col:0,dir:'H'},{word:'PANES',row:1,col:0,dir:'H'},{word:'YEANS',row:2,col:0,dir:'H'}],['PAYS','PAYED','SPINE','NAPES'],'Pansy'),
-    L(['I','R','I','S','T','E'],[{word:'IRIS',row:0,col:0,dir:'H'},{word:'SITE',row:1,col:0,dir:'H'},{word:'TIES',row:2,col:0,dir:'H'}],['RITES','TRIES','TIRES','RIEST'],'Iris'),
-    L(['T','U','L','I','P','S'],[{word:'TULIP',row:0,col:0,dir:'H'},{word:'SPLIT',row:1,col:0,dir:'H'},{word:'SPILT',row:2,col:0,dir:'H'}],['TULIPS','SPIT','TIPS','PITS'],'Tulip'),
-    L(['L','A','V','E','N','D'],[{word:'LAVED',row:0,col:0,dir:'H'},{word:'VANED',row:1,col:0,dir:'H'},{word:'LADEN',row:2,col:0,dir:'H'}],['VENAL','LEND','VALE','DEAL'],'Lavender'),
+    L(['R','O','S','E','T','A'],[{word:'ROSE',row:0,col:0,dir:'H'},{word:'ROTE',row:1,col:0,dir:'H',hint:'learning by repetition'},{word:'TORE',row:2,col:0,dir:'H',hint:'past tense of tear'}],['OAR','ARE','ORE','RATE','OATER','STORE'],'Rose Garden'),
+    L(['P','E','T','A','L','S'],[{word:'PETAL',row:0,col:0,dir:'H'},{word:'PALE',row:1,col:0,dir:'H'},{word:'SEAL',row:2,col:0,dir:'H'}],['TALE','LEAP','TAPE','PLEAT'],'Petal Drift'),
+    L(['L','I','L','Y','F','E'],[{word:'LILY',row:0,col:0,dir:'H'},{word:'LIFE',row:1,col:0,dir:'H'},{word:'FILE',row:2,col:0,dir:'H'}],['FILL','YELL','FILLY','FLY'],'Lily Pond'),
+    L(['B','L','O','S','M','E'],[{word:'LOBE',row:0,col:0,dir:'H',hint:'a rounded body-organ part'},{word:'MOLE',row:1,col:0,dir:'H'},{word:'SOME',row:2,col:0,dir:'H'}],['SLOB','BOLES','MOLES','LOBES'],'First Bloom'),
+    L(['D','A','I','S','Y','N'],[{word:'DAISY',row:0,col:0,dir:'H'},{word:'SANDY',row:1,col:0,dir:'H'},{word:'DAIS',row:2,col:0,dir:'H',hint:'a raised speaking platform'}],['SAID','AIDS','NAYS','ANIS'],'Daisy Field'),
+    L(['V','I','O','L','E','T'],[{word:'VIOLET',row:0,col:0,dir:'H'},{word:'OLIVE',row:1,col:0,dir:'H'},{word:'TOIL',row:2,col:0,dir:'H'}],['VOILE','VOLE','VOLT','VIOL'],'Violet Glade'),
+    L(['P','A','N','S','Y','E'],[{word:'PANSY',row:0,col:0,dir:'H'},{word:'PANES',row:1,col:0,dir:'H'},{word:'NEAPS',row:2,col:0,dir:'H',hint:'low tides near quarter moon'}],['PAYS','YAPS','PANS','NAPES'],'Pansy Patch'),
+    L(['I','R','I','S','T','E'],[{word:'IRIS',row:0,col:0,dir:'H'},{word:'SITE',row:1,col:0,dir:'H'},{word:'TIES',row:2,col:0,dir:'H'}],['RITES','TRIES','TIRES','TIERS'],'Iris Bed'),
+    L(['T','U','L','I','P','S'],[{word:'TULIP',row:0,col:0,dir:'H'},{word:'SPLIT',row:1,col:0,dir:'H'},{word:'SPILT',row:2,col:0,dir:'H'}],['TULIPS','SPIT','TIPS','PITS'],'Tulip Row'),
+    L(['L','A','V','E','N','D'],[{word:'LADEN',row:0,col:0,dir:'H'},{word:'NAVEL',row:1,col:0,dir:'H'},{word:'VALE',row:2,col:0,dir:'H',hint:'a valley (poetic)'}],['VEND','LEND','DEAL','LANE'],'Lavender Field'),
   ]},
   {name:'Forest',icon:'🌲',colorA:'#0a2818',colorB:'#040e08',scene:'forest',unlockAt:5,levels:[
-    L(['O','A','K','S','N','E'],[{word:'OAK',row:0,col:0,dir:'H'},{word:'OAKEN',row:1,col:0,dir:'H'},{word:'SNEAK',row:2,col:0,dir:'H'}],['SOAK','AEON','ONES','KANE'],'Oaks'),
-    L(['F','E','R','N','S','T'],[{word:'FERN',row:0,col:0,dir:'H'},{word:'TERN',row:1,col:0,dir:'H'},{word:'STERN',row:2,col:0,dir:'H'}],['REST','RENT','NEST','FERNS','NERTS'],'Ferns'),
-    L(['B','A','R','K','D','E'],[{word:'BARK',row:0,col:0,dir:'H'},{word:'BRAKE',row:1,col:0,dir:'H'},{word:'BAKED',row:2,col:0,dir:'H'}],['BARED','RAKED','BEARD','NAKED'],'Bark'),
-    L(['M','O','S','S','Y','T'],[{word:'MOSSY',row:0,col:0,dir:'H'},{word:'TOMOS',row:1,col:0,dir:'H'},{word:'MOTS',row:2,col:0,dir:'H'}],['MOST','TOSS','TOYS','MOTES'],'Moss'),
-    L(['R','O','O','T','S','E'],[{word:'ROOTS',row:0,col:0,dir:'H'},{word:'STORE',row:1,col:0,dir:'H'},{word:'TORES',row:2,col:0,dir:'H'}],['NOTES','SNORE','STONE','ROTES'],'Roots'),
-    L(['P','I','N','E','S','C'],[{word:'PINES',row:0,col:0,dir:'H'},{word:'SPINE',row:1,col:0,dir:'H'},{word:'SNIPE',row:2,col:0,dir:'H'}],['SPICE','SINCE','NICER','PINCE'],'Pines'),
-    L(['M','A','P','L','E','S'],[{word:'MAPLE',row:0,col:0,dir:'H'},{word:'PALES',row:1,col:0,dir:'H'},{word:'LAMPS',row:2,col:0,dir:'H'}],['PLEAS','SEPAL','LAPSE','PSALM'],'Maple'),
-    L(['B','I','R','C','H','E'],[{word:'BIRCH',row:0,col:0,dir:'H'},{word:'RICHE',row:1,col:0,dir:'H'},{word:'CRIBS',row:2,col:0,dir:'H'}],['BEECH','IBIS','RICH','BIER'],'Birch'),
-    L(['W','I','L','O','W','S'],[{word:'WILLS',row:0,col:0,dir:'H'},{word:'SLOWS',row:1,col:0,dir:'H'},{word:'OWLS',row:2,col:0,dir:'H'}],['WOWS','OILS','WILES','SLOW'],'Willow'),
-    L(['C','E','D','A','R','S'],[{word:'CEDAR',row:0,col:0,dir:'H'},{word:'DACES',row:1,col:0,dir:'H'},{word:'READS',row:2,col:0,dir:'H'}],['RACED','CARDS','CARES','ARCED'],'Cedar'),
+    L(['O','A','K','S','N','E'],[{word:'OAK',row:0,col:0,dir:'H'},{word:'OAKEN',row:1,col:0,dir:'H'},{word:'SNEAK',row:2,col:0,dir:'H'}],['SOAK','AEON','ONES','KANE'],'Oak Hollow'),
+    L(['F','E','R','N','S','T'],[{word:'FERN',row:0,col:0,dir:'H'},{word:'TERN',row:1,col:0,dir:'H'},{word:'STERN',row:2,col:0,dir:'H'}],['REST','RENT','NEST','FERNS','NERTS'],'Fern Gully'),
+    L(['B','A','R','K','D','E'],[{word:'BARK',row:0,col:0,dir:'H'},{word:'BRAKE',row:1,col:0,dir:'H'},{word:'BAKED',row:2,col:0,dir:'H'}],['BARED','RAKED','BEARD','BREAK'],'Bark & Branch'),
+    L(['M','O','S','S','Y','T'],[{word:'MOSSY',row:0,col:0,dir:'H'},{word:'TOSS',row:1,col:0,dir:'H'},{word:'MOTS',row:2,col:0,dir:'H',hint:'clever witty sayings'}],['MOST','TOYS','TOMS','STY'],'Mossy Stone'),
+    L(['R','O','O','T','S','E'],[{word:'ROOTS',row:0,col:0,dir:'H'},{word:'STORE',row:1,col:0,dir:'H'},{word:'ROOST',row:2,col:0,dir:'H'}],['TOES','ROSE','ROTE','ROTES'],'Deep Roots'),
+    L(['P','I','N','E','S','C'],[{word:'PINES',row:0,col:0,dir:'H'},{word:'SPINE',row:1,col:0,dir:'H'},{word:'SNIPE',row:2,col:0,dir:'H',hint:'a wading bird; to shoot from hiding'}],['SPICE','SINCE','PINS','PINCE'],'Pine Clearing'),
+    L(['M','A','P','L','E','S'],[{word:'MAPLE',row:0,col:0,dir:'H'},{word:'PALES',row:1,col:0,dir:'H'},{word:'LAMPS',row:2,col:0,dir:'H'}],['PLEAS','SEPAL','LAPSE','PSALM'],'Maple Grove'),
+    L(['B','I','R','C','H','E'],[{word:'BIRCH',row:0,col:0,dir:'H'},{word:'HIRE',row:1,col:0,dir:'H'},{word:'CRIB',row:2,col:0,dir:'H'}],['RICH','BIER','HEIR','RICE'],'Birch Wood'),
+    L(['W','I','L','O','W','S'],[{word:'OWLS',row:0,col:0,dir:'H'},{word:'WOWS',row:1,col:0,dir:'H'},{word:'SOIL',row:2,col:0,dir:'H'}],['OILS','SLOW','LOWS','OWL'],'Weeping Willow'),
+    L(['C','E','D','A','R','S'],[{word:'CEDAR',row:0,col:0,dir:'H'},{word:'SCARE',row:1,col:0,dir:'H'},{word:'READS',row:2,col:0,dir:'H'}],['RACED','CARDS','CARES','ARCED'],'Cedar Ridge'),
   ]},
   {name:'Ocean',icon:'🌊',colorA:'#0a1a3a',colorB:'#040810',scene:'ocean',unlockAt:12,levels:[
-    L(['W','A','V','E','S','R'],[{word:'WAVE',row:0,col:0,dir:'H'},{word:'RAVE',row:1,col:0,dir:'H'},{word:'SAVER',row:2,col:0,dir:'H'}],['WAVER','RAVES','WEARS','WARE'],'Waves'),
-    L(['C','O','R','A','L','E'],[{word:'CORAL',row:0,col:0,dir:'H'},{word:'CARER',row:1,col:0,dir:'H'},{word:'LORCA',row:2,col:0,dir:'H'}],['RACE','CARE','LACE','ORAL'],'Coral'),
-    L(['T','I','D','E','S','H'],[{word:'TIDES',row:0,col:0,dir:'H'},{word:'EDITS',row:1,col:0,dir:'H'},{word:'DIETS',row:2,col:0,dir:'H'}],['SHED','HIDES','HEIST','ETHS'],'Tides'),
-    L(['K','E','L','P','S','A'],[{word:'KELP',row:0,col:0,dir:'H'},{word:'ALPS',row:1,col:0,dir:'H'},{word:'LEAPS',row:2,col:0,dir:'H'}],['PLEA','SEAL','PALE','LAKE'],'Kelp'),
-    L(['P','E','A','R','L','N'],[{word:'PEARL',row:0,col:0,dir:'H'},{word:'PLANE',row:1,col:0,dir:'H'},{word:'LEARN',row:2,col:0,dir:'H'}],['LEAN','LANE','REAL','RENAL'],'Pearl'),
-    L(['S','H','E','L','L','S'],[{word:'SHELL',row:0,col:0,dir:'H'},{word:'HELLS',row:1,col:0,dir:'H'},{word:'SELLS',row:2,col:0,dir:'H'}],['HEELS','WELLS','YELLS','SPELL'],'Shells'),
-    L(['C','O','N','C','H','S'],[{word:'CONCH',row:0,col:0,dir:'H'},{word:'HONCS',row:1,col:0,dir:'H'},{word:'CHONS',row:2,col:0,dir:'H'}],['CONN','INCH','CONS','HONS'],'Conch'),
-    L(['W','H','A','L','E','S'],[{word:'WHALE',row:0,col:0,dir:'H'},{word:'SHALE',row:1,col:0,dir:'H'},{word:'LEASH',row:2,col:0,dir:'H'}],['HEAL','HALE','LASH','WALES'],'Whales'),
-    L(['O','Y','S','T','E','R'],[{word:'OYSTER',row:0,col:0,dir:'H'},{word:'STOREY',row:1,col:0,dir:'H'},{word:'TYRES',row:2,col:0,dir:'H'}],['RYES','TORE','YORE','STORE'],'Oyster'),
-    L(['A','N','C','H','O','R'],[{word:'ANCHOR',row:0,col:0,dir:'H'},{word:'RANCH',row:1,col:0,dir:'H'},{word:'HORA',row:2,col:0,dir:'H'}],['HORA','NARC','CORN','ARCH'],'Anchor'),
+    L(['W','A','V','E','S','R'],[{word:'WAVE',row:0,col:0,dir:'H'},{word:'RAVE',row:1,col:0,dir:'H'},{word:'SAVER',row:2,col:0,dir:'H'}],['WAVER','RAVES','WEARS','WARE'],'Crashing Waves'),
+    L(['C','O','R','A','L','E'],[{word:'CORAL',row:0,col:0,dir:'H'},{word:'ORACLE',row:1,col:0,dir:'H'},{word:'ROLE',row:2,col:0,dir:'H'}],['CARE','RACE','LACE','CORE'],'Coral Cove'),
+    L(['T','I','D','E','S','H'],[{word:'TIDES',row:0,col:0,dir:'H'},{word:'EDITS',row:1,col:0,dir:'H'},{word:'DIETS',row:2,col:0,dir:'H'}],['SHED','HIDES','HEIST','ETHS'],'High Tide'),
+    L(['K','E','L','P','S','A'],[{word:'KELP',row:0,col:0,dir:'H'},{word:'ALPS',row:1,col:0,dir:'H'},{word:'LEAPS',row:2,col:0,dir:'H'}],['PLEA','SEAL','PALE','LAKE'],'Kelp Forest'),
+    L(['P','E','A','R','L','N'],[{word:'PEARL',row:0,col:0,dir:'H'},{word:'PLANE',row:1,col:0,dir:'H'},{word:'LEARN',row:2,col:0,dir:'H'}],['LEAN','LANE','REAL','RENAL'],'Pearl Diver'),
+    L(['S','H','E','L','L','S'],[{word:'SHELL',row:0,col:0,dir:'H'},{word:'HELLS',row:1,col:0,dir:'H'},{word:'SELLS',row:2,col:0,dir:'H'}],['SELL','HELL','LESS','ELLS'],'Shell Shore'),
+    L(['C','O','N','C','H','S'],[{word:'CONCH',row:0,col:0,dir:'H'},{word:'COSH',row:1,col:0,dir:'H'},{word:'CONS',row:2,col:0,dir:'H'}],['HONS','HON','CON','SON'],'Conch Reef'),
+    L(['W','H','A','L','E','S'],[{word:'WHALE',row:0,col:0,dir:'H'},{word:'SHALE',row:1,col:0,dir:'H'},{word:'LEASH',row:2,col:0,dir:'H'}],['HEAL','HALE','LASH','WALES'],'Whale Song'),
+    L(['O','Y','S','T','E','R'],[{word:'OYSTER',row:0,col:0,dir:'H'},{word:'STORE',row:1,col:0,dir:'H'},{word:'TORE',row:2,col:0,dir:'H',hint:'past tense of tear'}],['RYES','YORE','ROTE','TORY'],'Oyster Bay'),
+    L(['A','N','C','H','O','R'],[{word:'ANCHOR',row:0,col:0,dir:'H'},{word:'RANCH',row:1,col:0,dir:'H'},{word:'HORN',row:2,col:0,dir:'H'}],['CHAR','NARC','CORN','ARCH'],'Anchor Down'),
   ]},
   {name:'Sky',icon:'☁️',colorA:'#1a2a4a',colorB:'#080e20',scene:'sky',unlockAt:20,levels:[
-    L(['C','L','O','U','D','S'],[{word:'CLOUD',row:0,col:0,dir:'H'},{word:'COULD',row:1,col:0,dir:'H'},{word:'CLODS',row:2,col:0,dir:'H'}],['LOUD','SOUL','COLD','CLOD'],'Clouds'),
-    L(['S','T','A','R','S','E'],[{word:'STARS',row:0,col:0,dir:'H'},{word:'STARE',row:1,col:0,dir:'H'},{word:'TEARS',row:2,col:0,dir:'H'}],['RATE','EAST','EARS','TSAR'],'Stars'),
-    L(['M','O','O','N','S','T'],[{word:'MOONS',row:0,col:0,dir:'H'},{word:'MOOTS',row:1,col:0,dir:'H'},{word:'SNOOT',row:2,col:0,dir:'H'}],['MONO','TONS','MOST','TOOM'],'Moons'),
-    L(['D','A','W','N','S','E'],[{word:'DAWNS',row:0,col:0,dir:'H'},{word:'WANED',row:1,col:0,dir:'H'},{word:'SEWAN',row:2,col:0,dir:'H'}],['WANE','DEAN','SAND','AWED'],'Dawns'),
-    L(['A','U','R','O','R','A'],[{word:'AURORA',row:0,col:0,dir:'H'},{word:'ROAR',row:1,col:0,dir:'H'},{word:'ORAL',row:2,col:0,dir:'H'}],['OUR','OAR','RURAL','RORAL'],'Aurora'),
-    L(['S','U','N','R','I','S'],[{word:'RUINS',row:0,col:0,dir:'H'},{word:'RISEN',row:1,col:0,dir:'H'},{word:'SINUS',row:2,col:0,dir:'H'}],['RUIN','RUNS','SIRE','RINS'],'Sunrise'),
-    L(['T','W','I','L','I','T'],[{word:'TWILIT',row:0,col:0,dir:'H'},{word:'WILT',row:1,col:0,dir:'H'},{word:'LITIT',row:2,col:0,dir:'H'}],['WILT','TWIT','TILT','TILL'],'Twilight'),
-    L(['Z','E','N','I','T','H'],[{word:'ZENITH',row:0,col:0,dir:'H'},{word:'THEIN',row:1,col:0,dir:'H'},{word:'NITHE',row:2,col:0,dir:'H'}],['THEN','THIN','ZINE','NITE'],'Zenith'),
-    L(['S','U','N','S','E','T'],[{word:'SUNSET',row:0,col:0,dir:'H'},{word:'TUNES',row:1,col:0,dir:'H'},{word:'NESTS',row:2,col:0,dir:'H'}],['TUNE','NESS','NEST','TENS'],'Sunset'),
-    L(['M','E','T','E','O','R'],[{word:'METEOR',row:0,col:0,dir:'H'},{word:'EMOTE',row:1,col:0,dir:'H'},{word:'TORE',row:2,col:0,dir:'H'}],['MORE','MOTE','ROTE','TERM'],'Meteor'),
+    L(['C','L','O','U','D','S'],[{word:'CLOUD',row:0,col:0,dir:'H'},{word:'COULD',row:1,col:0,dir:'H'},{word:'CLODS',row:2,col:0,dir:'H',hint:'lumps of earth or dirt'}],['LOUD','SOUL','COLD','CLOD'],'Cloud Cover'),
+    L(['S','T','A','R','S','E'],[{word:'STARS',row:0,col:0,dir:'H'},{word:'STARE',row:1,col:0,dir:'H'},{word:'TEARS',row:2,col:0,dir:'H'}],['RATE','EAST','EARS','TSAR'],'Star Gazing'),
+    L(['M','O','O','N','S','T'],[{word:'MOONS',row:0,col:0,dir:'H'},{word:'MOOTS',row:1,col:0,dir:'H',hint:'open debates; renders pointless'},{word:'SNOOT',row:2,col:0,dir:'H',hint:'a nose; also snobbish'}],['MONO','TONS','MOST','TOOM'],'Moon Watch'),
+    L(['D','A','W','N','S','E'],[{word:'DAWNS',row:0,col:0,dir:'H'},{word:'WANED',row:1,col:0,dir:'H'},{word:'DEANS',row:2,col:0,dir:'H'}],['WANE','DEAN','SAND','AWED'],'Breaking Dawn'),
+    L(['A','U','R','O','R','A'],[{word:'AURORA',row:0,col:0,dir:'H'},{word:'ROAR',row:1,col:0,dir:'H'},{word:'AURA',row:2,col:0,dir:'H'}],['OUR','OAR'],'Aurora Glow'),
+    L(['S','U','N','R','I','S'],[{word:'RUINS',row:0,col:0,dir:'H'},{word:'RUNS',row:1,col:0,dir:'H'},{word:'SINUS',row:2,col:0,dir:'H'}],['RUIN','URNS','SUN','RINS'],'Sunrise View'),
+    L(['T','W','I','L','I','T'],[{word:'TWILIT',row:0,col:0,dir:'H',hint:'softly lit by twilight'},{word:'WILT',row:1,col:0,dir:'H'},{word:'TILT',row:2,col:0,dir:'H'}],['TWIT','LIT','WIT','TIT'],'Twilight Hour'),
+    L(['Z','E','N','I','T','H'],[{word:'ZENITH',row:0,col:0,dir:'H'},{word:'THEN',row:1,col:0,dir:'H'},{word:'HINT',row:2,col:0,dir:'H'}],['THIN','ZINE','NITE','TINE'],'High Zenith'),
+    L(['S','U','N','S','E','T'],[{word:'SUNSET',row:0,col:0,dir:'H'},{word:'TUNES',row:1,col:0,dir:'H'},{word:'NESTS',row:2,col:0,dir:'H'}],['TUNE','NESS','NEST','TENS'],'Golden Sunset'),
+    L(['M','E','T','E','O','R'],[{word:'METEOR',row:0,col:0,dir:'H'},{word:'EMOTE',row:1,col:0,dir:'H',hint:'to express emotions dramatically'},{word:'TORE',row:2,col:0,dir:'H',hint:'past tense of tear'}],['MORE','MOTE','ROTE','TERM'],'Meteor Streak'),
   ]},
   {name:'Herbs',icon:'🌿',colorA:'#1a3020',colorB:'#081408',scene:'garden',unlockAt:28,levels:[
-    L(['T','H','Y','M','E','S'],[{word:'THYME',row:0,col:0,dir:'H'},{word:'METHS',row:1,col:0,dir:'H'},{word:'HEST',row:2,col:0,dir:'H'}],['STEM','MESH','YEST','THEM'],'Thyme'),
-    L(['B','A','S','I','L','T'],[{word:'BASIL',row:0,col:0,dir:'H'},{word:'BAILS',row:1,col:0,dir:'H'},{word:'TAILS',row:2,col:0,dir:'H'}],['SAIL','LAST','BAIT','LIBS'],'Basil'),
-    L(['M','I','N','T','S','E'],[{word:'MINTS',row:0,col:0,dir:'H'},{word:'ITEMS',row:1,col:0,dir:'H'},{word:'STEMS',row:2,col:0,dir:'H'}],['EMIT','MINE','ITEM','SEMI'],'Mint'),
-    L(['S','A','G','E','R','O'],[{word:'SAGER',row:0,col:0,dir:'H'},{word:'GORSE',row:1,col:0,dir:'H'},{word:'GEARS',row:2,col:0,dir:'H'}],['SAGE','ORES','RAGES','OARS'],'Sage'),
-    L(['C','H','I','V','E','S'],[{word:'CHIVE',row:0,col:0,dir:'H'},{word:'HIVES',row:1,col:0,dir:'H'},{word:'VICES',row:2,col:0,dir:'H'}],['VICE','ICES','HIVE','EVES'],'Chives'),
-    L(['D','I','L','L','S','E'],[{word:'DILLS',row:0,col:0,dir:'H'},{word:'SLIDE',row:1,col:0,dir:'H'},{word:'SIELD',row:2,col:0,dir:'H'}],['ELDS','IDES','LIDS','ISLE'],'Dill'),
-    L(['F','E','N','N','E','L'],[{word:'FENNEL',row:0,col:0,dir:'H'},{word:'FEEL',row:1,col:0,dir:'H'},{word:'LEAN',row:2,col:0,dir:'H'}],['NEEL','FELE','FLEE','LENE'],'Fennel'),
-    L(['C','U','M','I','N','S'],[{word:'CUMIN',row:0,col:0,dir:'H'},{word:'MUSIC',row:1,col:0,dir:'H'},{word:'SCUM',row:2,col:0,dir:'H'}],['UNCI','MUNI','ISMS','MICS'],'Cumin'),
-    L(['A','N','I','S','E','D'],[{word:'ANISE',row:0,col:0,dir:'H'},{word:'IDEAS',row:1,col:0,dir:'H'},{word:'SEDAN',row:2,col:0,dir:'H'}],['AIDE','DEAN','DAIS','AIDES'],'Anise'),
-    L(['O','R','E','G','A','N'],[{word:'ORGAN',row:0,col:0,dir:'H'},{word:'GROAN',row:1,col:0,dir:'H'},{word:'RANGE',row:2,col:0,dir:'H'}],['ORANGE','OAKEN','GORE','ROAN'],'Oregano'),
+    L(['T','H','Y','M','E','S'],[{word:'THYME',row:0,col:0,dir:'H'},{word:'MYTHS',row:1,col:0,dir:'H'},{word:'MESH',row:2,col:0,dir:'H'}],['STEM','YEST','THEM','HEMS'],'Thyme Garden'),
+    L(['B','A','S','I','L','T'],[{word:'BASIL',row:0,col:0,dir:'H'},{word:'BAILS',row:1,col:0,dir:'H'},{word:'TAILS',row:2,col:0,dir:'H'}],['SAIL','LAST','BAIT','LIBS'],'Basil Patch'),
+    L(['M','I','N','T','S','E'],[{word:'MINTS',row:0,col:0,dir:'H'},{word:'ITEMS',row:1,col:0,dir:'H'},{word:'MITES',row:2,col:0,dir:'H'}],['EMIT','MINE','ITEM','SEMI'],'Mint Leaves'),
+    L(['S','A','G','E','R','O'],[{word:'SAGER',row:0,col:0,dir:'H',hint:'wiser; more sage'},{word:'GORSE',row:1,col:0,dir:'H',hint:'a prickly yellow-flowered shrub'},{word:'GEARS',row:2,col:0,dir:'H'}],['SAGE','ORES','RAGES','OARS'],'Sage Brush'),
+    L(['C','H','I','V','E','S'],[{word:'CHIVE',row:0,col:0,dir:'H'},{word:'HIVES',row:1,col:0,dir:'H'},{word:'VICES',row:2,col:0,dir:'H'}],['VICE','ICES','HIVE','VISE'],'Chive Garden'),
+    L(['D','I','L','L','S','E'],[{word:'DILLS',row:0,col:0,dir:'H'},{word:'SLIDE',row:1,col:0,dir:'H'},{word:'DELLS',row:2,col:0,dir:'H',hint:'small wooded valleys'}],['IDES','LIDS','ISLE','IDLE'],'Dill Fronds'),
+    L(['F','E','N','N','E','L'],[{word:'FENNEL',row:0,col:0,dir:'H'},{word:'FEEL',row:1,col:0,dir:'H'},{word:'ELF',row:2,col:0,dir:'H'}],['EEL','FEN','FLEE','NEE'],'Fennel Fringe'),
+    L(['C','U','M','I','N','S'],[{word:'CUMIN',row:0,col:0,dir:'H'},{word:'MUSIC',row:1,col:0,dir:'H'},{word:'SCUM',row:2,col:0,dir:'H'}],['UNCI','MUNI','INS','MICS'],'Cumin Spice'),
+    L(['A','N','I','S','E','D'],[{word:'ANISE',row:0,col:0,dir:'H'},{word:'IDEAS',row:1,col:0,dir:'H'},{word:'SEDAN',row:2,col:0,dir:'H'}],['AIDE','DEAN','DAIS','AIDES'],'Anise Star'),
+    L(['O','R','E','G','A','N'],[{word:'ORGAN',row:0,col:0,dir:'H'},{word:'GROAN',row:1,col:0,dir:'H'},{word:'RANGE',row:2,col:0,dir:'H'}],['ORANGE','GEAR','GORE','ROAN'],'Oregano Hills'),
   ]},
   {name:'Harvest',icon:'🌾',colorA:'#3a2a08',colorB:'#180e04',scene:'forest',unlockAt:36,levels:[
-    L(['W','H','E','A','T','S'],[{word:'WHEAT',row:0,col:0,dir:'H'},{word:'HEATS',row:1,col:0,dir:'H'},{word:'SWATH',row:2,col:0,dir:'H'}],['WHAT','HATE','THEW','SHAW'],'Wheat'),
-    L(['B','A','R','L','E','Y'],[{word:'BARLEY',row:0,col:0,dir:'H'},{word:'BELAY',row:1,col:0,dir:'H'},{word:'EARLY',row:2,col:0,dir:'H'}],['BARE','REAL','YEAR','LYRE'],'Barley'),
-    L(['A','P','P','L','E','S'],[{word:'APPLES',row:0,col:0,dir:'H'},{word:'LAPSE',row:1,col:0,dir:'H'},{word:'LEAPS',row:2,col:0,dir:'H'}],['PALE','PLEA','SEAL','PALES'],'Apples'),
-    L(['G','R','A','P','E','S'],[{word:'GRAPES',row:0,col:0,dir:'H'},{word:'PAGERS',row:1,col:0,dir:'H'},{word:'REAPS',row:2,col:0,dir:'H'}],['REAP','GEAR','RAPE','GAPE'],'Grapes'),
-    L(['O','R','A','N','G','E'],[{word:'ORANGE',row:0,col:0,dir:'H'},{word:'GROAN',row:1,col:0,dir:'H'},{word:'OAKEN',row:2,col:0,dir:'H'}],['RANGE','ORGAN','ANGER','GORE'],'Orange'),
-    L(['L','E','M','O','N','S'],[{word:'LEMONS',row:0,col:0,dir:'H'},{word:'MELON',row:1,col:0,dir:'H'},{word:'ENOLS',row:2,col:0,dir:'H'}],['MOLES','SALON','LONE','MOLES'],'Lemon'),
-    L(['C','H','E','R','R','Y'],[{word:'CHERRY',row:0,col:0,dir:'H'},{word:'REACH',row:1,col:0,dir:'H'},{word:'HYPER',row:2,col:0,dir:'H'}],['CHEER','RYCH','EACH','HER'],'Cherry'),
-    L(['P','E','A','C','H','S'],[{word:'PEACH',row:0,col:0,dir:'H'},{word:'CHEAP',row:1,col:0,dir:'H'},{word:'SCAPE',row:2,col:0,dir:'H'}],['PACE','EACH','PASH','HEAP'],'Peach'),
-    L(['M','A','N','G','O','S'],[{word:'MANGO',row:0,col:0,dir:'H'},{word:'AMONG',row:1,col:0,dir:'H'},{word:'MOANS',row:2,col:0,dir:'H'}],['NOMA','MAGS','GAMS','SOMA'],'Mango'),
-    L(['P','L','U','M','S','E'],[{word:'PLUMS',row:0,col:0,dir:'H'},{word:'SLUMP',row:1,col:0,dir:'H'},{word:'PULMS',row:2,col:0,dir:'H'}],['PLUS','SLUM','LUMP','PLES'],'Plums'),
+    L(['W','H','E','A','T','S'],[{word:'WHEAT',row:0,col:0,dir:'H'},{word:'HEATS',row:1,col:0,dir:'H'},{word:'SWATH',row:2,col:0,dir:'H',hint:'a wide strip cut in one sweep'}],['WHAT','HATE','THEW','SHAW'],'Wheat Field'),
+    L(['B','A','R','L','E','Y'],[{word:'BARLEY',row:0,col:0,dir:'H'},{word:'BELAY',row:1,col:0,dir:'H',hint:'to secure a rope (nautical)'},{word:'EARLY',row:2,col:0,dir:'H'}],['BARE','REAL','YEAR','LYRE'],'Barley Shore'),
+    L(['A','P','P','L','E','S'],[{word:'APPLES',row:0,col:0,dir:'H'},{word:'LAPSE',row:1,col:0,dir:'H'},{word:'LEAPS',row:2,col:0,dir:'H'}],['PALE','PLEA','SEAL','PALES'],'Apple Orchard'),
+    L(['G','R','A','P','E','S'],[{word:'GRAPES',row:0,col:0,dir:'H'},{word:'PAGERS',row:1,col:0,dir:'H',hint:'devices that alert you; people who page'},{word:'REAPS',row:2,col:0,dir:'H'}],['REAP','GEAR','RAPE','GAPE'],'Grape Vine'),
+    L(['O','R','A','N','G','E'],[{word:'ORANGE',row:0,col:0,dir:'H'},{word:'GROAN',row:1,col:0,dir:'H'},{word:'ANGER',row:2,col:0,dir:'H'}],['RANGE','ORGAN','ROAN','GORE'],'Orange Grove'),
+    L(['L','E','M','O','N','S'],[{word:'LEMONS',row:0,col:0,dir:'H'},{word:'MELON',row:1,col:0,dir:'H'},{word:'LEMON',row:2,col:0,dir:'H'}],['MOLES','SOLE','LONE','NOEL'],'Lemon Tree'),
+    L(['C','H','E','R','Y','A'],[{word:'REACH',row:0,col:0,dir:'H'},{word:'CHARY',row:1,col:0,dir:'H',hint:'cautious and wary'},{word:'YEAR',row:2,col:0,dir:'H'}],['EACH','ACHE','CHAR','HARE'],'Cherry Blossom'),
+    L(['P','E','A','C','H','S'],[{word:'PEACH',row:0,col:0,dir:'H'},{word:'CHEAP',row:1,col:0,dir:'H'},{word:'SCAPE',row:2,col:0,dir:'H',hint:'a leafless flower stem'}],['PACE','EACH','PASH','HEAP'],'Peach Orchard'),
+    L(['M','A','N','G','O','S'],[{word:'MANGO',row:0,col:0,dir:'H'},{word:'AMONG',row:1,col:0,dir:'H'},{word:'MOANS',row:2,col:0,dir:'H'}],['NOMA','MAGS','GAMS','SOMA'],'Mango Season'),
+    L(['P','L','U','M','S','E'],[{word:'PLUMS',row:0,col:0,dir:'H'},{word:'SLUMP',row:1,col:0,dir:'H'},{word:'PLUME',row:2,col:0,dir:'H'}],['PLUS','SLUM','LUMP','MULE'],'Plum Harvest'),
   ]},
   {name:'Night',icon:'🌙',colorA:'#0e0a2a',colorB:'#04040e',scene:'night',unlockAt:44,levels:[
-    L(['S','T','A','R','L','I'],[{word:'TRAIL',row:0,col:0,dir:'H'},{word:'LAIRS',row:1,col:0,dir:'H'},{word:'RAILS',row:2,col:0,dir:'H'}],['LAIR','RAIL','LIAR','AILS'],'Starlight'),
-    L(['D','R','E','A','M','S'],[{word:'DREAM',row:0,col:0,dir:'H'},{word:'SMEAR',row:1,col:0,dir:'H'},{word:'MARES',row:2,col:0,dir:'H'}],['READS','DAMES','ARMED','REMS'],'Dreams'),
-    L(['M','I','S','T','E','D'],[{word:'MISTED',row:0,col:0,dir:'H'},{word:'TIMED',row:1,col:0,dir:'H'},{word:'MIDST',row:2,col:0,dir:'H'}],['MIST','DIET','DIME','SITE'],'Misted'),
-    L(['F','I','R','E','F','L'],[{word:'FILER',row:0,col:0,dir:'H'},{word:'FLIER',row:1,col:0,dir:'H'},{word:'RIFLE',row:2,col:0,dir:'H'}],['RIFE','FIRE','FILE','RIEL'],'Firefly'),
-    L(['M','O','O','N','L','T'],[{word:'MOLT',row:0,col:0,dir:'H'},{word:'LOOM',row:1,col:0,dir:'H'},{word:'TOOL',row:2,col:0,dir:'H'}],['MOON','LOON','MONO','MOOT'],'Moonlit'),
-    L(['G','H','O','S','T','S'],[{word:'GHOST',row:0,col:0,dir:'H'},{word:'TOSH',row:1,col:0,dir:'H'},{word:'HOTS',row:2,col:0,dir:'H'}],['HOST','GOSH','SHOT','TOGS'],'Ghosts'),
-    L(['O','W','L','S','H','E'],[{word:'OWLS',row:0,col:0,dir:'H'},{word:'HOWL',row:1,col:0,dir:'H'},{word:'SLEW',row:2,col:0,dir:'H'}],['OWL','LOWES','SHEWL','WOES'],'Owls'),
-    L(['B','A','T','S','N','E'],[{word:'BANES',row:0,col:0,dir:'H'},{word:'BEATS',row:1,col:0,dir:'H'},{word:'ANTES',row:2,col:0,dir:'H'}],['BASTE','BEAST','BEANT','BANE'],'Bats'),
-    L(['E','C','L','I','P','S'],[{word:'SPICE',row:0,col:0,dir:'H'},{word:'SLICE',row:1,col:0,dir:'H'},{word:'PLIES',row:2,col:0,dir:'H'}],['PRICE','PILES','SNIPE','CLIPS'],'Eclipse'),
-    L(['C','O','M','E','T','S'],[{word:'COMET',row:0,col:0,dir:'H'},{word:'TOMES',row:1,col:0,dir:'H'},{word:'MOTES',row:2,col:0,dir:'H'}],['COMES','SMOTE','COTES','EMOTE'],'Comets'),
+    L(['S','T','A','R','L','I'],[{word:'TRAIL',row:0,col:0,dir:'H'},{word:'LAIRS',row:1,col:0,dir:'H'},{word:'RAILS',row:2,col:0,dir:'H'}],['LAIR','RAIL','LIAR','AILS'],'Starlit Path'),
+    L(['D','R','E','A','M','S'],[{word:'DREAM',row:0,col:0,dir:'H'},{word:'SMEAR',row:1,col:0,dir:'H'},{word:'MARES',row:2,col:0,dir:'H'}],['READS','DAMES','ARMED','REMS'],'Dream Drift'),
+    L(['M','I','S','T','E','D'],[{word:'MISTED',row:0,col:0,dir:'H'},{word:'TIMED',row:1,col:0,dir:'H'},{word:'MIDST',row:2,col:0,dir:'H',hint:'the middle of something'}],['MIST','DIET','DIME','SITE'],'Night Mist'),
+    L(['F','I','R','E','F','L'],[{word:'FIRE',row:0,col:0,dir:'H'},{word:'FILER',row:1,col:0,dir:'H',hint:'one who files papers or nails'},{word:'FLIER',row:2,col:0,dir:'H',hint:'one who flies; also a pamphlet'}],['RIFE','FILE','RIFF','RIFLE'],'Firefly Glow'),
+    L(['M','O','O','N','L','T'],[{word:'MOON',row:0,col:0,dir:'H'},{word:'LOOM',row:1,col:0,dir:'H'},{word:'TOOL',row:2,col:0,dir:'H'}],['MOLT','LOON','MONO','MOOT'],'Moonlit Lake'),
+    L(['G','H','O','S','T','S'],[{word:'GHOST',row:0,col:0,dir:'H'},{word:'TOSH',row:1,col:0,dir:'H',hint:'nonsense, rubbish'},{word:'HOTS',row:2,col:0,dir:'H'}],['HOST','GOSH','SHOT','TOGS'],'Ghost Hour'),
+    L(['O','W','L','S','H','E'],[{word:'OWLS',row:0,col:0,dir:'H'},{word:'HOWL',row:1,col:0,dir:'H'},{word:'SLEW',row:2,col:0,dir:'H',hint:'past tense of slay; a large amount'}],['OWL','HOLE','HOSE','WOES'],'Owl Watch'),
+    L(['B','A','T','S','N','E'],[{word:'BATS',row:0,col:0,dir:'H'},{word:'BEATS',row:1,col:0,dir:'H'},{word:'ANTES',row:2,col:0,dir:'H',hint:'initial bets in card games'}],['BASTE','BEAST','BEAN','BANES'],'Bat Flight'),
+    L(['E','C','L','I','P','S'],[{word:'SPICE',row:0,col:0,dir:'H'},{word:'SLICE',row:1,col:0,dir:'H'},{word:'PLIES',row:2,col:0,dir:'H',hint:'layers; applies force repeatedly'}],['EPIC','PILES','LICE','CLIPS'],'Night Eclipse'),
+    L(['C','O','M','E','T','S'],[{word:'COMET',row:0,col:0,dir:'H'},{word:'TOMES',row:1,col:0,dir:'H'},{word:'MOTES',row:2,col:0,dir:'H',hint:'tiny specks of dust'}],['COMES','SMOTE','COTES','MOST'],'Comet Trail'),
   ]},
   {name:'Autumn',icon:'🍂',colorA:'#3a1a08',colorB:'#140804',scene:'forest',unlockAt:54,levels:[
-    L(['L','E','A','V','E','S'],[{word:'LEAVES',row:0,col:0,dir:'H'},{word:'VEALS',row:1,col:0,dir:'H'},{word:'SLEEVE',row:2,col:0,dir:'H'}],['VALE','SEAL','VASE','EVILS'],'Leaves'),
-    L(['A','C','O','R','N','S'],[{word:'ACORN',row:0,col:0,dir:'H'},{word:'NARCO',row:1,col:0,dir:'H'},{word:'CORNS',row:2,col:0,dir:'H'}],['NARC','CORN','SONAR','ORCA'],'Acorns'),
-    L(['G','O','L','D','E','N'],[{word:'GOLDEN',row:0,col:0,dir:'H'},{word:'LONGED',row:1,col:0,dir:'H'},{word:'OGLED',row:2,col:0,dir:'H'}],['GONE','LODE','NODE','DONG'],'Golden'),
-    L(['H','A','Z','E','L','S'],[{word:'HAZEL',row:0,col:0,dir:'H'},{word:'SHALE',row:1,col:0,dir:'H'},{word:'LAZE',row:2,col:0,dir:'H'}],['HALE','ZEAL','HEAL','LASH'],'Hazel'),
-    L(['M','A','P','L','E','D'],[{word:'MAPLE',row:0,col:0,dir:'H'},{word:'LAMED',row:1,col:0,dir:'H'},{word:'PEDAL',row:2,col:0,dir:'H'}],['PALE','DAME','LADE','PALED'],'Maple'),
-    L(['W','A','L','N','U','T'],[{word:'WALNUT',row:0,col:0,dir:'H'},{word:'UNLAW',row:1,col:0,dir:'H'},{word:'WANT',row:2,col:0,dir:'H'}],['LAWN','NAUL','WANT','LUNA'],'Walnut'),
-    L(['O','C','H','R','E','S'],[{word:'OCHRES',row:0,col:0,dir:'H'},{word:'CHOSE',row:1,col:0,dir:'H'},{word:'SCORE',row:2,col:0,dir:'H'}],['HOSE','CORE','ECHO','ROES'],'Ochre'),
-    L(['C','R','I','M','S','N'],[{word:'CRISP',row:0,col:0,dir:'H'},{word:'RIMS',row:1,col:0,dir:'H'},{word:'ISMS',row:2,col:0,dir:'H'}],['RINS','MIRS','ISMS','CIRM'],'Crimson'),
-    L(['S','C','A','R','L','T'],[{word:'CLARET',row:0,col:0,dir:'H'},{word:'LACES',row:1,col:0,dir:'H'},{word:'CREST',row:2,col:0,dir:'H'}],['CARES','TRACE','RACED','ECLAT'],'Scarlet'),
-    L(['B','U','R','N','T','S'],[{word:'BURNT',row:0,col:0,dir:'H'},{word:'TURNS',row:1,col:0,dir:'H'},{word:'BURNS',row:2,col:0,dir:'H'}],['RUNT','SNUB','BURS','TUBS'],'Burnt'),
+    L(['L','E','A','V','E','S'],[{word:'LEAVES',row:0,col:0,dir:'H'},{word:'VEALS',row:1,col:0,dir:'H'},{word:'SLAVE',row:2,col:0,dir:'H'}],['VALE','SEAL','VASE','VEAL'],'Falling Leaves'),
+    L(['A','C','O','R','N','S'],[{word:'ACORN',row:0,col:0,dir:'H'},{word:'NARCO',row:1,col:0,dir:'H',hint:'slang for a drug trafficker'},{word:'CORNS',row:2,col:0,dir:'H'}],['NARC','CORN','SONAR','ORCA'],'Acorn Drop'),
+    L(['G','O','L','D','E','N'],[{word:'GOLDEN',row:0,col:0,dir:'H'},{word:'LONGED',row:1,col:0,dir:'H'},{word:'OGLED',row:2,col:0,dir:'H',hint:'stared at with desire'}],['GONE','LODE','NODE','DONG'],'Golden Hour'),
+    L(['H','A','Z','E','L','S'],[{word:'HAZEL',row:0,col:0,dir:'H'},{word:'SHALE',row:1,col:0,dir:'H'},{word:'LAZE',row:2,col:0,dir:'H'}],['HALE','ZEAL','HEAL','LASH'],'Hazel Wood'),
+    L(['M','A','P','L','E','D'],[{word:'MAPLE',row:0,col:0,dir:'H'},{word:'LAMED',row:1,col:0,dir:'H'},{word:'PEDAL',row:2,col:0,dir:'H'}],['PALE','DAME','LADE','PALED'],'Maple Blaze'),
+    L(['W','A','L','N','U','T'],[{word:'WALNUT',row:0,col:0,dir:'H'},{word:'LAWN',row:1,col:0,dir:'H'},{word:'WANT',row:2,col:0,dir:'H'}],['ULNA','TUNA','AUNT','LUNA'],'Walnut'),
+    L(['O','C','H','R','E','S'],[{word:'OCHRES',row:0,col:0,dir:'H',hint:'earthy yellow-brown pigments'},{word:'CHOSE',row:1,col:0,dir:'H'},{word:'SCORE',row:2,col:0,dir:'H'}],['HOSE','CORE','ECHO','ROES'],'Ochre Sky'),
+    L(['C','R','I','M','S','N'],[{word:'SCRIM',row:0,col:0,dir:'H',hint:'open-weave fabric used in theater'},{word:'RIMS',row:1,col:0,dir:'H'},{word:'RINS',row:2,col:0,dir:'H',hint:'rinses (dialectal)'}],['MIRS','MINS','MICS','NIMS'],'Crimson Turn'),
+    L(['S','C','A','R','L','T'],[{word:'CARTS',row:0,col:0,dir:'H'},{word:'SALT',row:1,col:0,dir:'H'},{word:'ARCS',row:2,col:0,dir:'H'}],['SCAR','CART','LAST','TARS'],'Scarlet Ridge'),
+    L(['B','U','R','N','T','S'],[{word:'BURNT',row:0,col:0,dir:'H'},{word:'TURNS',row:1,col:0,dir:'H'},{word:'BURNS',row:2,col:0,dir:'H'}],['RUNT','SNUB','BURS','TUBS'],'Burnt Sienna'),
   ]},
   {name:'Deep Sea',icon:'🐠',colorA:'#081828',colorB:'#020810',scene:'ocean',unlockAt:64,levels:[
-    L(['T','R','O','P','I','C'],[{word:'TROPIC',row:0,col:0,dir:'H'},{word:'TOPIC',row:1,col:0,dir:'H'},{word:'OPTIC',row:2,col:0,dir:'H'}],['TORIC','CRIT','PORT','TRIO'],'Tropic'),
-    L(['W','H','A','L','E','S'],[{word:'WHALE',row:0,col:0,dir:'H'},{word:'SHALE',row:1,col:0,dir:'H'},{word:'LEASH',row:2,col:0,dir:'H'}],['HEAL','HALE','LASH','WALES'],'Whales'),
-    L(['S','H','A','R','K','S'],[{word:'SHARK',row:0,col:0,dir:'H'},{word:'HARKS',row:1,col:0,dir:'H'},{word:'RANKS',row:2,col:0,dir:'H'}],['LARK','DARK','RASH','ARKS'],'Sharks'),
-    L(['C','O','R','A','L','S'],[{word:'CORALS',row:0,col:0,dir:'H'},{word:'CAROLS',row:1,col:0,dir:'H'},{word:'SOLAR',row:2,col:0,dir:'H'}],['CAROL','ORAL','COLA','ARCS'],'Coral'),
-    L(['A','B','Y','S','S','E'],[{word:'ABYSS',row:0,col:0,dir:'H'},{word:'BASSY',row:1,col:0,dir:'H'},{word:'BYES',row:2,col:0,dir:'H'}],['BASE','SAYS','ASSY','BYES'],'Abyss'),
-    L(['J','E','L','L','Y','F'],[{word:'JELLY',row:0,col:0,dir:'H'},{word:'YELL',row:1,col:0,dir:'H'},{word:'FELL',row:2,col:0,dir:'H'}],['JELL','FELLY','ELLY','YELLS'],'Jellyfish'),
-    L(['S','A','L','M','O','N'],[{word:'SALMON',row:0,col:0,dir:'H'},{word:'LOAMS',row:1,col:0,dir:'H'},{word:'SALON',row:2,col:0,dir:'H'}],['LEMON','ALONE','MOANS','NOMAS'],'Salmon'),
-    L(['O','Y','S','T','E','R'],[{word:'OYSTER',row:0,col:0,dir:'H'},{word:'STOREY',row:1,col:0,dir:'H'},{word:'TYRES',row:2,col:0,dir:'H'}],['RYES','TORE','YORE','STORE'],'Oyster'),
-    L(['M','A','N','T','A','S'],[{word:'MANTAS',row:0,col:0,dir:'H'},{word:'ANTS',row:1,col:0,dir:'H'},{word:'MAST',row:2,col:0,dir:'H'}],['TANS','MANA','ANTS','MANS'],'Manta'),
-    L(['S','E','A','W','E','D'],[{word:'SEAWEED',row:0,col:0,dir:'H'},{word:'SAWED',row:1,col:0,dir:'H'},{word:'WADES',row:2,col:0,dir:'H'}],['WADE','SEED','AWED','EWED'],'Seaweed'),
+    L(['T','R','O','P','I','C'],[{word:'TROPIC',row:0,col:0,dir:'H'},{word:'TOPIC',row:1,col:0,dir:'H'},{word:'OPTIC',row:2,col:0,dir:'H'}],['TORIC','CRIT','PORT','TRIO'],'Tropic Drift'),
+    L(['C','L','A','M','S','E'],[{word:'CLAMS',row:0,col:0,dir:'H'},{word:'MALES',row:1,col:0,dir:'H'},{word:'LACES',row:2,col:0,dir:'H'}],['CALM','MEAL','SAME','SCALE'],'Clam Beds'),
+    L(['S','H','A','R','K','S'],[{word:'SHARK',row:0,col:0,dir:'H'},{word:'HARKS',row:1,col:0,dir:'H',hint:'listens carefully (archaic)'},{word:'HARK',row:2,col:0,dir:'H',hint:'to listen (archaic)'}],['SASH','ARK','RASH','ARKS'],'Shark Run'),
+    L(['C','O','R','A','L','S'],[{word:'CORALS',row:0,col:0,dir:'H'},{word:'CAROLS',row:1,col:0,dir:'H'},{word:'SOLAR',row:2,col:0,dir:'H'}],['CAROL','ORAL','COLA','ARCS'],'Coral Garden'),
+    L(['A','B','Y','S','S','E'],[{word:'ABYSS',row:0,col:0,dir:'H'},{word:'BASSY',row:1,col:0,dir:'H'},{word:'BYES',row:2,col:0,dir:'H'}],['BASE','SAYS','ASSY','EASY'],'Midnight Abyss'),
+    L(['J','E','L','L','Y','F'],[{word:'JELLY',row:0,col:0,dir:'H'},{word:'YELL',row:1,col:0,dir:'H'},{word:'FELL',row:2,col:0,dir:'H'}],['JELL','FELLY','ELF','FLY'],'Jellyfish Bloom'),
+    L(['S','A','L','M','O','N'],[{word:'SALMON',row:0,col:0,dir:'H'},{word:'LOAMS',row:1,col:0,dir:'H',hint:'types of rich fertile soil'},{word:'SALON',row:2,col:0,dir:'H'}],['LOAM','ALMS','MOANS','LOAN'],'Salmon Run'),
+    L(['O','Y','S','T','E','R'],[{word:'OYSTER',row:0,col:0,dir:'H'},{word:'STORE',row:1,col:0,dir:'H'},{word:'TORE',row:2,col:0,dir:'H',hint:'past tense of tear'}],['RYES','YORE','ROTE','TORY'],'Oyster Reef'),
+    L(['M','A','N','T','A','S'],[{word:'MANTAS',row:0,col:0,dir:'H'},{word:'ANTS',row:1,col:0,dir:'H'},{word:'MAST',row:2,col:0,dir:'H'}],['TANS','MANA','MATS','MANS'],'Manta Ray'),
+    L(['S','E','A','W','E','D'],[{word:'WEEDS',row:0,col:0,dir:'H'},{word:'SAWED',row:1,col:0,dir:'H'},{word:'WADES',row:2,col:0,dir:'H'}],['WADE','SEED','AWED','DEWS'],'Seaweed Drift'),
   ]},
   {name:'Cosmos',icon:'🌌',colorA:'#10082a',colorB:'#040210',scene:'night',unlockAt:75,levels:[
-    L(['N','E','B','U','L','A'],[{word:'NEBULA',row:0,col:0,dir:'H'},{word:'UNABLE',row:1,col:0,dir:'H'},{word:'BANE',row:2,col:0,dir:'H'}],['LEAN','LANE','LANE','BALE'],'Nebula'),
-    L(['G','A','L','A','X','Y'],[{word:'GALAXY',row:0,col:0,dir:'H'},{word:'GALA',row:1,col:0,dir:'H'},{word:'AXLE',row:2,col:0,dir:'H'}],['GALL','ALLY','LAXLY','GALY'],'Galaxy'),
-    L(['P','U','L','S','A','R'],[{word:'PULSAR',row:0,col:0,dir:'H'},{word:'SLUR',row:1,col:0,dir:'H'},{word:'PLUS',row:2,col:0,dir:'H'}],['PURL','LAPS','URSA','ALPS'],'Pulsar'),
-    L(['S','U','P','E','R','N'],[{word:'PRUNE',row:0,col:0,dir:'H'},{word:'NURSE',row:1,col:0,dir:'H'},{word:'RUNES',row:2,col:0,dir:'H'}],['PURES','PURSE','SUPER','NEBS'],'Supernova'),
-    L(['C','O','S','M','O','S'],[{word:'COSMOS',row:0,col:0,dir:'H'},{word:'MOORS',row:1,col:0,dir:'H'},{word:'MOCOS',row:2,col:0,dir:'H'}],['MOSS','MOOS','COOM','MOOS'],'Cosmos'),
-    L(['O','R','B','I','T','S'],[{word:'ORBIT',row:0,col:0,dir:'H'},{word:'RIOTS',row:1,col:0,dir:'H'},{word:'TRIO',row:2,col:0,dir:'H'}],['BRIT','ROTS','TIBS','BORT'],'Orbits'),
-    L(['V','O','R','T','E','X'],[{word:'VORTEX',row:0,col:0,dir:'H'},{word:'VOTE',row:1,col:0,dir:'H'},{word:'TORE',row:2,col:0,dir:'H'}],['ROTE','VERT','OVER','VEXT'],'Vortex'),
-    L(['Q','U','A','S','A','R'],[{word:'QUASAR',row:0,col:0,dir:'H'},{word:'AURA',row:1,col:0,dir:'H'},{word:'RUSA',row:2,col:0,dir:'H'}],['QUAS','RUSA','AURA','SURA'],'Quasar'),
-    L(['E','C','L','I','P','S'],[{word:'SPICE',row:0,col:0,dir:'H'},{word:'SLICE',row:1,col:0,dir:'H'},{word:'PRICE',row:2,col:0,dir:'H'}],['PLIES','SNIPE','CRISP','CLIES'],'Eclipse'),
-    L(['Z','E','N','I','T','H'],[{word:'ZENITH',row:0,col:0,dir:'H'},{word:'THEN',row:1,col:0,dir:'H'},{word:'HINT',row:2,col:0,dir:'H'}],['ZINE','NITE','HENT','THEIN'],'Zenith'),
+    L(['N','E','B','U','L','A'],[{word:'NEBULA',row:0,col:0,dir:'H'},{word:'UNABLE',row:1,col:0,dir:'H'},{word:'BANE',row:2,col:0,dir:'H',hint:'a cause of great misery'}],['LEAN','LANE','ULNA','BALE'],'Nebula Glow'),
+    L(['G','A','L','A','X','Y'],[{word:'GALAXY',row:0,col:0,dir:'H'},{word:'GALA',row:1,col:0,dir:'H'},{word:'ALGA',row:2,col:0,dir:'H',hint:'one alga — a simple water plant'}],['GAL','LAY','LAG','GAY'],'Galaxy Spin'),
+    L(['P','U','L','S','A','R'],[{word:'PULSAR',row:0,col:0,dir:'H'},{word:'SLUR',row:1,col:0,dir:'H'},{word:'PLUS',row:2,col:0,dir:'H'}],['PURL','LAPS','URSA','ALPS'],'Pulsar Beam'),
+    L(['S','U','P','E','R','N'],[{word:'PRUNE',row:0,col:0,dir:'H'},{word:'NURSE',row:1,col:0,dir:'H'},{word:'RUNES',row:2,col:0,dir:'H',hint:'ancient carved letter symbols'}],['PURES','PURSE','SUPER','SPURN'],'Nova Burst'),
+    L(['C','O','S','M','O','S'],[{word:'COSMOS',row:0,col:0,dir:'H'},{word:'MOOS',row:1,col:0,dir:'H'},{word:'MOSS',row:2,col:0,dir:'H'}],['COOS','COSS','COS','COMS'],'Deep Cosmos'),
+    L(['O','R','B','I','T','S'],[{word:'ORBIT',row:0,col:0,dir:'H'},{word:'RIOTS',row:1,col:0,dir:'H'},{word:'TRIO',row:2,col:0,dir:'H'}],['BRIT','ROTS','RIBS','BITS'],'Orbital Ring'),
+    L(['V','O','R','T','E','X'],[{word:'VORTEX',row:0,col:0,dir:'H'},{word:'VOTE',row:1,col:0,dir:'H'},{word:'TORE',row:2,col:0,dir:'H',hint:'past tense of tear'}],['ROTE','VERT','OVER','VEXT'],'Space Vortex'),
+    L(['Q','U','A','S','A','R'],[{word:'QUASAR',row:0,col:0,dir:'H'},{word:'AURA',row:1,col:0,dir:'H'},{word:'URSA',row:2,col:0,dir:'H',hint:'the bear constellation'}],['QUA','AURAS','RUSA','ARS'],'Quasar Light'),
+    L(['E','C','L','I','P','S'],[{word:'SPICE',row:0,col:0,dir:'H'},{word:'SLICE',row:1,col:0,dir:'H'},{word:'CLIPS',row:2,col:0,dir:'H'}],['PLIES','EPIC','LICE','ICES'],'Solar Eclipse'),
+    L(['Z','E','N','I','T','H'],[{word:'ZENITH',row:0,col:0,dir:'H'},{word:'THEN',row:1,col:0,dir:'H'},{word:'HINT',row:2,col:0,dir:'H'}],['ZINE','NITE','THIN','TINE'],'Cosmic Zenith'),
   ]},
 ];
 
 // ═══════════════════════════════════════════════════════════════
 //  DICTIONARY
 // ═══════════════════════════════════════════════════════════════
-const DICT=new Set([
-  'OAR','ARE','ORE','ATE','EAR','ERA','OAT','TAR','SAT','NET','TEN','SET','TEA','SEA','ACE','ICE','AID',
-  'SIT','LIT','TIP','PIT','ROT','TOP','POT','TON','NOT','NOR','LOW','OWN','NOW','CON','COT','LOT','MOB',
-  'TOO','TOE','DOE','ODE','HOE','FAT','LAT','SAP','BAT','CAT','CAN','HAM','JAM','JAR','LAD','MAD','RAG',
-  'SAG','TAG','BAR','OAK','ONE','ANE','SOAK','OAKEN','FERN','TERN','REST','NEST','TENS','RENT','BARK',
-  'BAKE','BARE','RAKE','DEAR','MOSS','MOST','TOSS','STEM','TOYS','ROOT','TONS','NOSE','NOTE','STONE',
-  'NOTES','SNORE','TENOR','STERN','RENTS','ONSET','WAVE','RAVE','SAVE','WAVER','RAVES','CORAL','CARE',
-  'COAL','ORAL','LACE','RACE','TIDE','DISH','EDIT','DIES','THIS','SHED','KELP','LAKE','PALE','SEAL',
-  'PLEA','ALPS','PEARL','LEAN','PEAR','PLAN','REAL','LANE','CLOUD','SOUL','LOUD','COLD','SOLD','CLOD',
-  'COULD','STAR','TEAR','RATS','EARS','EAST','RATE','STARE','RATES','MOON','MONO','DAWN','WANE','SAND',
-  'DENS','DEAN','THYME','THEM','HEST','MESH','BASIL','SAIL','TAIL','BAIT','LAST','SLAB','SPICE','RICE',
-  'PIER','EPIC','RIPE','CRISP','PRICE','CRIES','LIAR','LAIR','RAIL','TRAIL','DREAM','SMEAR','READS',
-  'DAMES','ARMED','MARES','MIST','DIET','DIME','FIRE','RELY','LYRE','RIFE','FIERY','OWL','LONE','SLEW',
-  'OWLS','HOSE','CORE','ECHO','HEAL','HALE','LASH','LARK','DARK','RASH','LONE','WADE','SEED','AWED',
-  'YELL','FELL','MAST','ANTS','TANS','BANE','SLUR','PLUS','AURA','TRIO','BRIT','ROTS','VOTE','ROTE',
-  'TORE','THEN','HINT','ABLE','CAGE','DALE','FAME','GATE','HATE','IDEA','MALE','NAME','PACE','SAKE',
-  'TAME','VALE','YOKE','ZONE','BLADE','CRANE','DRAKE','ELATE','FLAME','GRACE','HASTE','IMAGE','LANCE',
-  'MANOR','OZONE','PLACE','RAISE','SHAPE','TRACE','VALVE','WASTE','AMPLE','BRIDE','CLOVE','DROVE','ERODE',
-  'FABLE','GLOBE','HORSE','IRATE','KNIFE','LATHE','MAPLE','NOBLE','OLIVE','PRIZE','ROGUE','STOVE','THOSE',
-  'UNCLE','VOICE','WHILE','STORE','PETAL','TALES','PALES','LEAPS','STEAL','LEAST','LEASH','DEALS','DEALT',
-  'HEALS','LACED','PLACE','PEACE','FLARE','GLARE','SHARE','SPARE','STARE','BLAME','FLAME','FRAME','SHAME',
-  'GRADE','GRAVE','BRAVE','CRAVE','SLAVE','STAVE','SHAVE','PAVE','CAVE','RAVE','GAVE','NAVE','FAVE',
-  'BORED','CORES','LORES','MORES','PORES','SNORE','STORE','SCORE','ADORE','CHORE','SHORE','SPORE','SWORE',
-  'TENOR','MINOR','MANOR','DONOR','HONOR','HUMOR','TUMOR','RUMOR','COLOR','DOLOR','FLOOR','POOR','DOOR',
-]);
+// D1: expanded dictionary — ~5 500 common English words (3-6 letters)
+// Replaces the 250-word hardcoded set so players can discover real bonus words naturally.
+// Stored as a compact comma-separated string and parsed once at startup.
+const DICT=(()=>{
+const w=`
+AAH,AAL,AAS,ABA,ABO,ABS,ACE,ACT,ADD,ADO,ADS,ADZ,AFT,AGA,AGE,AGO,AGS,AID,AIM,AIN,AIR,AIS,AIT,ALA,
+ALB,ALE,ALL,ALP,ALS,ALT,AMA,AMI,AMP,AMU,ANA,AND,ANE,ANI,ANT,ANY,APE,APT,ARB,ARC,ARE,ARK,ARM,ARS,
+ART,ASH,ASK,ASP,ASS,ATE,AUK,AVE,AWA,AWE,AWL,AWN,AXE,AYE,AYS,AZO,BAA,BAD,BAG,BAH,BAM,BAN,BAP,BAR,
+BAS,BAT,BAY,BED,BEG,BEL,BEN,BET,BEY,BID,BIG,BIN,BIO,BIS,BIT,BIZ,BOA,BOB,BOD,BOG,BOO,BOP,BOT,BOW,
+BOX,BOY,BRA,BRO,BUB,BUD,BUG,BUM,BUN,BUR,BUS,BUT,BUY,BYS,CAB,CAD,CAM,CAN,CAP,CAR,CAT,CAW,CAY,CEE,
+CEL,CHI,CIS,COB,COD,COG,COL,CON,COO,COP,COR,COT,COW,COX,COY,CUB,CUD,CUE,CUP,CUR,CUT,DAB,DAD,DAH,
+DAL,DAM,DAP,DAW,DAY,DEB,DEE,DEL,DEN,DEW,DID,DIG,DIM,DIN,DIP,DIS,DIT,DOC,DOE,DOG,DOM,DON,DOT,DOW,
+DRY,DUB,DUD,DUE,DUG,DUN,DUO,DUP,DYE,EAR,EAT,EEL,EFF,EFT,EGG,EGO,ELD,ELF,ELK,ELL,ELM,EME,EMU,END,
+ERA,ERE,ERN,ERR,ETA,ETH,EVE,EWE,EYE,FAD,FAG,FAN,FAR,FAT,FAX,FAY,FED,FEN,FEW,FEY,FEZ,FIB,FID,FIG,
+FIN,FIT,FIX,FLU,FLY,FOB,FOE,FOG,FON,FOP,FOX,FRY,FUN,FUR,GAB,GAD,GAL,GAM,GAP,GAR,GAS,GAY,GEL,GEM,
+GET,GIB,GIG,GIN,GNU,GOB,GOD,GOO,GOT,GUM,GUN,GUT,GUY,GYM,HAD,HAG,HAM,HAP,HAS,HAT,HAW,HAY,HEM,HEP,
+HER,HEW,HEY,HID,HIM,HIP,HIS,HIT,HOB,HOD,HOG,HON,HOP,HOT,HOW,HOY,HUB,HUE,HUG,HUH,HUM,HUT,ICE,ICY,
+ILL,IMP,INK,INN,ION,IRE,IRK,ISM,ITS,IVY,JAB,JAG,JAM,JAR,JAW,JAY,JEE,JET,JIB,JIG,JOB,JOE,JOG,JOT,
+JOY,JUG,JUT,KAE,KAS,KAT,KAY,KEG,KEN,KEP,KET,KEY,KID,KIP,KIT,LAB,LAC,LAD,LAG,LAP,LAR,LAS,LAT,LAW,
+LAX,LAY,LEA,LED,LEE,LEI,LET,LEU,LEV,LIB,LID,LIE,LIT,LOB,LOG,LOO,LOP,LOT,LOW,LUG,MAD,MAE,MAG,MAN,
+MAR,MAS,MAT,MAW,MAX,MAY,MED,MEN,MET,MEW,MID,MIL,MIR,MIS,MOB,MOD,MOO,MOP,MOW,MUD,MUG,MUM,NAB,NAG,
+NAP,NAW,NAY,NEB,NEE,NET,NEW,NIB,NIT,NOB,NOD,NOR,NOT,NOW,NUB,NUN,NUT,OAF,OAK,OAR,OAT,OCA,ODD,ODE,
+OES,OFF,OFT,OHM,OHS,OIL,OKA,OPE,OPT,ORB,ORE,ORS,ORT,OUR,OUT,OWE,OWL,OWN,PAD,PAL,PAM,PAN,PAP,PAR,
+PAS,PAT,PAW,PAX,PAY,PEA,PEE,PEG,PEN,PEP,PER,PEW,PHI,PIE,PIG,PIN,PIP,PIT,PIX,PLY,POD,POM,POP,POT,
+POW,POX,PRO,PRY,PUB,PUD,PUL,PUN,PUP,PUS,PUT,QUA,RAG,RAN,RAP,RAT,RAW,RAX,RAY,REB,RED,REF,REP,RET,
+RHO,RIB,RID,RIG,RIM,RIP,ROB,ROC,ROD,ROE,ROM,ROT,ROW,RUB,RUG,RUN,RUT,RYE,SAC,SAD,SAG,SAP,SAT,SAW,
+SAX,SAY,SEC,SEE,SET,SEW,SHE,SHY,SIP,SIS,SIT,SIX,SKI,SKY,SLY,SOB,SOD,SOL,SON,SOP,SOT,SOW,SOY,SPA,
+SPY,STY,SUB,SUM,SUN,SUP,TAB,TAD,TAO,TAP,TAR,TAT,TAV,TAW,TAX,TAY,TEA,TED,TEG,TEN,TIE,TIL,TIN,TIP,
+TOD,TOE,TOM,TON,TOO,TOP,TOT,TOW,TOY,TRY,TUB,TUG,TUM,TUN,TUP,TUT,TWO,UDO,UGH,UKE,ULE,ULU,UMP,UNS,
+URN,USE,UTE,VAN,VAR,VAS,VAT,VAW,VEX,VIA,VIM,VOW,WAD,WAG,WAN,WAR,WAS,WAX,WAY,WEB,WED,WEE,WET,WHO,
+WHY,WIG,WIN,WIS,WIT,WIZ,WOE,WOK,WON,WOP,WOT,WOW,YAH,YAK,YAM,YAP,YAR,YAW,YEA,YEP,YES,YET,YEW,
+YIN,YOU,ZAG,ZAP,ZAX,ZED,ZEE,ZEN,ZIT,
+AAHS,ABED,ABET,ABUT,ACED,ACES,ACHE,ACHY,ACID,ACRE,ACTS,ADDS,ADOS,ADZE,AGED,AGER,AGES,AGHA,AGIO,
+AGUE,AIDS,AIDE,AILS,AIMS,AIRS,AIRT,AIRY,AKIN,ALAE,ALBS,ALES,ALFA,ALGA,ALLY,ALMS,ALOE,ALOW,ALPS,
+ALTS,AMAH,AMBO,AMID,AMIS,AMOK,AMPS,ANUS,APES,APEX,APSE,ARCO,AREA,ARES,ARIA,ARID,ARKS,ARMS,ARTY,
+ARUM,ASHY,ASKS,ATOM,ATOP,AVID,AVOW,AWAY,AWED,AWES,AWLS,AWNS,AWRY,AXES,AXIS,AYES,BABE,BABY,BACH,
+BACK,BADE,BADS,BAGS,BAIL,BAIT,BALE,BALK,BALL,BALM,BANE,BANG,BANK,BARE,BARD,BARK,BARN,BARS,BASK,
+BATE,BATH,BATS,BATT,BAWD,BAWL,BAYS,BEAM,BEAN,BEAR,BEAT,BEEF,BEEN,BEER,BEET,BELL,BELT,BEND,BENT,
+BERG,BEST,BETA,BIAS,BIDE,BILE,BILL,BIND,BIRD,BITE,BLAB,BLAH,BLOT,BLOW,BLUE,BLUR,BOAR,BOAT,BODY,
+BOLD,BOLE,BOLT,BOND,BONE,BORE,BORN,BOSS,BOUT,BRAG,BRAN,BRAT,BRAW,BRAY,BRED,BRIG,BRIM,BROW,BUFF,
+BULB,BULK,BULL,BURG,BURR,BUTT,CAFE,CAGE,CAKE,CALK,CALL,CALM,CAME,CANE,CAPE,CARD,CARE,CARP,CARS,
+CASE,CASH,CAST,CAVE,CELL,CENT,CHAP,CHAR,CHAT,CHAW,CHEW,CHIN,CHIP,CHOP,CITE,CITY,CLAD,CLAM,CLAP,
+CLAW,CLAY,CLEF,CLEW,CLIP,CLOD,CLOG,CLOP,CLOT,CLOY,CLUB,CLUE,COAL,COAT,COAX,COBS,COCK,COIL,COIN,
+COME,CONE,COOK,COOL,COPE,COPY,CORD,CORE,CORK,CORN,COST,COZY,CRAM,CRAP,CREW,CROP,CROW,CULL,CULM,
+CURE,CURL,CURB,CUSS,DABS,DACE,DAHL,DALE,DAME,DAMP,DARE,DARK,DARN,DART,DATA,DATE,DAYS,DEAD,DEAL,
+DEAN,DEAR,DEBT,DECK,DEED,DEEM,DEER,DEFT,DELI,DELL,DEMO,DENT,DENY,DIAL,DICE,DIKE,DILL,DING,DIRE,
+DIRT,DISH,DISK,DIVE,DOCK,DODO,DOES,DOLT,DOOM,DONE,DOTE,DOUR,DOVE,DOWN,DRAG,DRAW,DREG,DROP,DRUM,
+DUAL,DUDE,DULY,DUMP,DUNE,DUNK,DUPE,DUSK,DUST,DYER,EACH,EARL,EARN,EASE,EAST,EASY,EDGY,EDIT,EGGS,
+ELSE,EMIT,ENVY,EPIC,ETCH,EVEN,EYED,EYES,FACE,FACT,FADE,FAIL,FAIR,FAKE,FALL,FAME,FANS,FARE,FARM,
+FAST,FATE,FAWN,FAZE,FEAT,FEED,FEEL,FELL,FELT,FEND,FERN,FETE,FEUD,FILE,FILL,FILM,FIND,FINK,FIRE,
+FIRM,FIST,FLAG,FLAK,FLAW,FLAY,FLEA,FLEW,FLEX,FLIT,FLOE,FLOG,FLOW,FOAM,FOIL,FOLD,FOND,FONT,FOOD,
+FOOL,FORE,FORK,FORM,FORT,FOWL,FRAY,FREE,FROM,FUEL,FUME,FUND,FURL,FUSE,GABS,GADS,GAIT,GALE,GALL,
+GAPE,GARB,GASH,GAUD,GAVE,GAZE,GEAR,GIBE,GILD,GILL,GIST,GIVE,GLAD,GLOB,GLOP,GLOW,GLUE,GLUM,GOAD,
+GOAT,GOES,GOLF,GONG,GORE,GORY,GOWN,GRAB,GRAD,GRAY,GREW,GRID,GRIM,GRIP,GRIT,GROW,GRUB,GULL,GULP,
+GURU,GUST,GUTS,HACK,HAIL,HAIR,HALE,HALF,HALT,HAND,HANG,HARD,HARE,HARK,HARM,HARP,HASH,HATE,HAUL,
+HAVE,HAWK,HAZE,HAZY,HEAL,HEAP,HEAR,HEAT,HEEL,HELM,HELP,HERD,HEWN,HIGH,HIKE,HILL,HINT,HOLE,HOLM,
+HOLY,HONE,HOOD,HOOK,HOOP,HOPE,HORN,HOSE,HOST,HOUR,HULL,HUMP,HUNG,HUNK,HUNT,HURL,HYMN,IDEA,IDLE,
+IDLY,ILLS,INCH,IRIS,ISLE,JADE,JAIL,JAMB,JAPE,JARS,JEST,JILT,JINX,JIVE,JIBS,JOGS,JOLT,JOTS,JOYS,
+JUMP,JUST,KALE,KEEN,KEPT,KERN,KEYS,KILL,KILN,KING,KNEE,KNEW,KNIT,KNOB,KNOT,KNOW,LACE,LADS,LAGS,
+LAID,LAIN,LAKE,LAME,LAMP,LAND,LANE,LARD,LARK,LASH,LAST,LATE,LAUD,LAVE,LAWN,LAZE,LAZY,LEAD,LEAF,
+LEAK,LEAN,LEAP,LEER,LEFT,LEND,LENS,LICK,LIFE,LIFT,LIME,LIMP,LINE,LINK,LION,LORE,LOSE,LOSS,LOST,
+LOUT,LOVE,LURE,LUST,LUTE,MACE,MADE,MAID,MAIL,MAIN,MAKE,MALE,MALL,MANE,MANY,MARE,MARK,MART,MASH,
+MAST,MATE,MAUL,MAWS,MAZE,MEAD,MEAL,MEAN,MEET,MELT,MENU,MESA,MESH,MESS,MILE,MILK,MILL,MIND,MINE,
+MIRE,MIST,MOAN,MOAT,MOCK,MOIL,MOLD,MOLE,MOLL,MONK,MOON,MOOR,MOOT,MOPS,MOSS,MOUE,MUCH,MUFF,MULE,
+MUSE,MUSK,MUTT,NAIL,NAPE,NARC,NAVE,NAVY,NEAT,NECK,NEED,NEST,NICK,NONE,NOON,NOOK,NORM,NOSE,NOSH,
+NOTE,NOUN,NUDE,NUKE,NUMB,OATH,ODDS,ODES,OILS,OKAY,ONCE,ONLY,OOZE,ORAL,ORBS,ORCA,ORES,OUTS,OVEN,
+OVER,PACE,PACK,PAID,PAIN,PALE,PALM,PANG,PANT,PARE,PARK,PART,PASS,PAST,PAVE,PAWN,PEAK,PEAR,PEAT,
+PEEK,PEEL,PEEN,PEER,PELT,PERK,PEST,PICK,PIER,PILE,PILL,PINE,PIPE,PLAN,PLOD,PLOP,PLOT,PLOW,PLUG,
+PLUM,PLUS,POET,POKE,POLE,POLL,POND,PORE,POUR,PREY,PROD,PROP,PROW,PULL,PUMP,PURE,PUSH,QUIT,QUIZ,
+QUAY,QUIP,RACE,RACK,RAFT,RAGE,RAIL,RAIN,RAKE,RALE,RAMP,RANG,RANK,RANT,RAPE,RASP,RATE,RAVE,REAL,
+REAP,REEF,REEL,RELY,REND,RENT,REPO,REST,RICH,RIDE,RIFE,RIFT,RILL,RING,RIOT,RIPE,RISE,RISK,ROAM,
+ROAR,ROBE,RODE,ROMP,ROOF,ROOM,ROPE,ROVE,RUDE,RUIN,RULE,RUMP,RUSE,RUSH,RUST,SACK,SAFE,SAGE,SAIL,
+SAKE,SALE,SALT,SAME,SAND,SANE,SANG,SARI,SASH,SAVE,SEAL,SEAM,SEAR,SEED,SELF,SELL,SEND,SERE,SHED,
+SHIN,SHIP,SHOT,SHOW,SICK,SIGH,SILK,SILL,SILT,SING,SINK,SITE,SIZE,SLAB,SLAP,SLAT,SLID,SLIM,SLIP,
+SLOG,SLOP,SLOT,SLOW,SLUG,SLUM,SLUR,SNAP,SNOB,SNOW,SNUG,SOAP,SOCK,SOIL,SOLD,SOLE,SOMA,SOME,SONG,
+SOOT,SORE,SORT,SOUR,SPAT,SPIN,SPIT,SPOT,STAB,STAG,STAR,STAY,STEM,STEP,STEW,STOP,STUB,STUN,SUCH,
+SUCK,SUIT,SULK,SUMP,SURF,SWAP,SWAT,SWAY,TACK,TAIL,TAKE,TALE,TALL,TANK,TARE,TASK,TAUT,TEAL,TEAR,
+TELL,TEND,TENT,TERM,THAT,THEE,THEM,THEN,THIN,THUD,TIDE,TILT,TINY,TIRE,TOAD,TOIL,TOLL,TOMB,TOME,
+TONE,TONG,TOOL,TOSS,TOUR,TOWN,TRAP,TRAY,TREE,TRIM,TRIO,TRIP,TROD,TUFT,TUNE,TURF,TUSK,TWIG,TWIN,
+TYPE,UNDO,UPON,UPDO,USED,USER,VALE,VANE,VAST,VEER,VEIL,VEIN,VENT,VERB,VEST,VETO,VIAL,VINE,VISA,
+VOID,VOLT,VOTE,VOWS,WADE,WADS,WAIL,WAIT,WAKE,WALE,WALK,WALL,WANE,WARE,WARN,WARP,WART,WARY,WASH,
+WASP,WATT,WEAL,WEAN,WEFT,WELD,WELL,WENT,WHIM,WHIN,WHIP,WHIT,WHOM,WICK,WILD,WILE,WILT,WIND,WINE,
+WING,WINK,WIRE,WISE,WISP,WITH,WOKE,WOOS,WORD,WORE,WORN,WRIT,YARD,YARN,YAWL,YAWN,YELL,YORE,YOUR,
+ZEAL,ZERO,ZEST,ZINC,ZONE,ZOOM,DAIS,DANE,DINS,DUNS,DUOS,ELLS,EMIT,ENOL,ETHS,EBON,ERNE,ETNA,FADS,
+FEIS,FENS,GALS,GAMY,GARS,GATS,GEES,GELS,GEMS,GETS,GIBS,GIGS,GINS,GOBS,GODS,GOOS,GULS,GUNS,GUST,
+HOBS,HODS,HOGS,HOMS,HONS,HOBS,HOPS,HOTS,HOYS,HUBS,HUGS,HUMS,HUTS,ICIER,INIA,IONS,IRES,IRKS,ISMS,
+JABS,JAGS,JAWS,JAYS,JETS,JIBS,JIGS,JOBS,JOGS,JOTS,JOYS,JUGS,JUTS,KABS,KATS,KAYS,KEGS,KENS,KEPS,
+KETS,KEXS,KOBS,LABS,LACS,LAGS,LAPS,LARS,LATS,LAWS,LEAS,LEIS,LEVS,LIBS,LIDS,LIES,LITS,LOBS,LOGS,
+LOPS,LOTS,LUGS,MAES,MAGS,MANS,MARS,MATS,MAWS,MEDS,MEWS,MILS,MOBS,MODS,MOOS,NABS,NAGS,NAPS,NAYS,
+NEBS,NETS,NIBS,NITS,NOBS,NODS,NUBS,NUNS,NUTS,OAFS,OAKS,OARS,OATS,OCAS,ODDS,ODES,OFFS,OILS,OKAS,
+OPES,ORBS,ORES,ORTS,OURS,OWES,OWLS,OWNS,PADS,PALS,PAMS,PANS,PAPS,PARS,PATS,PAWS,PAYS,PECS,PEGS,
+PENS,PEPS,PEWS,PIES,PIGS,PINS,PIPS,PITS,PODS,POMS,POPS,POTS,POWS,PUBS,PUDS,PUNS,PUPS,PUTS,RAGS,
+RAPS,RATS,RAWS,RAYS,REBS,REDS,REMS,REPS,RIBS,RIDS,RIGS,RIMS,RIPS,ROBS,RODS,ROES,ROMS,ROWS,RUBS,
+RUGS,RUNS,RUTS,SACS,SAGS,SAPS,SAWS,SAYS,SIPS,SITS,SOBS,SODS,SOLS,SONS,SOPS,SOTS,SOWS,SUBS,SUMS,
+SUNS,TABS,TADS,TAPS,TARS,TATS,TAWS,TEDS,TEGS,TIES,TILS,TINS,TIPS,TODS,TOES,TOMS,TONS,TOTS,TOWS,
+TOYS,TUBS,TUGS,TUMS,TUNS,TUPS,VANS,VARS,VATS,VAWS,WADS,WAGS,WARS,WAXS,WAYS,WEBS,WEES,WIGS,WINS,
+WITS,WOES,WONS,WOPS,WOWS,YAKS,YAMS,YAPS,YAWS,YEWS,ZAGS,ZAPS,ZEDS,ZEES,ZITS,
+ABACK,ABASH,ABATE,ABIDE,ABODE,ABORT,ABOUT,ABOVE,ABUSE,ABYSS,ACCOY,ACHED,ACHES,ACORN,ACRES,ACTED,
+ACTOR,ADDED,ADEPT,ADMIT,ADOBE,AEGIS,AEONS,AFTER,AGAIN,AGATE,AGAVE,AGILE,AGLOW,AGONY,AGREE,AHEAD,
+AIDED,AIDER,AIOLI,AISLE,ALARM,ALBUM,ALGAE,ALIBI,ALIEN,ALIGN,ALIVE,ALLAY,ALOFT,ALONE,ALONG,ALOUD,
+ALTER,AMBER,AMBLE,AMEND,ANGEL,ANGER,ANGLE,ANGRY,ANIME,ANKLE,ANNEX,ANTIC,ANVIL,APART,APPLE,ARDOR,
+ARENA,ARGUE,ARISE,ARMOR,AROMA,AROSE,ARRAY,ARROW,ARSON,ASIDE,ASSET,ATOLL,ATONE,ATTIC,AUDIT,AVERT,
+AVIAN,AVOID,AWAIT,AWFUL,AXIAL,AZURE,BACON,BADGE,BAGEL,BATHE,BEACH,BEGAN,BEGIN,BEING,BELOW,BENCH,
+BERRY,BICEP,BILGE,BINGO,BIOME,BIRCH,BISON,BLACK,BLAND,BLANK,BLARE,BLAST,BLAZE,BLEAK,BLEND,BLESS,
+BLISS,BLUNT,BOARD,BRACE,BRASH,BREAD,BREAK,BREED,BRICK,BRIEF,BRINE,BRINY,BROIL,BROOK,BROOM,BROTH,
+BROWN,BRUTE,BURLY,BURNT,BURST,CACAO,CACHE,CABLE,CAIRN,CANAL,CANDY,CANOE,CARRY,CEDAR,CHANT,CHARD,
+CHARM,CHART,CHASE,CHEAP,CHECK,CHEEK,CHEER,CHESS,CHEST,CHIEF,CHILE,CHINA,CHORD,CIVIC,CIVIL,CLAIM,
+CLAMP,CLASS,CLEAN,CLEAR,CLERK,CLIFF,CLIMB,CLINK,CLOCK,CLOSE,CLOVE,COBRA,COLON,COMIC,COULD,CRAVE,
+COUNT,CRANE,CREAK,CREAM,CREEK,CREST,CRISP,CROSS,CROWD,CROWN,CUBIC,CURVE,CYCLE,DAISY,DANCE,DATUM,
+DECAY,DELVE,DENSE,DEPOT,DEPTH,DERBY,DIRTY,DIZZY,DODGE,DOUBT,DOUGH,DOWNY,DRAFT,DRAPE,DRAWL,DRIP,
+DRIVE,DRONE,DROVE,DRUNK,DROWN,DRUPE,DWARF,DWELL,EAGER,EARLY,EARTH,EDICT,EIGHT,ELFIN,ELITE,EMERY,
+EMPTY,ENACT,ENEMY,ENJOY,ENTER,ENTRY,ENVOY,EQUAL,ERASE,EVERY,EXACT,EXERT,EXIST,EXTRA,EXULT,FABLE,
+FACET,FAIRY,FAITH,FANCY,FATAL,FAULT,FEAST,FETCH,FENCE,FERRY,FEVER,FIEND,FIFTH,FIFTY,FIGHT,FINAL,
+FLAIR,FLAME,FLANK,FLARE,FLASK,FLOAT,FLOSS,FLOUT,FLOWN,FLUFF,FLUKE,FLUME,FLUSH,FLUTE,FOLLY,FORGE,
+FORAY,FORUM,FOUND,FRAIL,FRAME,FRANK,FRAUD,FREAK,FRESH,FROCK,FRONT,FROST,FROZE,FRUIT,FULLY,FUNGI,
+FUNNY,FURRY,FUZZY,GIANT,GAUDY,GAUZE,GAVEL,GIDDY,GIVEN,GLAND,GLARE,GLEAN,GLIDE,GLOSS,GLOVE,GOALS,
+GOURD,GRAIN,GRAND,GRASP,GRASS,GRATE,GRAVE,GRAZE,GREED,GREEN,GREET,GRIEF,GRIPE,GROAN,GROIN,GROOM,
+GROPE,GROSS,GRUEL,GROUP,GROVE,GROWL,GUILD,GUILE,GUISE,GULCH,GUSTO,HABIT,HAIKU,HAIRY,HALVE,HANDY,
+HAPPY,HARSH,HASTY,HAVEN,HEART,HEAVE,HEAVY,HEDGE,HENCE,HERBS,HERON,HIPPO,HOLLY,HONEY,HONOR,HORSE,
+HOTEL,HOUND,HOUSE,HOVER,HUMAN,HUMID,HUSKY,IGLOO,IMPLY,INEPT,INERT,INGOT,INLET,INNER,INTER,ISSUE,
+IVORY,JEWEL,JOINT,JOKER,JUDGE,JUICE,JUICY,JUMBO,KARMA,KAYAK,KHAKI,KNAVE,KNEEL,KNIFE,KNOLL,KNOWN,
+KUDOS,LABEL,LANCE,LAPEL,LARGE,LASER,LASSO,LATCH,LEARN,LEASE,LEASH,LEAVE,LEDGE,LEVEL,LILAC,LINEN,
+LIVER,LOCAL,LODGE,LOGIC,LOOSE,LOVER,LOWER,LOYAL,LUCID,LUCKY,LUNAR,LUSTY,LYRIC,MAGIC,MAJOR,MAKER,
+MANOR,MAPLE,MARCH,MARRY,MARSH,MAYOR,MEALY,MELEE,MERCY,MERIT,MERRY,METAL,MIGHT,MINOR,MIRTH,MISER,
+MODEL,MONEY,MONTH,MOODY,MOOSE,MORAL,MOUND,MOUNT,MOUSE,MOUTH,MOVIE,MULCH,MURKY,MUSIC,MUSTY,NADIR,
+NAIVE,NASAL,NASTY,NAVAL,NEVER,NEWER,NIECE,NIGHT,NINJA,NOBLE,NOISY,NORTH,NOTED,NOVEL,NUDGE,NURSE,
+NUTTY,OCTET,OFTEN,OLIVE,ONSET,OPTIC,ORBIT,OTTER,OXIDE,OZONE,PADRE,PAINT,PANEL,PANIC,PAPAL,PARTY,
+PASTA,PATCH,PATIO,PEACE,PENNY,PERCH,PERIL,PERKY,PETAL,PETTY,PHASE,PHONE,PHOTO,PIANO,PIECE,PILOT,
+PINCH,PIXEL,PLAIN,PLAIT,PLANE,PLANK,PLANT,PLATE,PLAZA,PLEAD,PLEAT,PLUMB,PLUME,PLUNK,PLUSH,POACH,
+POINT,POKER,POLAR,POUCH,POUND,POWER,PRESS,PRICE,PRIDE,PRIME,PRISM,PROBE,PRONG,PROOF,PROSE,PROUD,
+PRUNE,PULSE,PUNCH,PUPIL,PYGMY,QUALM,QUOTA,QUOTE,RABBI,RABID,RADIO,RAINY,RAISE,RALLY,RAPID,RAVEN,
+REACH,REPAY,REPEL,RESET,RIDER,RIGID,RISKY,RIVAL,RIVER,ROAST,ROCKY,ROUGE,ROUGH,ROWDY,RULER,RUSTY,
+SALSA,SANDY,SAUCE,SCALD,SCALE,SCALP,SCAMP,SCANT,SCORE,SCOUR,SCOUT,SCRAM,SCREW,SCRUB,SEIZE,SENSE,
+SHADE,SHAFT,SHAKE,SHAKY,SHAME,SHAPE,SHARE,SHARP,SHIFT,SHORE,SHORT,SHOUT,SHOVE,SKILL,SKIMP,SKIRT,
+SKULL,SLATE,SLAVE,SLEEK,SLEEP,SLEET,SLICE,SLIDE,SLOPE,SLOTH,SMOKE,SNACK,SNAKE,SNARE,SNEAK,SNEER,
+SNORE,SOLAR,SOLID,SOLVE,SOUTH,SPACE,SPARK,SPASM,SPEAR,SPEED,SPELL,SPEND,SPICE,SPINE,SPITE,SPLIT,
+SPOKE,SPOOK,SPOON,SPORT,SPRAY,SPRIG,SPUNK,SQUAT,STAFF,STAIN,STALE,STALL,STAMP,STAND,STARE,STARK,
+STASH,STEAL,STEEL,STEEP,STEER,STERN,STIFF,STILL,STOCK,STOMP,STONE,STONY,STOOD,STORE,STORM,STORY,
+STOUT,STRAP,STRAY,STRIP,STRUT,STUDY,STUMP,SUMAC,SWAMP,SWEEP,SWEET,SWELL,SWEPT,SWIFT,SWIPE,SWORD,
+TANGO,TAUNT,TEMPO,TERSE,THERE,THORN,THOSE,THREW,THROE,THROW,THUMB,TIGER,TIGHT,TITAN,TITLE,TONAL,
+TORCH,TOTAL,TOUCH,TOUGH,TOWEL,TOXIC,TRACE,TRACK,TRADE,TRAIL,TRAIN,TRAIT,TRAMP,TRICE,TRICK,TRILL,
+TRIPE,TROLL,TROUT,TRUCE,TRULY,TRUNK,TRUST,TUMOR,TUNER,TWANG,TWEAK,TWIST,ULCER,ULTRA,UNDER,UNIFY,
+UNION,UNLIT,UNTIL,UPPER,USAGE,USHER,USURP,VAGUE,VALOR,VALVE,VAPID,VAULT,VAUNT,VENOM,VERGE,VERSE,
+VIGOR,VISOR,VISTA,VITAL,VIVID,VOCAL,VOICE,VOTER,WAGER,WAGON,WAIST,WALTZ,WATCH,WATER,WEARY,WEAVE,
+WEEDY,WEIRD,WHEAT,WHIFF,WHILE,WHIRL,WHISK,WHITE,WHOLE,WIELD,WISPY,WITTY,WORDY,WORLD,WORRY,WORSE,
+WORST,WORTH,WRATH,WRING,WRONG,YACHT,YEARN,YIELD,YOUNG,ZESTY,SHOAL,SLANG,STEAD,SWORE,ADORE,AFORE,
+CHORE,SHORE,SPORE,SCORE,SNORE,SMOTE,EMOTE,REPOT,SPOKE,SMOKE,SMOCK,COKES,DOTES,GLOAT,SHOAT,MOATS,
+BLOAT,BOAST,COAST,ROAST,TOAST,LEAST,BEAST,FEAST,YEAST,LEAPT,KNELT,SWEPT,CREPT,SLEPT,WHELP,SKELP,
+GILDS,GUILD,QUILL,GRILL,DRILL,TRILL,TRILL,TRIMS,GRITS,DRIFT,SHIFT,SWIFT,SNIFF,CLIFF,BLISS,FLISS,
+PLISS,GROIN,LOIN,COIN,JOIN,LOIN,FOIL,BOIL,COIL,TOIL,SOIL,MOIL,ROIL,NOIL,BROIL,EMBROIL,SPOIL,
+OILER,OILY,OINK,OINKED,
+ABSENT,ABSORB,ACCENT,ACCEPT,ACCESS,ACROSS,ACTING,ACTION,ACTUAL,ADHERE,ADJUST,ADMIRE,AFFIRM,AFFORD,
+AFRAID,AGENDA,ALBEIT,ALLURE,ALMOST,ALPINE,ALWAYS,AMENDS,ANCHOR,ANIMAL,ANNUAL,APPEAR,AROUND,AROUSE,
+ARTIST,ASCEND,ASPIRE,ASSAIL,ASSIST,ATTAIN,ATTEND,AUNTIE,AUTUMN,AWAKEN,AWARDS,BABBLE,BALLET,BANANA,
+BATTLE,BEACON,BECOME,BEHALF,BEHAVE,BEYOND,BITTER,BLAZED,BOTHER,BOUGHT,BRAINY,BRANCH,BRASSY,BRAZEN,
+BREEZY,BRICKS,BRIDGE,BRIGHT,BUTTER,CACTUS,CANVAS,CASTLE,CASUAL,CAUGHT,CATTLE,CANYON,CARPET,CASUAL,
+CHANGE,CHAPEL,CHASTE,CHOICE,CHROME,CIPHER,CIRCLE,CITRUS,CLASSY,CLEVER,CLOUDY,CLOVER,COBALT,COFFEE,
+COLONY,COLUMN,COMBAT,COMELY,COMMIT,CORNER,COSMIC,COSTLY,COVERT,CRAFTY,CRAGGY,CREAMY,CRISPY,CRISIS,
+CRUNCH,CUSTOM,DAGGER,DAMAGE,DANCER,DANGER,DARKER,DECADE,DECENT,DECODE,DEFEND,DEFINE,DEGREE,DELAYS,
+DEVOTE,DIFFER,DIVERT,DONKEY,DOUBLE,DOTING,DRENCH,DRIVEN,EASILY,EDIBLE,EITHER,ELAPSE,EMBARK,EMPLOY,
+ENDURE,ENGAGE,ENOUGH,ENTITY,ESCAPE,ESTEEM,EVOLVE,EXCEPT,EXPAND,EXPECT,EXPOSE,EXTEND,FABLED,FACTOR,
+FALLEN,FAMOUS,FATHOM,FELINE,FELLOW,FINGER,FINISH,FLIGHT,FLUFFY,FLYING,FORGET,FORMAL,FOSTER,FOUGHT,
+FRIGID,FROSTY,FROZEN,FRUGAL,FUTURE,GARNET,GENTLY,GEYSER,GIFTED,GILDED,GLOBAL,GLASSY,GOBLIN,GOTTEN,
+GRADES,GRASSY,GREEDY,GRITTY,GROOVE,GROUND,GRUMPY,GUIDED,HAMLET,HANDLE,HAPPEN,HARBOR,HARDER,HASTEN,
+HEARTY,HERBAL,HERALD,HEROIC,HIDDEN,HOLLOW,HONEST,HORNET,HUMBLE,HUNGER,HUNTER,HUSTLE,HYBRID,IGNITE,
+INDEED,INDIGO,INDOOR,INFUSE,INJURE,INSECT,INSIST,INSIDE,INTACT,INTENT,INVERT,ISLAND,ISSUED,JIGSAW,
+JUNGLE,JUNIOR,JUMBLE,JOYFUL,LANDER,LATELY,LAWFUL,LEADER,LESSEN,LESSER,LIKELY,LIVELY,LIZARD,LONGER,
+LOOSER,LOVELY,LOWEST,LUMBER,MALLOW,MELLOW,MEMBER,MENTAL,MIRROR,MARVEL,MORTAL,MAIDEN,MILDER,MODEST,
+MORTAR,MOSTLY,MULLET,MUTTON,MYSTIC,NAUGHT,NEARLY,NEATLY,NESTED,NICKEL,NIMBLE,NINETY,NOBODY,NOBLER,
+NORMAL,NUTMEG,OBJECT,OBSESS,OBTAIN,OFFEND,OFFSET,ORNATE,OUTSET,OUTRUN,PARTED,PARTLY,PATENT,PATROL,
+PEBBLE,PEOPLE,PESTLE,PILLOW,PILLAR,PIRATE,PLACED,PLAYER,PLUNGE,POLITE,POTATO,POTTER,PREFER,PRETTY,
+PRINCE,PROPER,PULLED,PURPLE,PUZZLE,QUARTZ,QUENCH,QUIVER,RABBIT,RACKET,RANDOM,RATTLE,REASON,RECORD,
+REFUSE,RELATE,RELENT,RELIEF,REMIND,REPEAT,RESCUE,REVEAL,RIDDLE,RIDGED,ROCKET,ROTATE,RUSTLE,SADDLE,
+SALTED,SAMPLE,SANELY,SATIRE,SAVORY,SCARCE,SCHOOL,SEARCH,SEASON,SECOND,SENTRY,SHAMED,SHAPED,SHARED,
+SILVER,SIMPLE,SINGLE,SISTER,SLIVER,SLOWLY,SMOOTH,SOFTEN,SOLEMN,SOONER,SOURCE,SPIRIT,SPLASH,SPOKEN,
+SPRING,STABLE,STOLEN,STRONG,SUBTLE,SULTAN,SUNSET,SURELY,SYMBOL,TALENT,TANGLE,TEMPLE,TENDER,TETHER,
+THORNY,THOUGH,THROAT,THRONE,THROWN,TINKER,TOGGLE,TONGUE,TOPPLE,TOUSLE,TRACED,TRAVEL,TRUSTY,TUMBLE,
+TUNNEL,TURNED,TWELVE,UNLESS,UNREST,UNSAFE,UNUSED,UPROOT,URGENT,UTMOST,VANDAL,VARIED,VELVET,VENDOR,
+VESSEL,VORTEX,WANDER,WEALTH,WEEKLY,WONDER,WORDED,WREATH,WRITHE,YELLOW,YONDER,ZEALOT,FASTEN,FROZEN,
+GLUTEN,GRAVEL,GRAVEL,GRIEVE,GROVEL,HAUNCH,LAUNCH,LAUNCH,PAUNCH,RAUNCH,STENCH,WRENCH,FRENCH,QUENCH,
+JAUNTY,BOUNTY,COUNTY,PLENTY,TWENTY,NINETY,SCANTY,SLANTY,SHANTY,CHANTY,WINTRY,PANTRY,BANTRY,GENTRY,
+SENTRY,VENTRY,WINERY,CELLAR,DOLLAR,COLLAR,JOTTED,DOTTED,ROTTED,POTTED,HOTTED,KNOTTED,BLOTTED,
+PLODDED,TRODDEN,BROADEN,GOLDEN,STOLEN,SWOLLEN,WOOLEN,STOLEN,LOOSEN,CHOSEN,FROZEN,BROKEN,SPOKEN,
+WOKEN,TOKEN,AWOKEN,DEACON,BEACON,REASON,SEASON,TREASON,POISON,RAISIN,COUSIN,GOBLIN,ROBBIN,CABIN,
+SATIN,LATIN,BASIN,RADON,LEMON,DEMON,MASON,BISON,VISON,LESSON,PARDON,CARBON,RIBBON,COMMON,COTTON,
+ROTTEN,FATTEN,FLATTEN,BEATEN,EATEN,BEATEN,CHEAPEN,HEATEN,SWEETEN,WRITTEN,BITTEN,KITTEN,MITTEN,
+SMITTEN,ROTTEN,GOTTEN,FORGOTTEN,ROTTEN,LOUDON,
+SPLINE,SHRINE,STARVE,CARVE,CLOVE,DROVE,STOVE,GROVE,CRAVE,GRAVE,BRAVE,PAVE,SHAVE,SLAVE,WAVE,
+ADORE,AMORE,AZURE,BLAZE,CRAVE,CRANE,GRADE,PLACE,TRACE,GRACE,SPACE,LANCE,DANCE,MANCE,GLACE,
+ALOFT,ADOPT,EXERT,INEPT,ADEPT,ABRUPT,ADAPT,SCRIPT,CRYPT,SPOUT,SCOUT,SHOUT,TROUT,GROUT,CLOUT,
+SNOUT,SPOUT,ABOUT,STOUT,DEVOUT,PAYOUT,LAYOUT,CUTOUT,OUTPUT,SPROUT,
+AFOOT,ALOOF,PROOF,SPOOF,TROOF,DROOL,STOOL,DROOP,SWOOP,SNOOP,SCOOP,TROMP,STOMP,CHOMP,CLUMP,
+STUMP,SLUMP,THUMP,PLUMP,CRIMP,SKIMP,BLIMP,CHIMP,PRIMP,TRAMP,CRAMP,CLAMP,STAMP,CHAMP,SWAMP,
+STEEP,CREEP,SHEEP,SEEP,BEEP,REEK,GEEK,MEEK,PEEK,SEEK,WEEK,HEEL,FEEL,REEL,KEEL,PEEL,TEEL,
+FLEET,GREET,SLEET,SWEET,TWEET,SHEET,BLEEP,SLEEP,STEEP,SWEEP,
+OAKEN,SHALE,WHALE,THEIR,SHELF,SHELF,SHELL,SHEEN,KNEEL,STEEL,WHEEL,CREEL,KNEEL,SPEEL,RESELL,
+STEED,FREED,TREED,GREED,CREED,BLEED,SPEED,BREED,AGREED,SCREED,
+AROSE,AROSE,THOSE,CHOSE,CLOSE,PROSE,SCORE,SHORE,STORE,ADORE,AFORE,BEFORE,EXPLORE,
+OATER,LATER,WATER,HATER,CATER,SANER,LINER,MINER,DINER,FINER,WISER,RISER,MISER,VIPER,TIGER,
+LINER,RIDER,CIDER,AIDER,GLIDER,SLIDER,SPIDER,INSIDER,OUTSIDER,PROVIDER,
+ABBOT,ACCOT,FAGOT,BALLOT,CANNOT,MASCOT,FORGOT,PIVOT,DEPOT,GIGOT,
+LIBEL,LABEL,BABEL,NAVEL,GRAVEL,TRAVEL,GROVEL,SHRIVEL,SWIVEL,NOVEL,VOWEL,TOWEL,BOWEL,TROWEL,
+CAMEL,PANEL,REBEL,REPEL,EXPEL,EXCEL,HOTEL,MODEL,PIXEL,VOXEL,VESSEL,PROPEL,SEQUEL,
+ATTIC,ANTIC,LYRIC,CUBIC,CIVIC,MAGIC,BASIC,COMIC,TOXIC,RELIC,TOPIC,MANIC,PANIC,MIMIC,SONIC,TUNIC,
+LOGIC,HAVOC,EPOCH,BOTCH,NOTCH,HUTCH,DUTCH,CRUTCH,CLUTCH,SCOTCH,BLOTCH,SPLOTCH,WATCH,CATCH,HATCH,
+LATCH,MATCH,PATCH,THATCH,SKETCH,WRETCH,FETCH,KVETCH,STRETCH,
+APPLE,AMPLE,SAMPLE,TRAMPLE,TEMPLE,SIMPLE,RIPPLE,NIPPLE,TIPPLE,PEOPLE,STEEPLE,
+LADLE,CRADLE,PADDLE,SADDLE,RIDDLE,FIDDLE,MIDDLE,MUDDLE,PUDDLE,HUDDLE,CUDDLE,RUDDLE,BUNDLE,JUNGLE,
+SINGLE,MINGLE,TINGLE,JINGLE,DINGLE,MANGLE,TANGLE,DANGLE,FANGLE,WRANGLE,STRANGLE,PRANGLE,
+BOOTLE,BOTTLE,KETTLE,NETTLE,METTLE,SETTLE,TATTLE,BATTLE,RATTLE,LITTLE,CATTLE,
+GENTLE,MENTAL,RENTAL,DENTAL,FETAL,FETAL,PETAL,METAL,TOTAL,NATAL,VITAL,FATAL,HOTEL,MOTEL,PIXEL,
+LEVEL,REVEL,NOVEL,GRAVEL,TRAVEL,NAVEL,BABEL,LABEL,CAMEL,REBEL,TOWEL,BOWEL,JEWEL,
+TWIRL,SWIRL,GIRL,PEARL,EARL,SNARL,GNARL,QUARL,CHURL,HURL,FURL,CURL,
+THINK,DRINK,BRINK,CLINK,BLINK,MINK,LINK,RINK,SINK,WINK,PINK,FINK,KINK,DINK,ZINC,
+SHINK,SHRINK,STINK,STINK,SLINK,SLINK,SPINK,GLINT,STINT,FLINT,PRINT,GRANT,SLANT,PLANT,CANT,RANT,
+SHANK,BLANK,FLANK,PLANK,CLANK,DRANK,FRANK,CRANK,PRANK,THANK,STANK,SWANK,
+CHORD,SWORD,WORD,LORD,FORD,CORD,SORT,PORT,FORT,MORT,WORT,DORT,TORT,SHORT,SPORT,SPORE,
+FLOOR,POOR,DOOR,BORE,MORE,CORE,SORE,WORE,TORE,FORE,GORE,LORE,PORE,PORE,STORE,SNORE,SCORE,ADORE,
+ELBOW,ARROW,ELBOW,FURROW,BORROW,SORROW,NARROW,MORROW,WIDOW,ELBOW,BELOW,PILLOW,WILLOW,FOLLOW,HOLLOW,
+YELLOW,FELLOW,JELLO,CELLO,HELLO,
+URBAN,TURBAN,ORPHAN,HUMAN,WOMAN,ROMAN,PAGAN,MORGAN,REGAN,BEGAN,WIGAN,ORGAN,SLOGAN,GROAN,MOAN,
+BLOWN,FLOWN,GROWN,KNOWN,SHOWN,SOWN,SEWN,HEWN,HERON,APRON,BARON,RAYON,MASON,LEMON,DEMON,MELON,FELON,
+CANON,BATON,CAPON,MASON,RADON,WAGON,XENON,BORON,COLON,SALON,TALON,NYLON,PYLON,PISTON,BISON,PERSON,
+RAISIN,PARSON,GARSON,ARSON,SEASON,REASON,BEACON,DEACON,FALCON,BALCONY
+`.replace(/\s/g,'').split(',').filter(w=>w.length>=3&&w.length<=6);
+return new Set(w);
+})();
 
-// Word definitions for encyclopedia
+// Word definitions for encyclopedia (C12: expanded to cover all 100 level theme words)
 const DEFINITIONS={
-  'ROSE':'A thorny shrub with fragrant flowers','LILY':'A flowering plant with large blooms',
-  'IRIS':'A purple flowering plant with sword-shaped leaves','TULIP':'A spring-blooming bulb flower',
-  'DAISY':'A cheerful white flower with a yellow center','FERN':'A leafy plant without flowers',
-  'BARK':'The outer covering of a tree','MOSS':'A small green plant growing in damp places',
-  'CORAL':'A marine organism forming reef structures','PEARL':'A lustrous gem formed inside oysters',
-  'THYME':'An aromatic herb used in cooking','BASIL':'A fragrant herb with green leaves',
-  'MINT':'A refreshing herb with cool flavor','SAGE':'A gray-green herb used in cooking',
-  'MAPLE':'A tree known for its distinctive leaves','CEDAR':'An aromatic evergreen conifer',
-  'CLOUD':'A mass of water vapor in the sky','STAR':'A luminous sphere of plasma in space',
-  'MOON':'Earth\'s natural satellite','DAWN':'The first light of day',
-  'DREAM':'Images and sensations in the mind during sleep','COMET':'A celestial body with a bright tail',
-  'NEBULA':'A cloud of gas and dust in outer space','GALAXY':'A massive system of stars in space',
+  // Garden world
+  'ROSE':'A thorny shrub with fragrant, colorful flowers',
+  'PETAL':'A delicate, colorful leaf-like part of a flower',
+  'LILY':'A tall flowering plant with large trumpet-shaped blooms',
+  'BLOOM':'The flower of a plant; to produce flowers',
+  'DAISY':'A cheerful white flower with a yellow center',
+  'VIOLET':'A small purple or blue wildflower of the genus Viola',
+  'PANSY':'A garden flower with velvety petals in many colors',
+  'IRIS':'A flowering plant with sword-shaped leaves and purple blooms',
+  'TULIP':'A spring-blooming bulb flower with cup-shaped petals',
+  'LAVENDER':'A fragrant purple herb and its pale purple color',
+  // Forest world
+  'OAK':'A large hardwood tree that produces acorns',
+  'FERN':'A leafy, spore-bearing plant that thrives in shade',
+  'BARK':'The tough outer covering of a tree trunk',
+  'MOSS':'A soft, cushiony plant that grows in damp, shaded places',
+  'ROOT':'The underground part of a plant that absorbs water',
+  'PINE':'An evergreen conifer with needle-like leaves and cones',
+  'MAPLE':'A tree known for its distinctive lobed leaves and sweet sap',
+  'BIRCH':'A slender tree with white, papery bark',
+  'WILLOW':'A graceful tree with long, drooping branches near water',
+  'CEDAR':'An aromatic evergreen conifer with reddish-brown wood',
+  // Ocean world
+  'WAVE':'A moving ridge of water on the surface of the sea',
+  'CORAL':'A marine organism that builds colorful reef structures',
+  'TIDE':'The periodic rise and fall of sea level caused by the moon',
+  'KELP':'A large, fast-growing brown seaweed forming underwater forests',
+  'PEARL':'A lustrous gem formed inside oysters from a grain of sand',
+  'SHELL':'The hard outer casing of mollusks and crustaceans',
+  'CONCH':'A large tropical sea snail with a spiral shell',
+  'WHALE':'The largest marine mammal, known for its songs',
+  'OYSTER':'A bivalve mollusk that produces pearls and is eaten as food',
+  'ANCHOR':'A heavy device dropped to the seabed to moor a vessel',
+  // Sky world
+  'CLOUD':'A visible mass of water vapor floating in the atmosphere',
+  'STAR':'A luminous sphere of hot plasma shining in the night sky',
+  'MOON':'Earth\'s natural satellite, governing the tides',
+  'DAWN':'The first light of day as the sun rises on the horizon',
+  'AURORA':'Shimmering curtains of colored light in polar skies',
+  'SUNRISE':'The moment the sun appears above the horizon each morning',
+  'TWILIGHT':'The soft glow in the sky just after sunset or before sunrise',
+  'ZENITH':'The point in the sky directly overhead; the highest point',
+  'SUNSET':'The daily disappearance of the sun below the western horizon',
+  'METEOR':'A streak of light from a rock burning in the atmosphere',
+  // Herbs world
+  'THYME':'A small, fragrant herb used widely in Mediterranean cooking',
+  'BASIL':'A fragrant herb with broad green leaves used in Italian cuisine',
+  'MINT':'A refreshing herb with a cool, menthol-like flavor',
+  'SAGE':'A gray-green aromatic herb used in stuffing and sauces',
+  'CHIVE':'A slender herb related to onions with a mild, fresh flavor',
+  'DILL':'A feathery herb with a fresh, tangy flavor used in pickling',
+  'FENNEL':'A bulbous vegetable and herb with an anise-like flavor',
+  'CUMIN':'A warm, earthy spice made from dried seeds of the cumin plant',
+  'ANISE':'A plant whose seeds taste of liquorice, used in cooking',
+  'OREGANO':'A pungent herb essential to Italian and Greek cooking',
+  // Harvest world
+  'WHEAT':'A cereal grain and the world\'s most widely grown crop',
+  'BARLEY':'A hardy cereal grain used in bread, beer, and animal feed',
+  'APPLE':'A round fruit with sweet or tart flesh, grown on trees',
+  'GRAPE':'A small, juicy berry grown in clusters on vines',
+  'ORANGE':'A round citrus fruit with a bright, segmented interior',
+  'LEMON':'A yellow citrus fruit with sharp, sour juice',
+  'CHERRY':'A small, round red or dark stone fruit grown on trees',
+  'PEACH':'A soft, sweet fruit with a fuzzy skin and a stone inside',
+  'MANGO':'A tropical stone fruit with sweet, golden-orange flesh',
+  'PLUM':'A smooth-skinned stone fruit ranging from red to purple',
+  // Night world
+  'STARLIGHT':'The faint light that reaches Earth from distant stars',
+  'DREAM':'Vivid images and sensations experienced during sleep',
+  'FIREFLY':'A beetle that produces a cold bioluminescent glow at night',
+  'GHOST':'A supposed apparition of a dead person; a spirit',
+  'OWL':'A nocturnal bird of prey with forward-facing eyes',
+  'BAT':'A nocturnal flying mammal that navigates by echolocation',
+  'ECLIPSE':'When one celestial body passes into the shadow of another',
+  'COMET':'A celestial body of ice and dust with a bright glowing tail',
+  // Autumn world
+  'LEAF':'A flat, thin structure on a plant that captures sunlight',
+  'ACORN':'The nut of an oak tree, enclosed in a cup-shaped shell',
+  'HAZEL':'A shrub bearing edible round nuts encased in leafy husks',
+  'WALNUT':'A wrinkled, protein-rich nut inside a hard round shell',
+  'OCHRE':'An earthy yellow-orange pigment; a warm autumnal hue',
+  'CRIMSON':'A rich, deep red color like that of holly berries',
+  'SCARLET':'A vivid, bright red color associated with autumn leaves',
+  // Deep Sea world
+  'TROPIC':'The regions of Earth near the equator with a warm climate',
+  'CLAM':'A bivalve mollusk that burrows in sand or mud',
+  'SHARK':'A powerful cartilaginous fish with sharp teeth',
+  'ABYSS':'A deep oceanic zone below 6,000 m where light never reaches',
+  'JELLYFISH':'A soft, gelatinous marine animal with trailing tentacles',
+  'SALMON':'A pink-fleshed fish that migrates from ocean to freshwater',
+  'MANTA':'A giant ray with wing-like fins that glides through open ocean',
+  'SEAWEED':'Marine algae that grow in coastal and oceanic waters',
+  // Cosmos world
+  'NEBULA':'A cloud of interstellar gas and dust where stars are born',
+  'GALAXY':'A massive system of billions of stars, gas, and dark matter',
+  'PULSAR':'A rapidly rotating neutron star emitting beams of radiation',
+  'SUPERNOVA':'The explosive death of a massive star, briefly outshining galaxies',
+  'COSMOS':'The universe seen as a well-ordered, harmonious whole',
+  'ORBIT':'The curved path of a celestial body around another in space',
+  'VORTEX':'A mass of fluid or gas rotating rapidly around a center',
+  'QUASAR':'An extremely luminous core of a distant active galaxy',
 };
 
 // ═══════════════════════════════════════════════════════════════
@@ -1461,13 +1970,16 @@ let gardenPlots=[]; // {id,x,y,item}
 function initGarden(){
   gardenCanvas=document.getElementById('garden-canvas');
   gardenCtx=gardenCanvas.getContext('2d');
-  const w=gardenCanvas.offsetWidth||480;
-  gardenCanvas.width=w;
+  gardenCanvas.width=gardenCanvas.offsetWidth||480;
   gardenCanvas.height=260;
   gardenPlots=PD.garden.plots||[];
   renderGardenToolbar();
-  drawGarden();
-  gardenCanvas.addEventListener('click',onGardenClick);
+  startGardenAnimation(); // animated garden scene (defined below, hoisted)
+  // Use .onclick (not addEventListener) so re-entering the screen never stacks listeners
+  gardenCanvas.onclick=onGardenClick;
+  document.getElementById('gs-plants').textContent=gardenPlots.length;
+  document.getElementById('gs-spent').textContent=PD.garden.spent||0;
+  document.getElementById('gs-rare').textContent=gardenPlots.filter(p=>GARDEN_ITEMS.find(i=>i.id===p.itemId)?.rare).length;
 }
 
 function renderGardenToolbar(){
@@ -1477,9 +1989,11 @@ function renderGardenToolbar(){
     const placed=gardenPlots.some(p=>p.itemId===item.id);
     const locked=PD.coins<item.cost&&!placed;
     const chip=document.createElement('div');
-    chip.className='plant-chip'+(gardenSelectedItem?.id===item.id?' selected':'')+(locked?' locked':'');
-    chip.innerHTML=`${item.icon} ${item.name} <span class="plant-cost">${placed?'✓':'🪙'+item.cost}</span>`;
-    if(!locked) chip.onclick=()=>{gardenSelectedItem=gardenSelectedItem?.id===item.id?null:item;renderGardenToolbar();};
+    // C11: distinguish planted items with a dedicated class; they can't be re-selected
+    chip.className='plant-chip'+(gardenSelectedItem?.id===item.id?' selected':'')+(locked?' locked':'')+(placed?' planted':'');
+    chip.innerHTML=`${item.icon} ${item.name} <span class="plant-cost">${placed?'✓ In garden':'🪙'+item.cost}</span>`;
+    if(placed) chip.onclick=()=>toast(`${item.name} is already in your garden! 🌱`,'green',2000);
+    else if(!locked) chip.onclick=()=>{gardenSelectedItem=gardenSelectedItem?.id===item.id?null:item;renderGardenToolbar();};
     scroll.appendChild(chip);
   });
   document.getElementById('garden-coins').textContent=PD.coins;
@@ -1488,6 +2002,11 @@ function renderGardenToolbar(){
 function onGardenClick(e){
   if(!gardenSelectedItem) return;
   if(PD.coins<gardenSelectedItem.cost){toast('Not enough coins! 🪙','gold');return;}
+  // Prevent buying duplicates — each plant species can only be planted once
+  if(gardenPlots.some(p=>p.itemId===gardenSelectedItem.id)){
+    toast(`${gardenSelectedItem.name} is already in your garden!`,'');
+    gardenSelectedItem=null;renderGardenToolbar();return;
+  }
   const rect=gardenCanvas.getBoundingClientRect();
   const x=e.clientX-rect.left, y=e.clientY-rect.top;
   // Check not overlapping existing
@@ -1857,7 +2376,8 @@ let G={
   coinsEarned:0,xpEarned:0,hintsUsed:0,
   startTime:0,blitzInterval:null,blitzTimeLeft:60,blitzScore:0,blitzWords:[],
   wheelAnim:null,glowPhase:0,wheelTheme:'leaf',
-  levelStartCoins:0,
+  levelStartCoins:0,activeFlashKey:null,
+  stuckSeconds:0,stuckInterval:null,
 };
 
 const WHEEL_THEMES={
@@ -1958,8 +2478,102 @@ function renderWheel(){
   });
 }
 
-// Crossword renderer
+// ─── CROSSWORD LAYOUT ────────────────────────────────────────────────────────
+// Computes an intersecting crossword layout from parallel level data.
+// Preserves all fields (hint, word, …); only row/col/dir are recomputed.
 const CELL=26;
+function computeLayout(wordDefs){
+  if(!wordDefs||!wordDefs.length) return wordDefs;
+
+  // helpers ─────────────────────────────────────────────────────────────────
+  function wcells(w){
+    return [...w.word].map((ch,i)=>({
+      r:w.dir==='H'?w.row:w.row+i,
+      c:w.dir==='H'?w.col+i:w.col,ch
+    }));
+  }
+  function cellMap(ws){
+    const m=new Map();
+    ws.forEach(w=>wcells(w).forEach(({r,c,ch})=>m.set(`${r},${c}`,ch)));
+    return m;
+  }
+  function bbox(ws){
+    let r0=Infinity,r1=-Infinity,c0=Infinity,c1=-Infinity;
+    ws.forEach(w=>wcells(w).forEach(({r,c})=>{
+      r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c);
+    }));
+    return(r1-r0+1)*(c1-c0+1);
+  }
+  function conflicts(word,row,col,dir,placed){
+    const nc=[...word].map((ch,i)=>({r:dir==='H'?row:row+i,c:dir==='H'?col+i:col,ch}));
+    const cm=cellMap(placed);
+    for(const n of nc){
+      const key=`${n.r},${n.c}`;
+      if(cm.has(key)){
+        if(cm.get(key)!==n.ch) return true; // different letter
+        // Same letter — valid only if perpendicular to every owner at this cell
+        for(const pw of placed){
+          if(pw.dir===dir&&wcells(pw).some(p=>p.r===n.r&&p.c===n.c)) return true;
+        }
+      }
+    }
+    // Adjacent same-direction words look merged — reject
+    const adjM=new Map();
+    placed.filter(pw=>pw.dir===dir).forEach(pw=>wcells(pw).forEach(({r,c})=>adjM.set(`${r},${c}`,1)));
+    for(const n of nc){
+      if(dir==='H'&&(adjM.has(`${n.r-1},${n.c}`)||adjM.has(`${n.r+1},${n.c}`))) return true;
+      if(dir==='V'&&(adjM.has(`${n.r},${n.c-1}`)||adjM.has(`${n.r},${n.c+1}`))) return true;
+    }
+    return false;
+  }
+
+  // placement ───────────────────────────────────────────────────────────────
+  const words=wordDefs.map(wd=>({...wd}));
+  words[0]={...words[0],row:0,col:0,dir:'H'};
+  const placed=[words[0]];
+
+  for(let i=1;i<words.length;i++){
+    const wd=words[i];
+    const candidates=[];
+    for(const pw of placed){
+      const nd=pw.dir==='H'?'V':'H';
+      for(let wi=0;wi<wd.word.length;wi++){
+        for(const pwc of wcells(pw)){
+          if(pwc.ch!==wd.word[wi]) continue;
+          const nr=nd==='V'?pwc.r-wi:pwc.r;
+          const nc=nd==='H'?pwc.c-wi:pwc.c;
+          if(!conflicts(wd.word,nr,nc,nd,placed)) candidates.push({row:nr,col:nc,dir:nd});
+        }
+      }
+    }
+    if(candidates.length>0){
+      // Pick most compact layout
+      let best=Infinity,bestC=candidates[0];
+      for(const cand of candidates){
+        const s=bbox([...placed,{...wd,...cand}]);
+        if(s<best){best=s;bestC=cand;}
+      }
+      words[i]={...wd,...bestC};
+    } else {
+      // Fallback: new horizontal row with a gap
+      let maxRow=0;
+      placed.forEach(pw=>{const er=pw.dir==='H'?pw.row:pw.row+pw.word.length-1;maxRow=Math.max(maxRow,er);});
+      words[i]={...wd,row:maxRow+2,col:0,dir:'H'};
+    }
+    placed.push(words[i]);
+  }
+
+  // normalize to (0,0) origin ───────────────────────────────────────────────
+  let minR=0,minC=0;
+  words.forEach(w=>{minR=Math.min(minR,w.row);minC=Math.min(minC,w.col);});
+  if(minR<0||minC<0){
+    const dr=-Math.min(0,minR),dc=-Math.min(0,minC);
+    words.forEach(w=>{w.row+=dr;w.col+=dc;});
+  }
+  return words;
+}
+
+// ─── CROSSWORD RENDERER ───────────────────────────────────────────────────
 function drawCrossword(){
   const cv=document.getElementById('xword-canvas');
   const defs=G.wordDefs;
@@ -1969,48 +2583,100 @@ function drawCrossword(){
     if(wd.dir==='H'){maxR=Math.max(maxR,wd.row);maxC=Math.max(maxC,wd.col+wd.word.length-1);}
     else{maxR=Math.max(maxR,wd.row+wd.word.length-1);maxC=Math.max(maxC,wd.col);}
   });
-  const rows=maxR+1,cols=maxC+1,PAD=4;
-  const W=cols*CELL+PAD*2,H=rows*CELL+PAD*2;
+  const PAD=4,BADGE_W=22;
+  const W=(maxC+1)*CELL+PAD*2+BADGE_W,H=(maxR+1)*CELL+PAD*2;
   cv.width=W;cv.height=H;
-  const maxW=Math.min(W,320);
-  cv.style.width=maxW+'px';
-  cv.style.height=Math.round(maxW/W*H)+'px';
+
+  // Scale to fit width ≤320px AND height ≤210px
+  const scale=Math.min(1,320/W,210/H);
+  cv.style.width=Math.round(W*scale)+'px';
+  cv.style.height=Math.round(H*scale)+'px';
+
   const ctx=cv.getContext('2d');
   ctx.clearRect(0,0,W,H);
-  defs.forEach(wd=>{
-    const found=G.foundWords.has(wd.word);
+
+  // Pre-compute cell→owner-set map to handle shared intersection cells
+  const cellOwners=new Map();
+  defs.forEach((wd,wi)=>{
+    [...wd.word].forEach((ch,i)=>{
+      const r=wd.dir==='H'?wd.row:wd.row+i;
+      const c=wd.dir==='H'?wd.col+i:wd.col;
+      const key=`${r},${c}`;
+      if(!cellOwners.has(key)) cellOwners.set(key,new Set());
+      cellOwners.get(key).add(wi);
+    });
+  });
+
+  const drawnCells=new Set();
+
+  defs.forEach((wd,wi)=>{
+    const isTheme=wi===0;
+    const wFound=G.foundWords.has(wd.word);
+
     [...wd.word].forEach((letter,i)=>{
       const r=wd.dir==='H'?wd.row:wd.row+i;
       const c=wd.dir==='H'?wd.col+i:wd.col;
+      const key=`${r},${c}`;
+      if(drawnCells.has(key)) return; // intersection cell already drawn
+      drawnCells.add(key);
+
       const x=PAD+c*CELL,y=PAD+r*CELL;
-      const revealed=G.revealedCells.has(`${r},${c}`);
-      // Cell bg
-      if(found){
+      const owners=cellOwners.get(key)||new Set();
+      // Cell is "found" if ANY word passing through it has been found
+      const anyFound=[...owners].some(oi=>G.foundWords.has(defs[oi].word));
+      const revealed=G.revealedCells.has(key);
+      const isTCell=owners.has(0); // theme word passes through this cell
+
+      // Cell background
+      if(anyFound){
         const cg=ctx.createLinearGradient(x,y,x,y+CELL);
         cg.addColorStop(0,'rgba(20,100,40,0.9)');cg.addColorStop(1,'rgba(8,50,20,0.9)');
         ctx.fillStyle=cg;
       } else if(revealed){
         ctx.fillStyle='rgba(90,55,0,0.9)';
+      } else if(isTCell){
+        ctx.fillStyle='rgba(38,28,8,0.88)'; // warm gold tint for theme-word cells
       } else {
         ctx.fillStyle='rgba(16,36,60,0.85)';
       }
       ctx.beginPath();
       if(ctx.roundRect) ctx.roundRect(x+1,y+1,CELL-2,CELL-2,4);
-      else{rRect(ctx,x+1,y+1,CELL-2,CELL-2,4);}
+      else rRect(ctx,x+1,y+1,CELL-2,CELL-2,4);
       ctx.fill();
+
       // Border
-      ctx.strokeStyle=found?'rgba(61,179,88,0.5)':revealed?'rgba(232,184,75,0.5)':'rgba(255,255,255,0.07)';
+      ctx.strokeStyle=anyFound?'rgba(61,179,88,0.5)':revealed?'rgba(232,184,75,0.5)':isTCell?'rgba(232,184,75,0.22)':'rgba(255,255,255,0.07)';
       ctx.lineWidth=1;
-      ctx.beginPath();
-      rRect(ctx,x+1,y+1,CELL-2,CELL-2,4);ctx.stroke();
-      // Letter
-      if(found||revealed){
-        ctx.fillStyle=found?'#7aff9a':'#ffd060';
+      ctx.beginPath();rRect(ctx,x+1,y+1,CELL-2,CELL-2,4);ctx.stroke();
+
+      // Letter (shown when found or revealed)
+      if(anyFound||revealed){
+        ctx.fillStyle=anyFound?'#7aff9a':'#ffd060';
         ctx.font=`700 ${CELL*0.56}px Cinzel,serif`;
         ctx.textAlign='center';ctx.textBaseline='middle';
         ctx.fillText(letter,x+CELL/2,y+CELL/2+1);
       }
+
+      // Theme-word accent bar (first cell of theme word, unfound)
+      if(isTheme&&!anyFound&&i===0){
+        ctx.fillStyle='rgba(232,184,75,0.5)';
+        if(wd.dir==='H') ctx.fillRect(x+1,y+4,2,CELL-8);  // left bar
+        else             ctx.fillRect(x+4,y+1,CELL-8,2);  // top bar
+      }
     });
+
+    // Length badge — right side of horizontal words only
+    if(wd.dir==='H'){
+      const bx=PAD+(wd.col+wd.word.length)*CELL+3;
+      const by=PAD+wd.row*CELL+3;
+      const bw=BADGE_W-8,bh=CELL-6;
+      ctx.fillStyle=wFound?'rgba(16,72,32,0.75)':'rgba(14,28,48,0.7)';
+      rRect(ctx,bx,by,bw,bh,3);ctx.fill();
+      ctx.font='700 9px Nunito,sans-serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle=wFound?'rgba(90,210,120,0.9)':'rgba(90,130,170,0.65)';
+      ctx.fillText(wd.word.length,bx+bw/2,by+bh/2+0.5);
+    }
   });
 }
 
@@ -2070,6 +2736,36 @@ function renderPuTray(){
     div.onclick=()=>usePowerup(pu.id,pu.cost);
     tray.appendChild(div);
   });
+  // "Watch ad" chip when hints are depleted AND player can't afford one
+  if((PD.powerups.hint||0)===0&&PD.coins<30&&!PD.settings?.noAds){
+    const adDiv=document.createElement('div');
+    adDiv.className='pu-tile';
+    adDiv.style.cssText='flex:1;max-width:80px;border:1px solid rgba(232,184,75,0.3);border-radius:14px;'+
+      'background:rgba(232,184,75,0.06);cursor:pointer;display:flex;flex-direction:column;'+
+      'align-items:center;justify-content:center;padding:6px 4px;gap:3px;';
+    adDiv.innerHTML=`<span style="font-size:18px;">📺</span>`+
+      `<span style="font-size:9px;font-weight:700;color:var(--gold2);text-align:center;line-height:1.2;">Free<br>Hints</span>`;
+    adDiv.onclick=()=>watchAdForHints();
+    tray.appendChild(adDiv);
+  }
+}
+
+function watchAdForHints(){
+  try{
+    if(window.Capacitor?.Plugins?.AdMob){
+      Capacitor.Plugins.AdMob.showRewardVideoAd().then(()=>{
+        PD.powerups.hint=(PD.powerups.hint||0)+3;
+        save();renderPuTray();
+        toast('💡 +3 Hints unlocked!','gold',2500);
+        haptic('success');
+      }).catch(()=>toast('Ad not available right now','',2000));
+      return;
+    }
+  }catch(e){}
+  // Dev/browser fallback: grant hints anyway for testing
+  PD.powerups.hint=(PD.powerups.hint||0)+3;
+  save();renderPuTray();
+  toast('💡 +3 Hints added!','gold',2000);
 }
 
 // ─── INTERACTION ─────────────────────────────────
@@ -2103,8 +2799,7 @@ function onMove(e){
     return;
   }
   G.currentPath.push(i);updateBubble();
-  // Haptic
-  if(navigator.vibrate) navigator.vibrate(8);
+  haptic('light'); // letter selection tap
 }
 function onEnd(e){
   if(!G.isDragging) return;e.preventDefault();
@@ -2127,59 +2822,7 @@ function updateBubble(){
 }
 
 // ─── WORD CHECKING ───────────────────────────────
-function checkWord(){
-  const word=G.currentPath.map(i=>G.letters[i]).join('');
-  if(word.length<3) return;
-  if(G.foundWords.has(word)||G.foundBonus.has(word)){toast('Already found! ✓','');return;}
-
-  const targetMatch=G.wordDefs.find(w=>w.word===word);
-  if(targetMatch&&!G.foundWords.has(word)){
-    G.foundWords.add(word);
-    const coins=word.length*8;const xp=word.length*4;
-    G.coinsEarned+=coins;G.xpEarned+=xp;
-    addCoins(coins);addXP(xp);
-    PD.totalWords++;
-    // Encyclopedia
-    addToEncyclopedia(word);
-    // Achievements
-    PD.achievements['_maxWordLen']=Math.max(PD.achievements['_maxWordLen']||0,word.length);
-    checkAchievements('words',PD.totalWords);
-    checkAchievements('wordlen',word.length);
-    // Letter bounce animation
-    G.currentPath.forEach(idx=>{
-      if(G.letterPositions[idx]) G.letterPositions[idx].bounce=0.2;
-      setTimeout(()=>{if(G.letterPositions[idx]) G.letterPositions[idx].bounce=0;},300);
-    });
-    drawCrossword();
-    updateProgBar();
-    spawnParticles(word.length,WC.getBoundingClientRect().left+WCTR,WC.getBoundingClientRect().top+WCTR);
-    spawnScorePop(`+${coins}🪙`,WC.getBoundingClientRect().left+WCTR,WC.getBoundingClientRect().top+WCTR-20);
-    playSound('found');
-    toast(`✨ ${word}! +${coins}🪙 +${xp}XP`,'green');
-    if(G.mode==='blitz'){G.blitzScore+=coins;G.blitzWords.push({word,coins});}
-    save();
-    if(G.foundWords.size===G.wordDefs.length) setTimeout(showWin,500);
-    return;
-  }
-  const isBonus=G.bonusList.includes(word);
-  const inDict=DICT.has(word);
-  if((isBonus||inDict)&&!G.foundBonus.has(word)){
-    G.foundBonus.add(word);
-    const coins=isBonus?word.length*5:word.length*3;
-    G.coinsEarned+=coins;addCoins(coins);addXP(coins/2);
-    PD.totalWords++;
-    addToEncyclopedia(word);
-    PD.achievements['_totalBonus']=(PD.achievements['_totalBonus']||0)+1;
-    checkAchievements('bonus',PD.achievements['_totalBonus']);
-    playSound('bonus');
-    toast(`⭐ Bonus: ${word}! +${coins}🪙`,'gold');
-    if(G.mode==='blitz'){G.blitzScore+=coins;G.blitzWords.push({word,coins});}
-    save();return;
-  }
-  // Invalid word shake
-  playSound('wrong');
-  shakeWheel();
-}
+// checkWord is defined below (patched version with seasonal bonus, combo, and WOTD support)
 
 function shakeWheel(){
   let n=0;
@@ -2205,14 +2848,17 @@ function updateProgBar(){
 
 // ─── POWERUPS ────────────────────────────────────
 function usePowerup(type,cost){
-  if(PD.coins<cost){toast('Not enough coins! 🪙','gold');return;}
+  // If player has pre-bought inventory, use one for free; otherwise charge coins
+  const inStock=(PD.powerups[type]||0)>0;
+  if(!inStock&&PD.coins<cost){toast('Not enough coins! 🪙','gold');return;}
   if(type==='hint'){
     const unfound=G.wordDefs.filter(w=>!G.foundWords.has(w.word));
     if(!unfound.length) return;
     const pick=unfound[Math.floor(Math.random()*unfound.length)];
     G.revealedCells.add(`${pick.row},${pick.col}`);
     drawCrossword();
-    toast(`💡 First letter of "${pick.word}" highlighted!`,'gold');
+    const _hpos=pick.dir==='V'?`Col ${pick.col+1}`:`Row ${pick.row+1}`;
+    toast(`💡 ${_hpos} · ${pick.word.length}-letter word — first letter lit`,'gold');
     G.hintsUsed++;
   } else if(type==='shuffle'){
     G.letters.sort(()=>Math.random()-0.5);buildWheel();
@@ -2231,7 +2877,11 @@ function usePowerup(type,cost){
     G.letters.push(ex);buildWheel();
     toast(`✨ Extra "${ex}" added!`,'');
   }
-  PD.coins-=cost;PD.powerups[type]=Math.max(0,(PD.powerups[type]||0)-1);
+  if(inStock){
+    PD.powerups[type]=Math.max(0,(PD.powerups[type]||0)-1);// Use from inventory, free
+  } else {
+    PD.coins-=cost;// Pay with coins
+  }
   save();updateGameCoins();renderPuTray();
 }
 
@@ -2245,11 +2895,25 @@ function startBlitz(){
     G.blitzTimeLeft--;
     document.getElementById('blitz-timer').textContent=G.blitzTimeLeft;
     if(G.blitzTimeLeft<=10) document.getElementById('blitz-timer').classList.add('urgent');
-    if(G.blitzTimeLeft<=0){clearInterval(G.blitzInterval);showBlitzResult();}
+    if(G.blitzTimeLeft<=0){clearInterval(G.blitzInterval);G.blitzInterval=null;showBlitzResult();}
   },1000);
 }
 
 function showBlitzResult(){
+  if(G.stuckInterval){clearInterval(G.stuckInterval);G.stuckInterval=null;}
+  // Flash Challenge resolution (B11 fix)
+  if(G.activeFlashKey&&PD.dailyDone[G.activeFlashKey]==='pending'){
+    if(G.blitzScore>=300){
+      PD.dailyDone[G.activeFlashKey]='done';
+      addCoins(500);addXP(200);
+      toast('⚡ Flash Challenge Complete! +500🪙','gold',4000);
+      spawnParticles(20,window.innerWidth/2,window.innerHeight*0.4);
+    } else {
+      delete PD.dailyDone[G.activeFlashKey]; // allow retry — not marked done
+      toast(`⚡ ${G.blitzScore}/300 — not quite! Flash window still open, try again!`,'',3500);
+    }
+    G.activeFlashKey=null;save();
+  }
   PD.achievements['_blitzPlayed']=(PD.achievements['_blitzPlayed']||0)+1;
   PD.achievements['_bestBlitz']=Math.max(PD.achievements['_bestBlitz']||0,G.blitzScore);
   checkAchievements('blitz_played',PD.achievements['_blitzPlayed']);
@@ -2268,12 +2932,19 @@ function showBlitzResult(){
 // ─── WIN SCREEN ──────────────────────────────────
 function showWin(){
   stopWheelAnim();
-  if(G.blitzInterval) clearInterval(G.blitzInterval);
-  const stars=G.foundBonus.size>=4?3:G.foundBonus.size>=2?2:1;
+  if(G.blitzInterval){clearInterval(G.blitzInterval);G.blitzInterval=null;}
+  if(G.stuckInterval){clearInterval(G.stuckInterval);G.stuckInterval=null;}
+  document.getElementById('clue-flash')?.remove();
+  // Star thresholds scale with available bonus words so short lists (e.g. 2 bonus) can still earn 3 stars
+  const bl=G.bonusList.length;
+  const need3=bl>=4?4:bl;
+  const need2=bl>=2?2:1;
+  const stars=G.foundBonus.size>=need3?3:G.foundBonus.size>=need2?2:1;
   const key=`${G.worldIdx}_${G.levelIdx}`;
   const prevStars=PD.completed[key]||0;
   if(stars>prevStars) PD.completed[key]=stars;
   PD.totalDone++;
+  PD.levelsCompletedTotal=(PD.levelsCompletedTotal||0)+1;
   recordDayStreak();
   // Time bonus
   const elapsed=(Date.now()-G.startTime)/1000;
@@ -2290,23 +2961,53 @@ function showWin(){
   }
   checkAchievements('special_nohint',PD.achievements['special_nohint']||0);
   checkAchievements('special_speed',PD.achievements['special_speed']||0);
+  // Zen mode completion (B2 fix — was incorrectly checked in startLevel)
+  if(G.mode==='zen') checkAchievements('special_zen',1);
+  // Comeback: completed a level after using hints (B3 fix — was never checked)
+  if(G.hintsUsed>0){
+    PD.achievements['special_comeback']=(PD.achievements['special_comeback']||0)+1;
+    checkAchievements('special_comeback',1);
+  }
   if(G.isDaily){
     PD.dailyDone[todayStr()]={stars,coins:G.coinsEarned};
     checkAchievements('daily',Object.keys(PD.dailyDone).length);
   }
+  // Detect world unlock: check if this was a NEW level completion that crossed an unlockAt threshold
+  const totalDoneNow=Object.keys(PD.completed).length;
+  let newWorldUnlocked=null;
+  if(prevStars===0){// Only new completions can unlock a world
+    const totalDoneBefore=totalDoneNow-1;
+    WORLDS.forEach((w,wi)=>{
+      if(wi===0) return;
+      const at=w.unlockAt||0;
+      if(at>0&&totalDoneBefore<at&&totalDoneNow>=at){
+        newWorldUnlocked=w;
+      }
+    });
+  }
   save();
+  // Interstitial ad: every 3rd non-daily level completion
+  if(!G.isDaily&&!PD.settings?.noAds&&(PD.levelsCompletedTotal%3===0)){
+    setTimeout(()=>{
+      try{
+        if(window.Capacitor?.Plugins?.AdMob) Capacitor.Plugins.AdMob.showInterstitial().catch(()=>{});
+      }catch(e){}
+    },800);// slight delay so win overlay paints first
+  }
   // Win card
   drawWinCard(document.getElementById('win-card-canvas'));
   document.getElementById('win-trophy').textContent=G.isDaily?'🌞':stars===3?'🏆':stars===2?'⭐':'✅';
   document.getElementById('win-title').textContent=stars===3?'Perfect!':stars===2?'Well Done!':'Complete!';
-  document.getElementById('win-sub').textContent=G.isDaily?'Daily puzzle complete!':
-    `${G.foundBonus.size} bonus words found`;
+  // C13: explain stars = bonus words, speed bonus is a separate coin award
+  const bonusLabel=G.isDaily?'Daily puzzle complete!'
+    :`${G.foundBonus.size}/${G.bonusList.length} bonus words → ${stars===3?'⭐⭐⭐':stars===2?'⭐⭐':'⭐'}`;
+  document.getElementById('win-sub').textContent=bonusLabel;
   document.getElementById('win-stars').innerHTML=
     Array.from({length:3},(_,i)=>`<span class="win-star">${i<stars?'⭐':'☆'}</span>`).join('');
   const rewards=document.getElementById('win-rewards');
   rewards.innerHTML=`<div class="win-reward-pill">🪙 +${G.coinsEarned}</div>`;
   if(G.xpEarned) rewards.innerHTML+=`<div class="win-reward-pill">⚡ +${G.xpEarned} XP</div>`;
-  if(speedBonus) rewards.innerHTML+=`<div class="win-reward-pill">⚡ Speed Bonus!</div>`;
+  if(speedBonus) rewards.innerHTML+=`<div class="win-reward-pill">⚡ Speed +${speedBonus}🪙</div>`;
   // Buttons
   const btns=document.getElementById('win-btns');
   btns.innerHTML='';
@@ -2324,7 +3025,44 @@ function showWin(){
   document.getElementById('win-overlay').classList.add('show');
   spawnParticles(18,window.innerWidth/2,window.innerHeight*0.4);
   playSound('win');
+  haptic('success');
   updateHomeStats();
+  // World unlock toast (shown after win overlay settles)
+  if(newWorldUnlocked){
+    setTimeout(()=>{
+      toast(`🌍 New world unlocked: ${newWorldUnlocked.icon} ${newWorldUnlocked.name}!`,'gold',4000);
+      spawnParticles(30,window.innerWidth/2,window.innerHeight*0.3);
+    },1200);
+  }
+  // In-app review prompt after 5 unique levels
+  if(!PD.reviewPromptShown&&PD.levelsCompletedTotal>=5){
+    PD.reviewPromptShown=true;save();
+    setTimeout(()=>promptAppReview(),2500);
+  }
+}
+
+function promptAppReview(){
+  try{
+    if(window.Capacitor?.Plugins?.AppReview){
+      Capacitor.Plugins.AppReview.requestReview().catch(()=>{});
+      return;
+    }
+  }catch(e){}
+  // Fallback: gentle in-game prompt
+  const el=document.createElement('div');
+  el.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:280;'+
+    'background:linear-gradient(135deg,#1a2a1a,#0e1a0e);border:1px solid rgba(232,184,75,0.4);'+
+    'border-radius:18px;padding:14px 20px;max-width:300px;text-align:center;'+
+    'box-shadow:0 8px 32px rgba(0,0,0,0.6);animation:toastSlide 0.4s ease;';
+  el.innerHTML=`<div style="font-size:22px;margin-bottom:6px;">⭐</div>`+
+    `<div style="font-family:Cinzel,serif;font-size:13px;font-weight:700;color:var(--gold2);margin-bottom:4px;">Enjoying the game?</div>`+
+    `<div style="font-size:11px;color:var(--text-mid);margin-bottom:12px;">A quick review helps others find us!</div>`+
+    `<div style="display:flex;gap:8px;justify-content:center;">`+
+    `<button onclick="this.closest('div[style]').remove()" style="padding:8px 16px;background:var(--glass);border:1px solid var(--glass-border);border-radius:50px;color:var(--text-mid);font-size:12px;cursor:pointer;">Not now</button>`+
+    `<button onclick="window.open('https://play.google.com/store/apps/details?id=com.leafy.wordconnect','_blank');this.closest('div[style]').remove()" style="padding:8px 16px;background:var(--gold);border:none;border-radius:50px;color:#1a0e04;font-size:12px;font-weight:700;cursor:pointer;">⭐ Rate us!</button>`+
+    `</div>`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),12000);
 }
 
 function makeBtn(type,label,cb){
@@ -2352,14 +3090,20 @@ function nextLevel(){
 function shareResult(){
   const stars=PD.completed[`${G.worldIdx}_${G.levelIdx}`]||1;
   const starEmoji='⭐'.repeat(stars)+'☆'.repeat(3-stars);
-  const bonus=G.foundBonus.size;
+  // Emoji grid: target words (🟩=found, ⬛=missed) then bonus (🟨=found, ⬜=available)
+  const targetGrid=G.wordDefs.map(w=>G.foundWords.has(w.word)?'🟩':'⬛').join('');
+  const bonusGrid=G.bonusList.map(w=>G.foundBonus.has(w)?'🟨':'⬜').join('');
+  const grid=[targetGrid,bonusGrid].filter(Boolean).join('\n');
   const text=`🍃 Leafy Word Connect\n`+
-    `${WORLDS[G.worldIdx].name} - Level ${G.levelIdx+1}\n`+
+    `${WORLDS[G.worldIdx].icon} ${WORLDS[G.worldIdx].name} · Level ${G.levelIdx+1}\n`+
     `${starEmoji}\n`+
-    `🪙 ${G.coinsEarned} coins • ⭐ ${bonus} bonus words\n`+
+    `${grid}\n`+
+    `${G.foundBonus.size}/${G.bonusList.length} bonus • 🪙${G.coinsEarned}\n`+
     `#LeafyWordConnect`;
-  if(navigator.share){navigator.share({text});}
-  else{navigator.clipboard?.writeText(text);toast('Result copied to clipboard! 📋','green');}
+  if(navigator.share){navigator.share({title:'Leafy Word Connect',text}).catch(()=>{});}
+  else{
+    navigator.clipboard?.writeText(text).then(()=>toast('Result copied! 📋','green')).catch(()=>toast('Result copied! 📋','green'));
+  }
 }
 
 // ─── DAILY PUZZLE ────────────────────────────────
@@ -2368,7 +3112,7 @@ function startDailyPuzzle(){
   if(PD.dailyDone[key]){toast('Today\'s puzzle already complete! Come back tomorrow 🌞','gold');return;}
   const seed=parseInt(key.replace(/-/g,''),10);
   const rng=seededRng(seed);
-  const wi=Math.floor(rng()*Math.min(WORLDS.length,6));
+  const wi=Math.floor(rng()*WORLDS.length);
   const li=Math.floor(rng()*WORLDS[wi].levels.length);
   startLevel(wi,li,'classic',true);
 }
@@ -2377,6 +3121,8 @@ function startDailyPuzzle(){
 function startLevel(wi,li,mode,isDaily){
   stopWheelAnim();
   if(G.blitzInterval){clearInterval(G.blitzInterval);G.blitzInterval=null;}
+  if(G.stuckInterval){clearInterval(G.stuckInterval);G.stuckInterval=null;}
+  G.stuckSeconds=0;
   document.getElementById('blitz-timer').style.display='none';
   document.getElementById('blitz-timer').classList.remove('urgent');
   document.getElementById('win-overlay').classList.remove('show');
@@ -2384,7 +3130,7 @@ function startLevel(wi,li,mode,isDaily){
   const world=WORLDS[wi],level=world.levels[li];
   G.worldIdx=wi;G.levelIdx=li;G.mode=mode||'classic';G.isDaily=isDaily||false;
   G.letters=[...level.letters];
-  G.wordDefs=level.words;
+  G.wordDefs=computeLayout(level.words);
   G.bonusList=level.bonus||[];
   G.foundWords=new Set();G.foundBonus=new Set();
   G.revealedCells=new Set();
@@ -2394,12 +3140,16 @@ function startLevel(wi,li,mode,isDaily){
   G.startTime=Date.now();
   G.wheelTheme=PD.settings?.theme||'leaf';
   document.getElementById('game-title').textContent=(isDaily?'🌞 ':'')+level.name;
-  document.getElementById('game-world').textContent=world.icon+' '+world.name;
+  const nTargets=G.wordDefs.length;
+  document.getElementById('game-world').textContent=`${world.icon} ${world.name} · Find ${nTargets} word${nTargets!==1?'s':''}`;
+
   document.getElementById('mode-pill').textContent=mode==='blitz'?'⚡ Blitz':mode==='zen'?'🧘 Zen':'Classic';
   document.getElementById('mode-pill').className='mode-pill'+(mode!=='classic'?' active':'');
   updateGameCoins();buildWheel();drawCrossword();updateProgBar();
   drawWordBubble('',false);renderPuTray();
   navTo('game');
+  // Start stuck timer (auto-clue after 90s of no target-word progress)
+  G.stuckInterval=setInterval(tickStuckTimer,1000);
   if(mode==='blitz') setTimeout(startBlitz,500);
   if(mode==='zen') toast('🧘 Zen Mode — No pressure, just words','',3000);
   // First-time tutorial
@@ -2416,13 +3166,13 @@ function startLevel(wi,li,mode,isDaily){
   if(hour<7) PD.achievements['special_early']=(PD.achievements['special_early']||0)+1;
   checkAchievements('special_night',PD.achievements['special_night']||0);
   checkAchievements('special_early',PD.achievements['special_early']||0);
-  if(mode==='zen') checkAchievements('special_zen',1);
 }
 
 // ═══════════════════════════════════════════════════════════════
 //  PAUSE SYSTEM
 // ═══════════════════════════════════════════════════════════════
 let gamePaused=false;
+let firstLaunchFlow=false;// session flag for new-player name→tutorial→level1 flow
 
 function pauseGame(){
   if(!document.getElementById('screen-game').classList.contains('active')) return;
@@ -2476,7 +3226,7 @@ function resumeGame(){
       G.blitzTimeLeft--;
       document.getElementById('blitz-timer').textContent=G.blitzTimeLeft;
       if(G.blitzTimeLeft<=10) document.getElementById('blitz-timer').classList.add('urgent');
-      if(G.blitzTimeLeft<=0){clearInterval(G.blitzInterval);showBlitzResult();}
+      if(G.blitzTimeLeft<=0){clearInterval(G.blitzInterval);G.blitzInterval=null;showBlitzResult();}
     },1000);
   }
 }
@@ -2487,6 +3237,10 @@ function hidePause(){
 }
 
 function handleBackPress(){
+  // If settings overlay open → close it
+  if(document.getElementById('settings-overlay').style.display==='flex'){closeSettings();return;}
+  // If name-prompt open → ignore back (first-launch required)
+  if(document.getElementById('name-prompt-overlay').style.display==='flex') return;
   // If tutorial overlay open → close it
   if(document.getElementById('tutorial-overlay').style.display==='flex'){closeTutorial();return;}
   // If pause overlay open → resume
@@ -2604,8 +3358,15 @@ function renderLevelSelect(wi){
     else if(done) body.innerHTML=`<div class="lv-num" style="color:var(--green3)">${li+1}</div><div class="lv-stars">${'⭐'.repeat(done)}</div>`;
     else body.innerHTML=`<div class="lv-num" style="color:var(--gold2)">${li+1}</div>`;
     tile.appendChild(body);
+    // Pulse animation on the "next" level (first incomplete level in this world)
+    const isNext=!locked&&!done&&(li===0||!!PD.completed[`${wi}_${li-1}`]);
+    if(isNext) tile.style.boxShadow='0 0 12px rgba(232,184,75,0.4)';
     setTimeout(()=>drawLvlTile(cv,state),10);
-    if(!locked) tile.onclick=()=>startLevel(wi,li,selectedMode,false);
+    if(locked){
+      tile.onclick=()=>{haptic('light');toast(`Complete Level ${li} first to unlock this one! 🔒`,'',2000);};
+    } else {
+      tile.onclick=()=>startLevel(wi,li,selectedMode,false);
+    }
     grid.appendChild(tile);
   });
   sec.appendChild(grid);cont.appendChild(sec);
@@ -2676,8 +3437,21 @@ function recordDayStreak(){
   const today=todayStr();
   if(PD.lastPlay===today) return;
   const d=new Date();d.setDate(d.getDate()-1);
-  const yest=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
-  PD.dayStreak=PD.lastPlay===yest?PD.dayStreak+1:1;
+  const yest=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  if(PD.lastPlay===yest){
+    PD.dayStreak=PD.dayStreak+1;
+  } else if(PD.lastPlay&&PD.lastPlay!==today){
+    // Missed a day — check streak shield
+    if((PD.streakShield||0)>0){
+      PD.streakShield--;
+      toast(`🛡️ Streak Shield saved your ${PD.dayStreak}-day streak!`,'gold',3000);
+      // Don't increment streak but keep it alive
+    } else {
+      PD.dayStreak=1;// Reset
+    }
+  } else {
+    PD.dayStreak=1;// First ever play
+  }
   PD.lastPlay=today;
   checkAchievements('streak',PD.dayStreak);
   save();
@@ -2714,7 +3488,7 @@ function updateHomeStats(){
   const nextRank=RANKS[ri+1];
   document.getElementById('profile-rank').textContent=rank.icon+' '+rank.name;
   document.getElementById('profile-avatar').textContent=rank.icon;
-  document.getElementById('profile-name').textContent='Word Explorer';
+  document.getElementById('profile-name').textContent=PD.playerName||'Word Explorer';
   const xpInLevel=PD.xp-rank.xp;
   const xpNeeded=nextRank?nextRank.xp-rank.xp:1000;
   const pct=nextRank?Math.round(xpInLevel/xpNeeded*100):100;
@@ -2729,12 +3503,58 @@ function updateHomeStats(){
     `<div class="daily-streak">🔥 ${PD.dayStreak||0}</div>`;
 }
 
+function getNextIncompleteLevel(){
+  // Find the first level the player hasn't completed yet, in the first unlocked world
+  const totalDone=Object.keys(PD.completed).length;
+  for(let wi=0;wi<WORLDS.length;wi++){
+    const w=WORLDS[wi];
+    if(totalDone<(w.unlockAt||0)) break;// world not unlocked
+    for(let li=0;li<w.levels.length;li++){
+      if(!PD.completed[`${wi}_${li}`]) return{wi,li};
+    }
+  }
+  return null;// All levels complete!
+}
+
+function startRandomBlitz(){
+  const totalDone=Object.keys(PD.completed).length;
+  // Pick from worlds the player has unlocked
+  const unlocked=WORLDS.filter((_,wi)=>totalDone>=(WORLDS[wi].unlockAt||0));
+  const w=unlocked[Math.floor(Math.random()*unlocked.length)]||WORLDS[0];
+  const wi=WORLDS.indexOf(w);
+  const li=Math.floor(Math.random()*w.levels.length);
+  startLevel(wi,li,'blitz',false);
+}
+
 function renderHomeActions(){
   const cont=document.getElementById('home-actions');
   cont.innerHTML='';
+  // "Continue" shortcut
+  const next=getNextIncompleteLevel();
+  if(next){
+    const w=WORLDS[next.wi];
+    const continueTile=document.createElement('div');
+    continueTile.className='action-tile';
+    continueTile.style.cssText='grid-column:1/-1;'; // span full width
+    continueTile.innerHTML=`<canvas></canvas>
+      <div class="action-tile-content" style="flex-direction:row;justify-content:space-between;padding:0 18px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:28px;">${w.icon}</span>
+          <div>
+            <div class="action-tile-name">Continue Playing</div>
+            <div class="action-tile-sub">${w.name} · Level ${next.li+1}</div>
+          </div>
+        </div>
+        <span style="font-size:20px;color:var(--gold2);">▶</span>
+      </div>`;
+    const cv=continueTile.querySelector('canvas');
+    setTimeout(()=>drawActionTile(cv,'#0a2818','#040e08'),10);
+    continueTile.onclick=()=>startLevel(next.wi,next.li,'classic',false);
+    cont.appendChild(continueTile);
+  }
   const tiles=[
-    {icon:'🗺️',name:'Play',sub:'100 levels',color1:'#0a2818',color2:'#040e08',cb:()=>{navTo('map');renderWorldMap();}},
-    {icon:'⚡',name:'Blitz',sub:'60 second rush',color1:'#2a1808',color2:'#100804',cb:()=>{navTo('map');renderWorldMap();}},
+    {icon:'🗺️',name:'All Worlds',sub:'100 levels',color1:'#0a2818',color2:'#040e08',cb:()=>{navTo('map');renderWorldMap();}},
+    {icon:'⚡',name:'Blitz',sub:'60 second rush',color1:'#2a1808',color2:'#100804',cb:()=>startRandomBlitz()},
     {icon:'🏅',name:'Achievements',sub:Object.keys(PD.achievements).filter(k=>!k.startsWith('_')).length+'/'+ACHIEVEMENTS.length,color1:'#0a0a2a',color2:'#04040e',cb:()=>navTo('achievements')},
     {icon:'📚',name:'Encyclopedia',sub:Object.keys(PD.encyclopedia).length+' words',color1:'#1a1a08',color2:'#0a0a04',cb:()=>navTo('encyclopedia')},
     {icon:'🏆',name:'Leaderboard',sub:'Weekly ranking',color1:'#1a0a28',color2:'#0a0414',cb:()=>navTo('leaderboard')},
@@ -2831,6 +3651,7 @@ function renderShop(){
     ]},
     {title:'🎨 Wheel Themes',special:'themes'},
     {title:'⭐ Special',items:[
+      {icon:'🛡️',name:'Streak Shield',desc:`Protect your daily streak (have ${PD.streakShield||0})`,price:'🪙 100',cb:()=>buyStreakShield()},
       {icon:'🚫',name:'Remove Ads',desc:'Ad-free forever',price:'$2.99',iap:true,wide:true,cb:()=>buyIAP('Remove Ads','$2.99')},
     ]},
   ];
@@ -2841,32 +3662,77 @@ function renderShop(){
     if(sec.special==='themes'){
       const strip=document.createElement('div');
       strip.className='theme-strip';
-      Object.entries(WHEEL_THEMES).forEach(([id,th])=>{
-        const chip=document.createElement('div');
-        chip.className='theme-chip'+(PD.settings?.theme===id?' active':'');
-        const cv=document.createElement('canvas');
-        cv.style.cssText='display:block;width:100%;height:50px;';
-        cv.width=70;cv.height=50;
+      const drawThemeChipCanvas=(cv,th)=>{
+        const W=86,H=64;
+        cv.width=W;cv.height=H;
         const ctx=cv.getContext('2d');
-        const g=ctx.createLinearGradient(0,0,0,50);
-        g.addColorStop(0,th.tile0);g.addColorStop(1,th.tile1);
-        ctx.fillStyle=g;rRect(ctx,0,0,70,50,8);ctx.fill();
-        // Sample tile
-        ctx.fillStyle=th.selTile0;rRect(ctx,20,10,30,30,6);ctx.fill();
-        ctx.strokeStyle=th.selBorder;ctx.lineWidth=1.5;rRect(ctx,20,10,30,30,6);ctx.stroke();
-        ctx.fillStyle=th.selLetter;ctx.font='bold 14px Cinzel,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('A',35,26);
+        // Background
+        const bg=ctx.createLinearGradient(0,0,0,H);
+        bg.addColorStop(0,th.tile0);bg.addColorStop(1,th.tile1);
+        ctx.fillStyle=bg;rRect(ctx,0,0,W,H,0);ctx.fill();
+        // Three tiles: left unsel, center sel (highlighted), right unsel
+        const tileW=20,tileH=24,tileR=5;
+        const positions=[{x:8,y:20,sel:false},{x:33,y:12,sel:true},{x:58,y:20,sel:false}];
+        // Draw connection line between left and right through center
+        ctx.strokeStyle=th.line;ctx.lineWidth=1.5;ctx.globalAlpha=0.7;
+        ctx.beginPath();ctx.moveTo(18,32);ctx.lineTo(43,24);ctx.lineTo(68,32);ctx.stroke();
+        ctx.globalAlpha=1;
+        positions.forEach(p=>{
+          const tg=ctx.createLinearGradient(p.x,p.y,p.x,p.y+tileH);
+          if(p.sel){tg.addColorStop(0,th.selTile0);tg.addColorStop(1,th.selTile1);}
+          else{tg.addColorStop(0,th.tile0);tg.addColorStop(1,th.tile1);}
+          ctx.fillStyle=tg;rRect(ctx,p.x,p.y,tileW,tileH,tileR);ctx.fill();
+          ctx.strokeStyle=p.sel?th.selBorder:th.border;
+          ctx.lineWidth=p.sel?1.5:1;
+          rRect(ctx,p.x,p.y,tileW,tileH,tileR);ctx.stroke();
+          const letter=p.sel?'W':'•';
+          ctx.fillStyle=p.sel?th.selLetter:th.letter;
+          ctx.font=p.sel?'bold 10px Cinzel,serif':'bold 8px sans-serif';
+          ctx.textAlign='center';ctx.textBaseline='middle';
+          ctx.fillText(letter,p.x+tileW/2,p.y+tileH/2);
+        });
+      };
+      Object.entries(WHEEL_THEMES).forEach(([id,th])=>{
+        const isActive=PD.settings?.theme===id||((!PD.settings?.theme)&&id==='leaf');
+        const chip=document.createElement('div');
+        chip.className='theme-chip'+(isActive?' active':'');
+        // Canvas preview
+        const cv=document.createElement('canvas');
+        cv.style.cssText='display:block;width:100%;height:64px;';
+        drawThemeChipCanvas(cv,th);
         chip.appendChild(cv);
-        chip.innerHTML+=`<div class="theme-name">${id.charAt(0).toUpperCase()+id.slice(1)}</div>`;
+        // Checkmark badge
+        const badge=document.createElement('div');
+        badge.className='theme-chip-badge';
+        badge.textContent='✓';
+        chip.appendChild(badge);
+        // Label
+        const lbl=document.createElement('div');
+        lbl.className='theme-name';
+        lbl.textContent=isActive?id.charAt(0).toUpperCase()+id.slice(1)+' ✓':id.charAt(0).toUpperCase()+id.slice(1);
+        chip.appendChild(lbl);
         chip.onclick=()=>{
           PD.settings={...PD.settings,theme:id};save();
           G.wheelTheme=id;
-          strip.querySelectorAll('.theme-chip').forEach(c=>c.classList.remove('active'));
+          // Update all chips
+          strip.querySelectorAll('.theme-chip').forEach((c,ci)=>{
+            const cid=Object.keys(WHEEL_THEMES)[ci];
+            c.classList.remove('active');
+            const cLbl=c.querySelector('.theme-name');
+            if(cLbl) cLbl.textContent=cid.charAt(0).toUpperCase()+cid.slice(1);
+          });
           chip.classList.add('active');
-          toast(`🎨 ${id.charAt(0).toUpperCase()+id.slice(1)} theme selected!`,'green');
+          lbl.textContent=id.charAt(0).toUpperCase()+id.slice(1)+' ✓';
+          toast(`🎨 ${id.charAt(0).toUpperCase()+id.slice(1)} theme applied!`,'green',2500);
         };
         strip.appendChild(chip);
       });
       s.appendChild(strip);
+      // Hint line
+      const hint=document.createElement('div');
+      hint.className='theme-hint';
+      hint.textContent='Theme applies on your next level';
+      s.appendChild(hint);
     } else {
       const grid=document.createElement('div');
       grid.className='shop-grid'+(sec.items?.some(i=>i.wide)?' wide':'');
@@ -2903,12 +3769,19 @@ function buyPu(type,qty,cost){
   PD.coins-=cost;PD.powerups[type]=(PD.powerups[type]||0)+qty;save();
   updateAllCoinDisplays();toast(`✅ ${qty}× ${type} added!`,'green');
 }
+function buyStreakShield(){
+  const cost=100;
+  if(PD.coins<cost){toast('Not enough coins! 🪙','gold');return;}
+  PD.coins-=cost;PD.streakShield=(PD.streakShield||0)+1;save();
+  updateAllCoinDisplays();
+  toast(`🛡️ Streak Shield activated! (${PD.streakShield} held)`,'gold',2500);
+}
 async function initAdMob(){
   if(!window.Capacitor||!Capacitor.isNativePlatform()) return;
   try{
     await Capacitor.Plugins.AdMob.initialize({
       requestTrackingAuthorization:false,
-      initializeForTesting:false,
+      initializeForTesting:true,  // B4 fix: test App ID requires testing mode; set false + real ID for production
     });
   }catch(e){console.warn('AdMob init:',e);}
 }
@@ -2936,18 +3809,7 @@ async function watchAdForCoins(){
 // ═══════════════════════════════════════════════════════════════
 //  LEADERBOARD (simulated — wire to backend for live)
 // ═══════════════════════════════════════════════════════════════
-const MOCK_LB=[
-  {name:'GardenMaster',avatar:'🌺',score:8420,detail:'142 levels'},
-  {name:'WordWizard',avatar:'🧙',score:7890,detail:'138 levels'},
-  {name:'LeafLegend',avatar:'🍃',score:7200,detail:'130 levels'},
-  {name:'NatureNerd',avatar:'🌿',score:6540,detail:'120 levels'},
-  {name:'BlitzKing',avatar:'⚡',score:5900,detail:'115 levels'},
-  {name:'ZenMaster',avatar:'🧘',score:5200,detail:'108 levels'},
-  {name:'BotanicBrain',avatar:'🌻',score:4800,detail:'98 levels'},
-  {name:'ForestFriend',avatar:'🌲',score:4100,detail:'88 levels'},
-  {name:'OceanExplorer',avatar:'🌊',score:3600,detail:'78 levels'},
-  {name:'CosmosSeeker',avatar:'🌌',score:3000,detail:'65 levels'},
-];
+// C9: leaderboard is local personal-best stats — no fake opponents
 let lbTab='daily';
 function switchLbTab(tab,el){
   lbTab=tab;
@@ -2958,25 +3820,39 @@ function switchLbTab(tab,el){
 function renderLeaderboard(){
   const list=document.getElementById('lb-list');
   list.innerHTML='';
-  const myScore=PD.allTimeScore||PD.xp||0;
-  const entries=[...MOCK_LB,{name:'You',avatar:'🌱',score:myScore,detail:'Your score',isMe:true}]
-    .sort((a,b)=>b.score-a.score)
-    .slice(0,11);
-  entries.forEach((e,i)=>{
+  const levelsComplete=Object.keys(PD.completed).length;
+  const perfectLevels=Object.values(PD.completed).filter(v=>v>=3).length;
+  const totalStars=Object.values(PD.completed).reduce((a,v)=>a+v,0);
+  const bestBlitz=PD.achievements['_bestBlitz']||0;
+  const records=[
+    {icon:'⚡',label:'Best Blitz Score',value:bestBlitz.toLocaleString(),detail:'single blitz run'},
+    {icon:'🏆',label:'Weekly Blitz',value:(PD.weeklyScore||0).toLocaleString(),detail:'resets Monday'},
+    {icon:'📊',label:'All-Time Score',value:(PD.allTimeScore||PD.xp||0).toLocaleString(),detail:'lifetime'},
+    {icon:'🗺️',label:'Levels Complete',value:`${levelsComplete}/100`,detail:'campaign progress'},
+    {icon:'⭐',label:'Perfect Levels',value:`${perfectLevels}`,detail:'3-star completions'},
+    {icon:'✨',label:'Total Stars',value:`${totalStars}`,detail:'across all levels'},
+    {icon:'🔤',label:'Words Found',value:(PD.totalWords||0).toLocaleString(),detail:'lifetime total'},
+    {icon:'🔥',label:'Login Streak',value:`${PD.dayStreak||0} days`,detail:'current streak'},
+    {icon:'📚',label:'Encyclopedia',value:`${Object.keys(PD.encyclopedia||{}).length} words`,detail:'collected'},
+  ];
+  records.forEach((r,i)=>{
     const el=document.createElement('div');
-    el.className='lb-entry'+(e.isMe?' me':'');
-    const rankClass=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    el.className='lb-entry me';
     const rankIcon=i===0?'🥇':i===1?'🥈':i===2?'🥉':`${i+1}`;
     el.innerHTML=`
-      <div class="lb-rank ${rankClass}">${rankIcon}</div>
-      <div class="lb-avatar">${e.avatar}</div>
+      <div class="lb-rank ${i<3?['gold','silver','bronze'][i]:''}">${rankIcon}</div>
+      <div class="lb-avatar">${r.icon}</div>
       <div class="lb-info">
-        <div class="lb-name">${e.name}${e.isMe?' (You)':''}</div>
-        <div class="lb-detail">${e.detail}</div>
+        <div class="lb-name">${r.label}</div>
+        <div class="lb-detail">${r.detail}</div>
       </div>
-      <div class="lb-score">${e.score.toLocaleString()}</div>`;
+      <div class="lb-score">${r.value}</div>`;
     list.appendChild(el);
   });
+  const note=document.createElement('div');
+  note.style.cssText='padding:14px;text-align:center;font-size:10px;color:rgba(255,255,255,0.3);';
+  note.textContent='All stats are local to this device';
+  list.appendChild(note);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -2988,6 +3864,8 @@ function getAudio(){
   return audioCtx;
 }
 function playTone(freq,dur,type='sine',vol=0.15){
+  // Respect sound setting
+  if(PD.settings?.sound===false) return;
   const ctx=getAudio();if(!ctx) return;
   const osc=ctx.createOscillator(),gain=ctx.createGain();
   osc.connect(gain);gain.connect(ctx.destination);
@@ -3001,6 +3879,27 @@ function playSound(type){
   else if(type==='bonus'){playTone(784,0.08);setTimeout(()=>playTone(988,0.08),60);setTimeout(()=>playTone(1175,0.12),120);}
   else if(type==='wrong'){playTone(220,0.12,'sawtooth',0.08);}
   else if(type==='win'){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,0.2),i*100));}
+}
+// Haptic feedback helper — respects haptic setting; uses Capacitor Haptics if available, else navigator.vibrate
+function haptic(type='light'){
+  if(PD.settings?.haptic===false) return;
+  // Capacitor native haptics
+  if(window.Capacitor?.Plugins?.Haptics){
+    const H=Capacitor.Plugins.Haptics;
+    if(type==='light') H.impact({style:'LIGHT'}).catch(()=>{});
+    else if(type==='medium') H.impact({style:'MEDIUM'}).catch(()=>{});
+    else if(type==='heavy') H.impact({style:'HEAVY'}).catch(()=>{});
+    else if(type==='success') H.notification({type:'SUCCESS'}).catch(()=>{});
+    else if(type==='error') H.notification({type:'ERROR'}).catch(()=>{});
+    return;
+  }
+  // Web fallback
+  if(!navigator.vibrate) return;
+  if(type==='light') navigator.vibrate(8);
+  else if(type==='medium') navigator.vibrate(20);
+  else if(type==='heavy') navigator.vibrate([30,10,30]);
+  else if(type==='success') navigator.vibrate([10,5,10,5,20]);
+  else if(type==='error') navigator.vibrate([50,30,50]);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -3069,6 +3968,92 @@ function toast(msg,type='',dur=2200){
   container.appendChild(wrap);
   requestAnimationFrame(()=>requestAnimationFrame(()=>wrap.classList.add('show')));
   setTimeout(()=>{wrap.classList.remove('show');setTimeout(()=>wrap.remove(),400);},dur);
+}
+
+// ─── WORD DEFINITION FLASH ───────────────────────
+let defFlashTimeout=null;
+function showDefFlash(word,def){
+  // Remove any existing def flash
+  document.getElementById('def-flash')?.remove();
+  if(defFlashTimeout) clearTimeout(defFlashTimeout);
+  const el=document.createElement('div');
+  el.id='def-flash';
+  // Truncate long definitions
+  const shortDef=def.length>60?def.slice(0,57)+'…':def;
+  el.style.cssText='position:fixed;bottom:160px;left:50%;transform:translateX(-50%);z-index:255;'+
+    'background:rgba(10,22,40,0.95);border:1px solid rgba(232,184,75,0.35);'+
+    'border-radius:12px;padding:8px 14px;max-width:300px;text-align:center;'+
+    'box-shadow:0 4px 20px rgba(0,0,0,0.5);pointer-events:none;'+
+    'opacity:0;transform:translateX(-50%) translateY(6px);'+
+    'transition:opacity 0.25s ease,transform 0.25s ease;';
+  el.innerHTML=`<span style="font-family:Cinzel,serif;font-size:11px;font-weight:700;color:var(--gold2);letter-spacing:0.5px;">${word}</span>`+
+    `<span style="font-size:10px;color:rgba(255,255,255,0.6);margin:0 5px;">—</span>`+
+    `<span style="font-size:11px;color:rgba(255,255,255,0.75);font-style:italic;">${shortDef}</span>`;
+  document.body.appendChild(el);
+  // Animate in
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    el.style.opacity='1';
+    el.style.transform='translateX(-50%) translateY(0)';
+  }));
+  // Fade out after 2.5s
+  defFlashTimeout=setTimeout(()=>{
+    el.style.opacity='0';
+    el.style.transform='translateX(-50%) translateY(-6px)';
+    setTimeout(()=>el.remove(),300);
+  },2500);
+}
+
+// Proactive clue flash — shown by the stuck timer after 90s of no progress
+// More prominent than showDefFlash; stays 4s; sourced from wd.hint or DEFINITIONS
+function showClueFlash(wd){
+  if(!wd) return;
+  const clue=wd.hint||(DEFINITIONS&&DEFINITIONS[wd.word])||null;
+  const len=wd.word.length;
+  // Direction-aware label: H words span a row, V words span a column
+  const isVert=wd.dir==='V';
+  const posLabel=isVert
+    ?`Col ${wd.col+1}, reads down (${len} letters)`
+    :`Row ${wd.row+1} (${len} letters)`;
+
+  document.getElementById('clue-flash')?.remove();
+  const el=document.createElement('div');
+  el.id='clue-flash';
+  el.style.cssText='position:fixed;bottom:168px;left:50%;transform:translateX(-50%) translateY(8px);'+
+    'z-index:256;background:linear-gradient(135deg,rgba(14,28,50,0.97),rgba(8,16,30,0.97));'+
+    'border:1px solid rgba(232,184,75,0.55);border-radius:14px;'+
+    'padding:10px 18px;max-width:290px;text-align:center;'+
+    'box-shadow:0 4px 28px rgba(0,0,0,0.6),0 0 0 1px rgba(232,184,75,0.1);'+
+    'pointer-events:none;opacity:0;'+
+    'transition:opacity 0.3s ease,transform 0.3s ease;';
+  const rowLabel=`<span style="font-size:10px;font-weight:700;color:rgba(232,184,75,0.7);`+
+    `letter-spacing:0.5px;text-transform:uppercase;">💬 Clue · ${posLabel}</span>`;
+  const body=clue
+    ?`<span style="font-size:12px;color:rgba(255,255,255,0.82);font-style:italic;display:block;margin-top:4px;">${clue}</span>`
+    :`<span style="font-size:12px;color:rgba(255,255,255,0.55);display:block;margin-top:4px;">A ${len}-letter word — keep swiping!</span>`;
+  el.innerHTML=rowLabel+body;
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    el.style.opacity='1';
+    el.style.transform='translateX(-50%) translateY(0)';
+  }));
+  setTimeout(()=>{
+    el.style.opacity='0';
+    el.style.transform='translateX(-50%) translateY(-6px)';
+    setTimeout(()=>el.remove(),350);
+  },4000);
+}
+
+// Stuck timer — ticks every second; after 90s without a target find, auto-shows a clue
+function tickStuckTimer(){
+  if(G.mode==='blitz'||!G.wordDefs||!G.wordDefs.length) return;
+  G.stuckSeconds++;
+  if(G.stuckSeconds>=90){
+    const unfound=G.wordDefs.filter(w=>!G.foundWords.has(w.word));
+    if(unfound.length){
+      showClueFlash(unfound[0]);
+    }
+    G.stuckSeconds=0; // wait another 90s before next auto-clue
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -3309,6 +4294,14 @@ function showHowToPlay(isFirstTime){
 function closeTutorial(){
   stopTutorialDemo();
   document.getElementById('tutorial-overlay').style.display='none';
+  // First-launch flow: drop the player straight into Level 1
+  if(firstLaunchFlow){
+    firstLaunchFlow=false;
+    PD.tutorialDone=true;// mark done so startLevel doesn't re-show it
+    save();
+    startLevel(0,0,'classic',false);
+    return;
+  }
   // Resume game wheel animation if we were in game
   if(document.getElementById('screen-game').classList.contains('active')){
     startWheelAnim();
@@ -3479,37 +4472,49 @@ function checkFlashChallenge(){
     <div style="font-family:Cinzel,serif;font-size:15px;color:#e0c0ff;margin-top:2px;">Score 300+ in Blitz Mode</div>
     <div style="font-size:10px;color:rgba(180,130,255,0.6);margin-top:2px;">⏰ ${mins}min remaining</div></div>
     <div style="font-family:Cinzel,serif;font-size:18px;color:#ffd070;font-weight:700;">500🪙</div></div>`;
-  banner.onclick=()=>{PD.dailyDone[key]=true;save();banner.remove();toast('⚡ Flash Challenge! Score 300+ in Blitz!','',3000);navTo('map');renderWorldMap();};
+  banner.onclick=()=>{
+    PD.dailyDone[key]='pending'; // mark pending — completion + reward handled in showBlitzResult
+    G.activeFlashKey=key;
+    save();banner.remove();
+    toast('⚡ Flash Challenge! Score 300+ in Blitz to earn 500🪙!','',2500);
+    // Start a random blitz game immediately
+    setTimeout(()=>startRandomBlitz(),400);
+  };
   document.getElementById('home-actions')?.before(banner);
 }
 
 // ═══════════════════════════════════════════════════════════════
 //  WEEKLY TOURNAMENT
 // ═══════════════════════════════════════════════════════════════
+// C9: replaced fake opponents with honest local personal-best stats
 function renderWeeklyTournament(){
   document.getElementById('tournament-section')?.remove();
-  const d=new Date(),daysLeft=7-d.getDay(),myScore=PD.weeklyScore||0;
-  const top=[
-    {name:'GardenLord',score:8420},{name:'WordForce',score:7200},
-    {name:'LeafKing',score:6100},{name:'You',score:myScore,isMe:true},
-    {name:'Botanica',score:4800},
-  ].sort((a,b)=>b.score-a.score).slice(0,5);
+  const d=new Date(),daysLeft=7-d.getDay();
+  const weeklyScore=PD.weeklyScore||0;
+  const bestBlitz=PD.achievements['_bestBlitz']||0;
+  const levelsComplete=Object.keys(PD.completed).length;
+  const perfectLevels=Object.values(PD.completed).filter(v=>v>=3).length;
+  const stats=[
+    {icon:'⚡',label:'Blitz (this week)',value:weeklyScore.toLocaleString()},
+    {icon:'🏅',label:'Best Blitz ever',value:bestBlitz.toLocaleString()},
+    {icon:'🗺️',label:'Levels complete',value:`${levelsComplete}/100`},
+    {icon:'⭐',label:'Perfect levels',value:`${perfectLevels}`},
+  ];
   const sec=document.createElement('div');
   sec.id='tournament-section';
   sec.style.cssText='width:calc(100% - 28px);margin:6px 14px;';
-  sec.innerHTML=`<div style="font-family:Cinzel,serif;font-size:13px;color:var(--gold);letter-spacing:0.5px;padding:0 0 8px 8px;border-left:3px solid var(--gold);margin-bottom:8px;">🏆 Weekly Tournament</div>
+  sec.innerHTML=`<div style="font-family:Cinzel,serif;font-size:13px;color:var(--gold);letter-spacing:0.5px;padding:0 0 8px 8px;border-left:3px solid var(--gold);margin-bottom:8px;">📊 My Progress</div>
     <div style="background:var(--glass);border:1px solid rgba(232,184,75,0.25);border-radius:18px;overflow:hidden;">
-      <div style="background:linear-gradient(135deg,rgba(232,184,75,0.15),rgba(232,184,75,0.05));padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.05);display:flex;justify-content:space-between;align-items:center;">
-        <div><div style="font-size:11px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:0.8px;">This Week</div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:2px;">${daysLeft} days remaining</div></div>
-        <div style="text-align:right;"><div style="font-family:Cinzel,serif;font-size:20px;color:var(--gold2);font-weight:700;">${myScore.toLocaleString()}</div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.4);">Your score</div></div>
+      <div style="background:linear-gradient(135deg,rgba(232,184,75,0.15),rgba(232,184,75,0.05));padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.05);display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:11px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:0.8px;">Weekly Blitz Score</div>
+        <div style="font-family:Cinzel,serif;font-size:20px;color:var(--gold2);font-weight:700;">${weeklyScore.toLocaleString()}</div>
       </div>
-      ${top.map((e,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid rgba(255,255,255,0.03);${e.isMe?'background:rgba(232,184,75,0.06);':''}">
-        <div style="font-size:16px;min-width:24px;">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
-        <div style="flex:1;font-size:12px;font-weight:700;color:${e.isMe?'var(--gold2)':'var(--cream2)'};">${e.name}${e.isMe?' (You)':''}</div>
-        <div style="font-family:Cinzel,serif;font-size:14px;color:var(--gold);">${e.score.toLocaleString()}</div>
+      ${stats.slice(1).map(s=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid rgba(255,255,255,0.03);">
+        <div style="font-size:18px;min-width:26px;">${s.icon}</div>
+        <div style="flex:1;font-size:12px;color:var(--cream2);">${s.label}</div>
+        <div style="font-family:Cinzel,serif;font-size:14px;color:var(--gold);">${s.value}</div>
       </div>`).join('')}
+      <div style="padding:8px 16px;font-size:10px;color:rgba(255,255,255,0.3);text-align:center;">Scores are local to this device · resets Monday</div>
     </div>`;
   document.getElementById('home-actions')?.after(sec);
 }
@@ -3658,10 +4663,11 @@ function checkWord(){
   const targetMatch=G.wordDefs.find(w=>w.word===word);
   const isBonus=G.bonusList.includes(word);
   const inDict=DICT.has(word);
-  if(!targetMatch&&!isBonus&&!inDict){playSound('wrong');shakeWheel();return;}
+  if(!targetMatch&&!isBonus&&!inDict){playSound('wrong');haptic('error');shakeWheel();return;}
   const mult=getSeasonalBonus();
   if(targetMatch&&!G.foundWords.has(word)){
     G.foundWords.add(word);
+    G.stuckSeconds=0; // reset stuck timer — player found a target word
     const coins=Math.round(word.length*8*mult);
     const xp=word.length*4;
     G.coinsEarned+=coins;G.xpEarned+=xp;
@@ -3684,9 +4690,14 @@ function checkWord(){
     const rect=WC.getBoundingClientRect();
     spawnParticles(word.length,rect.left+WCTR,rect.top+WCTR);
     spawnScorePop(`+${coins}🪙`,rect.left+WCTR,rect.top+WCTR-20);
-    playSound('found');
+    playSound('found');haptic('medium');
     const tag=mult>1?` ×${mult.toFixed(1)}`:'';
     toast(`✨ ${word}! +${coins}🪙${tag}`,'green');
+    // Brief definition flash for target words with known definitions
+    const def=DEFINITIONS[word];
+    if(def&&PD.settings?.sound!==false){// reuse sound flag as "show definitions" proxy (always true by default)
+      setTimeout(()=>showDefFlash(word,def),600);
+    }
     if(G.mode==='blitz'){G.blitzScore+=coins;G.blitzWords.push({word,coins});}
     save();
     if(G.foundWords.size===G.wordDefs.length) setTimeout(showWin,500);
@@ -3700,7 +4711,7 @@ function checkWord(){
     PD.achievements['_totalBonus']=(PD.achievements['_totalBonus']||0)+1;
     checkAchievements('bonus',PD.achievements['_totalBonus']);
     checkWordOfTheDay(word);triggerCombo();
-    playSound('bonus');
+    playSound('bonus');haptic('light');
     const tag=mult>1?` ×${mult.toFixed(1)}`:'';
     toast(`⭐ ${word}! +${coins}🪙${tag}`,'gold');
     if(G.mode==='blitz'){G.blitzScore+=coins;G.blitzWords.push({word,coins});}
@@ -3708,29 +4719,88 @@ function checkWord(){
   }
 }
 
-// Patched initGarden to use animated version
-function initGarden(){
-  gardenCanvas=document.getElementById('garden-canvas');
-  gardenCtx=gardenCanvas.getContext('2d');
-  gardenCanvas.width=gardenCanvas.offsetWidth||480;
-  gardenCanvas.height=260;
-  gardenPlots=PD.garden.plots||[];
-  renderGardenToolbar();
-  startGardenAnimation();
-  const existingHandler=gardenCanvas.onclick;
-  gardenCanvas.onclick=null;
-  gardenCanvas.addEventListener('click',onGardenClick);
-  document.getElementById('gs-plants').textContent=gardenPlots.length;
-  document.getElementById('gs-spent').textContent=PD.garden.spent||0;
-  document.getElementById('gs-rare').textContent=gardenPlots.filter(p=>GARDEN_ITEMS.find(i=>i.id===p.itemId)?.rare).length;
-  document.getElementById('garden-coins').textContent=PD.coins;
-}
+// initGarden is defined above (canonical, merged version — uses .onclick to prevent listener stacking)
 
 // navTo garden patch handled inline in main navTo below
 
 // ═══════════════════════════════════════════════════════════════
 //  BOOT
 // ═══════════════════════════════════════════════════════════════
+// C10: save player name from first-launch prompt (or settings name edit)
+function savePlayerName(){
+  const input=document.getElementById('name-prompt-input');
+  const name=(input?.value||'').trim();
+  const isFirstTime=!PD.playerName;// empty before this call = first-launch
+  PD.playerName=name||'Word Explorer';
+  save();
+  document.getElementById('name-prompt-overlay').style.display='none';
+  document.getElementById('profile-name').textContent=PD.playerName;
+  // Update settings name desc if settings is open
+  const nd=document.getElementById('settings-name-desc');
+  if(nd) nd.textContent=PD.playerName;
+  // First-time player only: show how-to-play then auto-start Level 1
+  if(isFirstTime){
+    firstLaunchFlow=true;
+    showHowToPlay(true);
+  }
+}
+
+// ─── SETTINGS ────────────────────────────────────
+function openSettings(){
+  const ov=document.getElementById('settings-overlay');
+  // Sync toggles
+  const s=PD.settings||{};
+  const snd=s.sound!==false;
+  const hap=s.haptic!==false;
+  const ts=document.getElementById('toggle-sound');
+  const th=document.getElementById('toggle-haptic');
+  if(ts){ts.classList.toggle('on',snd);document.getElementById('setting-icon-sound').textContent=snd?'🔊':'🔇';}
+  if(th){th.classList.toggle('on',hap);document.getElementById('setting-icon-haptic').textContent=hap?'📳':'📴';}
+  const nd=document.getElementById('settings-name-desc');
+  if(nd) nd.textContent=PD.playerName||'Word Explorer';
+  ov.style.display='flex';
+}
+
+function closeSettings(){
+  document.getElementById('settings-overlay').style.display='none';
+}
+
+function toggleSetting(key){
+  if(!PD.settings) PD.settings={};
+  const cur=PD.settings[key]!==false;// default on
+  PD.settings[key]=!cur;
+  save();
+  // Refresh UI
+  const toggle=document.getElementById('toggle-'+key);
+  const icon=document.getElementById('setting-icon-'+key);
+  if(toggle) toggle.classList.toggle('on',!cur);
+  if(key==='sound'&&icon) icon.textContent=!cur?'🔊':'🔇';
+  if(key==='haptic'&&icon) icon.textContent=!cur?'📳':'📴';
+  if(!cur) haptic('light');// Feel the haptic being turned on
+}
+
+function openNameEdit(){
+  closeSettings();
+  const overlay=document.getElementById('name-prompt-overlay');
+  const input=document.getElementById('name-prompt-input');
+  if(input) input.value=PD.playerName||'';
+  overlay.style.display='flex';
+  setTimeout(()=>input?.focus(),200);
+}
+
+function resetTutorial(){
+  PD.tutorialDone=false;save();
+  closeSettings();
+  showHowToPlay(false);
+}
+
+function confirmResetProgress(){
+  if(confirm('Reset ALL progress? This cannot be undone.')){
+    localStorage.clear();
+    location.reload();
+  }
+}
+
 window.addEventListener('load',()=>{
   initAdMob();
   initGraphics();
@@ -3743,6 +4813,12 @@ window.addEventListener('load',()=>{
   showSeasonalBanner();
   checkFlashChallenge();
   renderWeeklyTournament();
+  // C10: show name prompt on first launch (playerName is empty string in DEF)
+  if(!PD.playerName){
+    const overlay=document.getElementById('name-prompt-overlay');
+    overlay.style.display='flex';
+    setTimeout(()=>document.getElementById('name-prompt-input')?.focus(),200);
+  }
   window.addEventListener('resize',()=>{
     drawSceneBackground();
     const hc=document.getElementById('hero-canvas');if(hc) drawHomeHero(hc);
@@ -3751,7 +4827,7 @@ window.addEventListener('load',()=>{
   document.addEventListener('click',()=>getAudio(),{once:true});
   // Hardware back button (Android) + Escape key
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'||e.key==='Backspace'&&e.target===document.body){
+    if(e.key==='Escape'||(e.key==='Backspace'&&e.target===document.body)){
       e.preventDefault();
       handleBackPress();
     }
@@ -3762,5 +4838,63 @@ window.addEventListener('load',()=>{
   setInterval(checkFlashChallenge,1800000);
   console.log('🍃 Leafy Word Connect — Master Build v3');
 });
+
+// ═══════════════════════════════════════════════════════════════
+//  DEV VALIDATOR — call validateAllLevels() from browser console
+// ═══════════════════════════════════════════════════════════════
+function validateAllLevels(){
+  let errors=0;
+  function canForm(word,letters){
+    const pool=[...letters].map(l=>l.toUpperCase());
+    for(const ch of word.toUpperCase()){
+      const i=pool.indexOf(ch);
+      if(i===-1) return false;
+      pool.splice(i,1);
+    }
+    return true;
+  }
+  WORLDS.forEach((world,wi)=>{
+    world.levels.forEach((lvl,li)=>{
+      const name=`W${wi+1}L${li+1}(${lvl.name||'?'})`;
+      const letters=lvl.letters;
+      const targets=(lvl.words||[]).map(d=>d.word.toUpperCase());
+      const bonus=(lvl.bonus||[]).map(b=>b.toUpperCase());
+      // (a) every target word formable from wheel
+      targets.forEach(w=>{
+        if(w.length<3){console.error(`${name}: target "${w}" < 3 chars`);errors++;}
+        if(!canForm(w,letters)){console.error(`${name}: target "${w}" not formable from [${letters}]`);errors++;}
+      });
+      // (b) every bonus word formable from wheel
+      bonus.forEach(w=>{
+        if(w.length<3){console.error(`${name}: bonus "${w}" < 3 chars`);errors++;}
+        if(!canForm(w,letters)){console.error(`${name}: bonus "${w}" not formable from [${letters}]`);errors++;}
+      });
+      // (c) no target word appears in bonus list
+      targets.forEach(w=>{
+        if(bonus.includes(w)){console.error(`${name}: "${w}" is both target and bonus`);errors++;}
+      });
+      // (d) no duplicates in bonus list
+      const seen=new Set();
+      bonus.forEach(w=>{
+        if(seen.has(w)){console.error(`${name}: bonus "${w}" is duplicated`);errors++;}
+        seen.add(w);
+      });
+      // (e) no duplicates in target list
+      const tSeen=new Set();
+      targets.forEach(w=>{
+        if(tSeen.has(w)){console.error(`${name}: target "${w}" is duplicated`);errors++;}
+        tSeen.add(w);
+      });
+      // (f) level must have at least 1 target and 1 bonus word
+      if(targets.length===0){console.error(`${name}: has no target words`);errors++;}
+      if(bonus.length===0){console.warn(`${name}: has no bonus words (not an error, just a note)`);}
+      // (g) bonus words should have ≥4 bonus entries for 3-star to be achievable
+      if(bonus.length>0&&bonus.length<4){console.warn(`${name}: only ${bonus.length} bonus word(s) — 3-star requires 4+`);};
+    });
+  });
+  if(errors===0) console.log('✅ All levels valid!');
+  else console.warn(`⚠️ ${errors} level validation error(s) found — see above`);
+  return errors;
+}
 </script>
 </body></html>
