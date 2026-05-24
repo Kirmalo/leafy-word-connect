@@ -3016,10 +3016,15 @@ function showWin(){
   save();
   // Interstitial ad: every 3rd non-daily level completion
   if(!G.isDaily&&!PD.settings?.noAds&&(PD.levelsCompletedTotal%3===0)){
-    setTimeout(()=>{
+    setTimeout(async()=>{
       try{
-        if(window.Capacitor?.Plugins?.AdMob) Capacitor.Plugins.AdMob.showInterstitial().catch(()=>{});
-      }catch(e){}
+        if(window.Capacitor?.Plugins?.AdMob&&Capacitor.isNativePlatform()){
+          await Capacitor.Plugins.AdMob.prepareInterstitial({adId: AD_UNITS.interstitial});
+          await Capacitor.Plugins.AdMob.showInterstitial();
+          // Pre-load next one in background after showing
+          setTimeout(()=>prepareInterstitialAd(),2000);
+        }
+      }catch(e){console.warn('Interstitial show:',e);}
     },800);// slight delay so win overlay paints first
   }
   // Win card
@@ -3804,14 +3809,49 @@ function buyStreakShield(){
   updateAllCoinDisplays();
   toast(`🛡️ Streak Shield activated! (${PD.streakShield} held)`,'gold',2500);
 }
+// ─────────────────────────────────────────────────────────────
+//  AdMob ad unit IDs
+//  ⚠️  Replace ALL values below with real IDs from AdMob console
+//      before submitting to Play Store.
+//      Real IDs: https://apps.admob.com → Apps → Ad Units
+// ─────────────────────────────────────────────────────────────
+const AD_UNITS = {
+  // Test IDs (safe for development — show test ads, no revenue)
+  banner:       'ca-app-pub-3940256099942544/6300978111',
+  interstitial: 'ca-app-pub-3940256099942544/1033173712',
+  rewarded:     'ca-app-pub-3940256099942544/5224354917',
+};
+// When you have real IDs, replace the object above with:
+// const AD_UNITS = {
+//   banner:       'ca-app-pub-XXXXXXXXXXXXXXXX/NNNNNNNNNN',
+//   interstitial: 'ca-app-pub-XXXXXXXXXXXXXXXX/NNNNNNNNNN',
+//   rewarded:     'ca-app-pub-XXXXXXXXXXXXXXXX/NNNNNNNNNN',
+// };
+
 async function initAdMob(){
   if(!window.Capacitor||!Capacitor.isNativePlatform()) return;
   try{
     await Capacitor.Plugins.AdMob.initialize({
-      requestTrackingAuthorization:false,
-      initializeForTesting:true,  // B4 fix: test App ID requires testing mode; set false + real ID for production
+      requestTrackingAuthorization: false,
+      initializeForTesting: false, // false = use real/test ad unit IDs directly
+    });
+    // Banner — bottom of screen, shown persistently
+    await Capacitor.Plugins.AdMob.showBanner({
+      adId: AD_UNITS.banner,
+      adSize: 'BANNER',
+      position: 'BOTTOM_CENTER',
+      margin: 0,
     });
   }catch(e){console.warn('AdMob init:',e);}
+}
+
+// Prepare an interstitial in the background so it is ready to show
+async function prepareInterstitialAd(){
+  if(!window.Capacitor?.Plugins?.AdMob||!Capacitor.isNativePlatform()) return;
+  if(PD.settings?.noAds) return;
+  try{
+    await Capacitor.Plugins.AdMob.prepareInterstitial({adId: AD_UNITS.interstitial});
+  }catch(e){console.warn('prepareInterstitial:',e);}
 }
 async function watchAdForCoins(){
   if(!window.Capacitor||!Capacitor.isNativePlatform()){
@@ -3826,7 +3866,7 @@ async function watchAdForCoins(){
     listener.remove();
   });
   try{
-    await AdMob.prepareRewardVideoAd({adId:'ca-app-pub-3940256099942544/5224354917'});
+    await AdMob.prepareRewardVideoAd({adId: AD_UNITS.rewarded});
     await AdMob.showRewardVideoAd();
   }catch(e){
     listener.remove();

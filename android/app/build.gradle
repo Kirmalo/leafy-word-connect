@@ -16,10 +16,26 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            // ⚠️  Fill these in before building a release APK.
+            // Store the keystore outside the repo (never commit it).
+            // Set values via environment variables or a local.properties file:
+            //   KEYSTORE_PATH  — absolute path to your .jks file
+            //   KEYSTORE_PASS  — keystore password
+            //   KEY_ALIAS      — key alias (e.g. "leafy-key")
+            //   KEY_PASS       — key password
+            storeFile     file(System.getenv("KEYSTORE_PATH") ?: "release.jks")
+            storePassword  System.getenv("KEYSTORE_PASS") ?: ""
+            keyAlias       System.getenv("KEY_ALIAS")      ?: "leafy-key"
+            keyPassword    System.getenv("KEY_PASS")        ?: ""
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
         }
     }
 }
