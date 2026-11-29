@@ -579,6 +579,8 @@ body{font-family:'Nunito',sans-serif;color:var(--text-bright);position:relative;
 }
 .settings-row:active{background:rgba(255,255,255,0.12);}
 .settings-row-left{display:flex;align-items:center;gap:12px;}
+.settings-slider-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px;font-size:13px;color:var(--text-bright);}
+.settings-slider-row input[type=range]{flex:1;max-width:170px;accent-color:var(--gold);}
 .settings-row-icon{font-size:20px;}
 .settings-row-label{font-size:13px;font-weight:600;color:var(--cream2);}
 .settings-row-desc{font-size:10px;color:var(--text-mid);margin-top:1px;}
@@ -863,6 +865,23 @@ body{font-family:'Nunito',sans-serif;color:var(--text-bright);position:relative;
 body.has-banner .screen{padding-bottom:132px;} /* nav (52) + adaptive banner (~60) + gap */
 .ad-micro-label{font-size:8px;color:rgba(255,255,255,0.15);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;}
 /* ════════════════════════
+   STATS SCREEN
+════════════════════════ */
+.stats-sec{font-family:Cinzel,serif;font-size:13px;color:var(--gold2);margin:14px 16px 8px;align-self:flex-start;}
+.stats-card{min-width:0;overflow:hidden;}
+#lb-list{width:100%;box-sizing:border-box;}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 14px;width:calc(100% - 28px);box-sizing:border-box;}
+.stats-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:10px 12px;}
+.stats-icon{font-size:18px;}
+.stats-val{font-family:Cinzel,serif;font-size:18px;font-weight:700;color:var(--text-bright);margin-top:2px;}
+.stats-lbl{font-size:10px;color:var(--text-mid);text-transform:uppercase;letter-spacing:0.5px;}
+.stats-world{display:flex;align-items:center;gap:10px;margin:6px 14px;width:calc(100% - 28px);box-sizing:border-box;padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:12px;}
+.stats-world-icon{font-size:20px;}
+.stats-world-name{font-size:12px;font-weight:700;color:var(--text-bright);display:flex;justify-content:space-between;gap:6px;}
+.stats-world-name span{font-weight:600;color:var(--text-mid);font-size:11px;}
+.stats-bar{height:6px;border-radius:6px;background:rgba(255,255,255,0.08);margin-top:5px;overflow:hidden;}
+.stats-bar div{height:100%;background:linear-gradient(90deg,var(--green2),var(--gold2));}
+/* ════════════════════════
    REWARD GRANTED POPUP (shown after a rewarded ad pays out)
 ════════════════════════ */
 #reward-granted{
@@ -960,6 +979,8 @@ body.has-banner .screen{padding-bottom:132px;} /* nav (52) + adaptive banner (~6
       <div class="garden-stat-chip"><div class="garden-stat-val" id="gs-spent">0</div><div class="garden-stat-lbl">Coins Spent</div></div>
       <div class="garden-stat-chip"><div class="garden-stat-val" id="gs-rare">0</div><div class="garden-stat-lbl">Rare Plants</div></div>
     </div>
+    <button id="garden-harvest" class="settings-btn" style="width:calc(100% - 28px);margin:10px 14px 0;" onclick="harvestGarden()">🧺 Harvest</button>
+    <div id="garden-grow-hint" style="font-size:11px;color:var(--text-mid);text-align:center;margin:6px 14px 0;"></div>
   </div>
 
   <!-- ══ MAP ══ -->
@@ -1072,12 +1093,7 @@ body.has-banner .screen{padding-bottom:132px;} /* nav (52) + adaptive banner (~6
   <div class="screen" id="screen-leaderboard">
     <div class="screen-header">
       <div class="back-btn" onclick="navTo('home')">←</div>
-      <div class="screen-title">Leaderboard</div>
-    </div>
-    <div class="lb-tabs">
-      <div class="lb-tab active" onclick="switchLbTab('daily',this)">Daily</div>
-      <div class="lb-tab" onclick="switchLbTab('weekly',this)">Weekly</div>
-      <div class="lb-tab" onclick="switchLbTab('alltime',this)">All Time</div>
+      <div class="screen-title">Your Stats</div>
     </div>
     <div class="lb-list" id="lb-list"></div>
   </div>
@@ -1154,6 +1170,38 @@ body.has-banner .screen{padding-bottom:132px;} /* nav (52) + adaptive banner (~6
         </div>
         <div class="toggle" id="toggle-haptic"><div class="toggle-knob"></div></div>
       </div>
+      <div class="settings-row" onclick="toggleSetting('music')">
+        <div class="settings-row-left">
+          <span class="settings-row-icon" id="setting-icon-music">🎵</span>
+          <div>
+            <div class="settings-row-label">Music</div>
+            <div class="settings-row-desc">Calm ambient background music</div>
+          </div>
+        </div>
+        <div class="toggle" id="toggle-music"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="settings-slider-row">
+        <label for="vol-music">🎵 Music volume</label>
+        <input type="range" id="vol-music" min="0" max="100" step="5" oninput="setVolume('musicVol',this.value)">
+      </div>
+      <div class="settings-slider-row">
+        <label for="vol-sfx">🔔 Effects volume</label>
+        <input type="range" id="vol-sfx" min="0" max="100" step="5" oninput="setVolume('sfxVol',this.value)" onchange="playSound('found')">
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-sec-label">Reminders</div>
+      <div class="settings-row" onclick="toggleSetting('reminders')">
+        <div class="settings-row-left">
+          <span class="settings-row-icon" id="setting-icon-reminders">🔕</span>
+          <div>
+            <div class="settings-row-label">Daily Reminder</div>
+            <div class="settings-row-desc">A nudge at 7 pm to keep your streak and find the Word of the Day</div>
+          </div>
+        </div>
+        <div class="toggle" id="toggle-reminders"><div class="toggle-knob"></div></div>
+      </div>
     </div>
 
     <div class="settings-section">
@@ -1172,6 +1220,7 @@ body.has-banner .screen{padding-bottom:132px;} /* nav (52) + adaptive banner (~6
 
     <div class="settings-section">
       <div class="settings-sec-label">Help</div>
+      <button class="settings-btn" onclick="shareReportedWords()">📝 Share reported words</button>
       <button class="settings-btn" onclick="closeSettings();showHowToPlay(false)">📖 How to Play</button>
       <button class="settings-btn" onclick="resetTutorial()">🔄 Reset Tutorial</button>
     </div>
@@ -1374,7 +1423,7 @@ const DEF={
   powerups:{hint:3,shuffle:3,reveal:2,extra:2},
   totalWords:0,totalDone:0,encyclopedia:{},
   garden:{plots:[],spent:0},
-  settings:{theme:'leaf',scene:'night',noAds:false,sound:true,haptic:true},
+  settings:{theme:'leaf',scene:'night',noAds:false,sound:true,haptic:true,music:true,musicVol:0.5,sfxVol:0.8,reminders:false},
   achievements:{},weeklyScore:0,weeklyDate:'',allTimeScore:0,
   playerName:'',reviewPromptShown:false,streakShield:0,levelsCompletedTotal:0,
 };
@@ -1456,6 +1505,10 @@ const ACHIEVEMENTS=[
   {id:'wl1',name:'Three Letters',icon:'3️⃣',desc:'Find a 3-letter word',req:3,type:'wordlen',reward:20},
   {id:'wl2',name:'Five Letters',icon:'5️⃣',desc:'Find a 5-letter word',req:5,type:'wordlen',reward:40},
   {id:'wl3',name:'Six Letters',icon:'6️⃣',desc:'Find a 6-letter word',req:6,type:'wordlen',reward:80},
+  {id:'wl5',name:'Seven Letters',icon:'7️⃣',desc:'Find a 7-letter word',req:7,type:'wordlen',reward:150},
+  {id:'wl6',name:'Big Wheel',icon:'🎡',desc:'Clear every 7-letter level (Autumn, Deep Sea, Cosmos)',req:30,type:'seven_levels',reward:600},
+  {id:'en1',name:'Endless Explorer',icon:'♾️',desc:'Clear 10 Endless puzzles',req:10,type:'endless',reward:200},
+  {id:'en2',name:'Infinite Wordsmith',icon:'🌀',desc:'Clear 50 Endless puzzles',req:50,type:'endless',reward:600},
   {id:'wl4',name:'Daily Expert',icon:'🗓️',desc:'Complete 20 daily puzzles',req:20,type:'daily',reward:400},
   // Bonus
   {id:'b1',name:'Bonus Hunter',icon:'⭐',desc:'Find 5 bonus words',req:5,type:'bonus',reward:75},
@@ -1542,6 +1595,8 @@ function getAchievementProgress(a){
   if(t==='blitz_played') return PD.achievements['_blitzPlayed']||0;
   if(t==='blitz_score') return PD.achievements['_bestBlitz']||0;
   if(t==='logins') return PD.achievements['_totalLogins']||0;
+  if(t==='endless') return PD.endless?.cleared||0;
+  if(t==='seven_levels') return WORLDS.reduce((n,w,wi)=>n+(w.levels[0]?.letters.length>=7?w.levels.filter((_,li)=>PD.completed[`${wi}_${li}`]>0).length:0),0);
   if(t.startsWith('world_master_')){
     const wi=parseInt(t.split('_')[2]);
     return WORLDS[wi]?.levels.every((_,li)=>PD.completed[`${wi}_${li}`]>=3)?1:0;
@@ -1615,9 +1670,9 @@ const WORLDS=[
     L(['S','T','A','R','S','E'],[{word:'STARS',row:0,col:0,dir:'H'},{word:'STARE',row:1,col:0,dir:'H'},{word:'TEARS',row:2,col:0,dir:'H'}],['RATE','EAST','EARS','TSAR'],'Star Gazing'),
     L(['M','O','O','N','S','T'],[{word:'MOONS',row:0,col:0,dir:'H'},{word:'MOOTS',row:1,col:0,dir:'H',hint:'open debates; renders pointless'},{word:'SNOOT',row:2,col:0,dir:'H',hint:'a nose; also snobbish'}],['MONO','TONS','MOST','MOON'],'Moon Watch'),
     L(['D','A','W','N','S','E'],[{word:'DAWNS',row:0,col:0,dir:'H'},{word:'WANED',row:1,col:0,dir:'H'},{word:'DEANS',row:2,col:0,dir:'H'}],['WANE','DEAN','SAND','AWED'],'Breaking Dawn'),
-    L(['A','U','R','O','R','A'],[{word:'AURORA',row:0,col:0,dir:'H'},{word:'ROAR',row:1,col:0,dir:'H'},{word:'AURA',row:2,col:0,dir:'H'}],['OUR','OAR'],'Aurora Glow'),
+    L(['S','T','A','R','R','Y'],[{word:'STARRY',row:0,col:0,dir:'H',hint:'full of twinkling stars'},{word:'STRAY',row:1,col:0,dir:'H'},{word:'STAR',row:2,col:0,dir:'H'}],['TRAY','STAY','RATS','RAYS','TSAR','SAY','ART'],'Starry Sky'),
     L(['S','U','N','R','I','S'],[{word:'RUINS',row:0,col:0,dir:'H'},{word:'RUNS',row:1,col:0,dir:'H'},{word:'SINUS',row:2,col:0,dir:'H'}],['RUIN','URNS','SUN','RUN'],'Sunrise View'),
-    L(['T','W','I','L','I','T'],[{word:'TWILIT',row:0,col:0,dir:'H',hint:'softly lit by twilight'},{word:'WILT',row:1,col:0,dir:'H'},{word:'TILT',row:2,col:0,dir:'H'}],['TWIT','LIT','WIT'],'Twilight Hour'),
+    L(['S','U','N','S','E','T'],[{word:'SUNSET',row:0,col:0,dir:'H',hint:'the sun sinking below the horizon'},{word:'NESTS',row:1,col:0,dir:'H'},{word:'TUNES',row:2,col:0,dir:'H'}],['STUN','TUNE','NETS','NUTS','SUNS','TENS','NEST'],'Sunset Hour'),
     L(['Z','E','N','I','T','H'],[{word:'ZENITH',row:0,col:0,dir:'H'},{word:'THEN',row:1,col:0,dir:'H'},{word:'HINT',row:2,col:0,dir:'H'}],['THIN','TEN','TIN','HIT','NET','ZEN'],'High Zenith'),
     L(['S','U','N','S','E','T'],[{word:'SUNSET',row:0,col:0,dir:'H'},{word:'TUNES',row:1,col:0,dir:'H'},{word:'NESTS',row:2,col:0,dir:'H'}],['TUNE','NEST','TENS','NUTS','STUN'],'Golden Sunset'),
     L(['M','E','T','E','O','R'],[{word:'METEOR',row:0,col:0,dir:'H'},{word:'EMOTE',row:1,col:0,dir:'H',hint:'to express emotions dramatically'},{word:'TORE',row:2,col:0,dir:'H',hint:'past tense of tear'}],['MORE','METRO','TERM','TREE','MEET'],'Meteor Streak')
@@ -1980,7 +2035,7 @@ TINE,TIRES,TOGS,TOMES,TONES,TOSH,TRIES,TSAR,TULIP,TUNA,TUNES,TURNS,TWILIT,
 TWIT,ULNA,URNS,URSA,VASE,VEAL,VEALS,VEND,VERT,VICE,VICES,VIOL,VIOLET,VISE,VOLE,WADES,
 WALES,WANED,WANT,WAVER,WEARS,WEEDS,WHAT,YEAR,ZENITH,ZINE,
 PASTEL,PLATE,STEAL,SLATE,STALE,PLEAT,SNEAK,PLUME,EMOTE,ACORN,CHORE,SHORE,HORSE,ORBIT,VOTER,PRUNE,MAPLE,OAKEN,
-MOST,SEA,TACO,NEWS,ENDS,USES,MANGO,MANGOS,TIED,LIARS,
+MOST,SEA,TACO,NEWS,ENDS,USES,MANGO,MANGOS,TIED,LIARS,STARRY,SUNSET,
 ALMONDS,CARTONS,CLAMORS,CRIMSON,ECLIPSE,LOBSTER,MERMAID,NEBULAS,OCTOPUS,ORBITAL,PLANETS,SAMPLED,SARDINE,SCARLET,SEAWEED,SEVERAL,SPURNED,TORCHES,TROPICS,WALNUTS,ACORNS,ALMOND,APPLES,LASHED,PEARLS,PIECES,PLANET,PRUNED,SPLICE,SQUARE,TRIBAL,TUBERS,TULIPS,UNABLE,USABLE,VOTERS,WALNUT,AUNTS,FILLY,FLIES,FRIES,MINUS,MOSSY,SEWED,SINUS,GOLD,IRON,LAYS,LONG,MICS,NEAR,SAGA,SHOE,SLAY,FEE,SIN
 `.replace(/\s/g,'').split(',').filter(w=>w.length>=3&&w.length<=7&&!BLOCKED_WORDS.has(w));
 return new Set(w);
@@ -2054,6 +2109,7 @@ const DEFINITIONS={
   'MOON':'Earth\'s natural satellite, governing the tides',
   'DAWN':'The first light of day as the sun rises on the horizon',
   'AURORA':'Shimmering curtains of colored light in polar skies',
+  'STARRY':'Full of stars, or shining like them',
   'SUNRISE':'The moment the sun appears above the horizon each morning',
   'TWILIGHT':'The soft glow in the sky just after sunset or before sunrise',
   'ZENITH':'The point in the sky directly overhead; the highest point',
@@ -2137,13 +2193,51 @@ const GARDEN_ITEMS=[
   {id:'lily',name:'Water Lily',icon:'🪷',cost:160,color:'#e080c0',rare:false},
   {id:'bamboo',name:'Bamboo',icon:'🎋',cost:220,color:'#50a050',rare:true},
   {id:'lotus',name:'Lotus',icon:'🪷',cost:280,color:'#ff60a0',rare:true},
+  // Unlocked by play, then free to plant
+  {id:'goldrose',name:'Golden Rose',icon:'🥀',cost:0,color:'#f5d07a',rare:true,unlock:'word7',unlockText:'Find a 7-letter word'},
+  {id:'moonflower',name:'Moonflower',icon:'🌙',cost:0,color:'#c0c8ff',rare:true,unlock:'wotd5',unlockText:'Find 5 Words of the Day'},
+  {id:'crystalfern',name:'Crystal Fern',icon:'💎',cost:0,color:'#80e0ff',rare:true,unlock:'bonus100',unlockText:'Find 100 bonus words'},
+  // Event exclusives
+  {id:'ev_bloom',name:'Blossom Arch',icon:'💐',cost:0,color:'#ff90c0',rare:true,unlock:'event',unlockText:'Spring Bloom event reward'},
+  {id:'ev_ocean',name:'Coral Fountain',icon:'⛲',cost:0,color:'#60c0ff',rare:true,unlock:'event',unlockText:'Ocean Week event reward'},
+  {id:'ev_harvest',name:'Harvest Scarecrow',icon:'🌽',cost:0,color:'#f0c040',rare:true,unlock:'event',unlockText:'Harvest Festival event reward'},
+  {id:'ev_star',name:'Star Lantern',icon:'🏮',cost:0,color:'#ffd070',rare:true,unlock:'event',unlockText:'Starlight Nights event reward'},
+  {id:'ev_forest',name:'Ancient Pine',icon:'🌲',cost:0,color:'#40a060',rare:true,unlock:'event',unlockText:'Forest Trail event reward'},
+  {id:'ev_frost',name:'Snow Spirit',icon:'⛄',cost:0,color:'#e0f0ff',rare:true,unlock:'event',unlockText:'Winter Frost event reward'},
 ];
 
 let gardenCanvas=null,gardenCtx=null;
 let gardenSelectedItem=null;
 let gardenPlots=[]; // {id,x,y,item}
 
+// Plants unlocked by play (rare words) — checked whenever the garden opens or a word is found
+function checkPlantUnlocks(){
+  const u=new Set(PD.unlockedItems||[]);const before=u.size;
+  if((PD.achievements['_maxWordLen']||0)>=7) u.add('goldrose');
+  if(Object.keys(PD.dailyDone||{}).filter(k=>k.endsWith('_wotd')).length>=5) u.add('moonflower');
+  if((PD.achievements['_totalBonus']||0)>=100) u.add('crystalfern');
+  if(u.size>before){
+    const fresh=[...u].filter(id=>!(PD.unlockedItems||[]).includes(id));
+    PD.unlockedItems=[...u];save();
+    fresh.forEach(id=>{const it=GARDEN_ITEMS.find(i=>i.id===id);if(it) setTimeout(()=>toast(`🌱 New garden plant unlocked: ${it.icon} ${it.name}!`,'gold',3000),900);});
+  }
+}
+function isItemUnlocked(item){return !item.unlock||(PD.unlockedItems||[]).includes(item.id);}
+// Growth: a plant grows one stage every 25 words you find after planting (4 stages)
+const GROW_WORDS=25;
+function plantStage(plot){return plot.grownAt===undefined?3:Math.min(3,Math.floor(((PD.totalWords||0)-plot.grownAt)/GROW_WORDS));}
+// Daily harvest: once a day, every fully grown plant pays 10 coins (needs at least 3 grown plants)
+function harvestReady(){const grown=(PD.garden.plots||[]).filter(p=>plantStage(p)>=3).length;return grown>=3&&PD.garden.lastHarvest!==todayStr();}
+function harvestGarden(){
+  if(!harvestReady()) return;
+  const grown=(PD.garden.plots||[]).filter(p=>plantStage(p)>=3).length;
+  const coins=grown*10;
+  PD.garden.lastHarvest=todayStr();addCoins(coins);save();
+  rewardGranted('🧺',`+${coins} coins`,`Harvested ${grown} fully grown plants`);
+  renderGardenToolbar();
+}
 function initGarden(){
+  checkPlantUnlocks();
   gardenCanvas=document.getElementById('garden-canvas');
   gardenCtx=gardenCanvas.getContext('2d');
   gardenCanvas.width=gardenCanvas.offsetWidth||480;
@@ -2156,6 +2250,15 @@ function initGarden(){
   document.getElementById('gs-plants').textContent=gardenPlots.length;
   document.getElementById('gs-spent').textContent=PD.garden.spent||0;
   document.getElementById('gs-rare').textContent=gardenPlots.filter(p=>GARDEN_ITEMS.find(i=>i.id===p.itemId)?.rare).length;
+  renderHarvestButton();
+}
+function renderHarvestButton(){
+  const el=document.getElementById('garden-harvest');if(!el) return;
+  const grown=(PD.garden.plots||[]).filter(p=>plantStage(p)>=3).length;
+  const growing=(PD.garden.plots||[]).length-grown;
+  if(harvestReady()){el.disabled=false;el.textContent=`🧺 Harvest ${grown*10}🪙`;}
+  else{el.disabled=true;el.textContent=PD.garden.lastHarvest===todayStr()?'🧺 Harvested today — back tomorrow':grown<3?`🌱 Grow 3 plants fully to harvest (${grown}/3)`:'🧺 Harvest';}
+  document.getElementById('garden-grow-hint').textContent=growing?`${growing} plant${growing>1?'s':''} growing — each grows a stage every ${GROW_WORDS} words you find`:'';
 }
 
 function renderGardenToolbar(){
@@ -2163,11 +2266,17 @@ function renderGardenToolbar(){
   scroll.innerHTML='';
   GARDEN_ITEMS.forEach(item=>{
     const placed=gardenPlots.some(p=>p.itemId===item.id);
+    if(!isItemUnlocked(item)){
+      const chip=document.createElement('div');chip.className='plant-chip locked';
+      chip.innerHTML=`🔒 ${item.name} <span class="plant-cost">${item.unlockText}</span>`;
+      chip.onclick=()=>toast(`🔒 ${item.name}: ${item.unlockText}`,'',2500);
+      scroll.appendChild(chip);return;
+    }
     const locked=PD.coins<item.cost&&!placed;
     const chip=document.createElement('div');
     // C11: distinguish planted items with a dedicated class; they can't be re-selected
     chip.className='plant-chip'+(gardenSelectedItem?.id===item.id?' selected':'')+(locked?' locked':'')+(placed?' planted':'');
-    chip.innerHTML=`${item.icon} ${item.name} <span class="plant-cost">${placed?'✓ In garden':'🪙'+item.cost}</span>`;
+    chip.innerHTML=`${item.icon} ${item.name} <span class="plant-cost">${placed?'✓ In garden':item.cost?'🪙'+item.cost:'Free'}</span>`;
     if(placed) chip.onclick=()=>toast(`${item.name} is already in your garden! 🌱`,'green',2000);
     else if(!locked) chip.onclick=()=>{gardenSelectedItem=gardenSelectedItem?.id===item.id?null:item;renderGardenToolbar();};
     scroll.appendChild(chip);
@@ -2190,13 +2299,13 @@ function onGardenClick(e){
   if(tooClose){toast('Too close to another plant!','');return;}
   // Must be in garden area (y > 40)
   if(y<40||y>220){toast('Plant in the garden area!','');return;}
-  gardenPlots.push({itemId:gardenSelectedItem.id,x,y});
+  gardenPlots.push({itemId:gardenSelectedItem.id,x,y,grownAt:PD.totalWords||0});
   PD.coins-=gardenSelectedItem.cost;
   PD.garden.plots=gardenPlots;
   PD.garden.spent=(PD.garden.spent||0)+gardenSelectedItem.cost;
   save();
   updateHomeStats();
-  toast(`🌱 ${gardenSelectedItem.name} planted!`,'green');
+  toast(`🌱 ${gardenSelectedItem.name} planted! It grows as you find words`,'green',2500);
   gardenSelectedItem=null;
   renderGardenToolbar();
   drawGarden();
@@ -2206,6 +2315,7 @@ function onGardenClick(e){
   document.getElementById('gs-rare').textContent=rarePlants;
   document.getElementById('gs-plants').textContent=gardenPlots.length;
   document.getElementById('gs-spent').textContent=PD.garden.spent;
+  renderHarvestButton();
 }
 
 function drawGarden(){
@@ -3034,13 +3144,23 @@ function usePowerup(type,cost){
   const inStock=(PD.powerups[type]||0)>0;
   if(!inStock&&PD.coins<cost){toast('Not enough coins! 🪙','gold');return;}
   if(type==='hint'){
-    const unfound=G.wordDefs.filter(w=>!G.foundWords.has(w.word));
-    if(!unfound.length) return;
-    const pick=unfound[Math.floor(Math.random()*unfound.length)];
-    G.revealedCells.add(`${pick.row},${pick.col}`);
+    // Light the NEXT letter that isn't already visible (from a found crossing word or an earlier hint),
+    // so a hint is never wasted on a letter the player can already see.
+    const cellsOf=w=>[...w.word].map((_,i)=>w.dir==='H'?`${w.row},${w.col+i}`:`${w.row+i},${w.col}`);
+    const shown=new Set(G.revealedCells);
+    G.wordDefs.filter(w=>G.foundWords.has(w.word)).forEach(w=>cellsOf(w).forEach(k=>shown.add(k)));
+    const candidates=G.wordDefs.filter(w=>!G.foundWords.has(w.word)&&cellsOf(w).some(k=>!shown.has(k)));
+    if(!candidates.length){toast('Every letter is already showing — use 🔮 Reveal for a whole word','',2500);return;}
+    // Prefer the word with the most letters already showing (closest to being solved)
+    candidates.sort((a,b)=>cellsOf(b).filter(k=>shown.has(k)).length/b.word.length-cellsOf(a).filter(k=>shown.has(k)).length/a.word.length);
+    const pick=candidates[0];
+    const cells=cellsOf(pick);
+    const idx=cells.findIndex(k=>!shown.has(k));
+    G.revealedCells.add(cells[idx]);
     drawCrossword();
     const _hpos=pick.dir==='V'?`Col ${pick.col+1}`:`Row ${pick.row+1}`;
-    toast(`💡 ${_hpos} · ${pick.word.length}-letter word — first letter lit`,'gold');
+    const lit=cells.filter(k=>shown.has(k)).length+1;
+    toast(`💡 ${_hpos} · letter ${idx+1} of ${pick.word.length} lit (${lit}/${pick.word.length} showing)`,'gold');
     G.hintsUsed++;
   } else if(type==='shuffle'){
     shuffleInPlace(G.letters);buildWheel();
@@ -3109,6 +3229,83 @@ function showBlitzResult(){
   spawnParticles(20,window.innerWidth/2,window.innerHeight/2);
 }
 
+// ═══════════════════════════════════════════════════════════════
+//  PUZZLE GENERATOR — endless mode + weekly challenge
+// ═══════════════════════════════════════════════════════════════
+// Builds a level from DICT: a base word supplies the wheel; targets are the base word plus
+// the longest other formable words; the layout must be one connected crossword.
+function canForm(word,letters){
+  const c={};for(const x of letters)c[x]=(c[x]||0)+1;
+  for(const x of word){if(!c[x])return false;c[x]--;}
+  return true;
+}
+function layoutConnected(defs){
+  const cells=defs.map(w=>new Set([...w.word].map((_,i)=>w.dir==='H'?`${w.row},${w.col+i}`:`${w.row+i},${w.col}`)));
+  const seen=new Set([0]);const queue=[0];
+  while(queue.length){const i=queue.shift();cells.forEach((c,j)=>{if(!seen.has(j)&&[...cells[i]].some(k=>c.has(k))){seen.add(j);queue.push(j);}});}
+  return seen.size===defs.length;
+}
+let DICT_BY_LEN=null;
+function generatePuzzle(rng,wheelLen,nTargets){
+  if(!DICT_BY_LEN){DICT_BY_LEN={};DICT.forEach(w=>{(DICT_BY_LEN[w.length]=DICT_BY_LEN[w.length]||[]).push(w);});}
+  const bases=DICT_BY_LEN[wheelLen]||DICT_BY_LEN[6];
+  for(let attempt=0;attempt<60;attempt++){
+    const base=bases[Math.floor(rng()*bases.length)];
+    const letters=[...base];
+    const formable=[...DICT].filter(w=>w!==base&&w.length>=3&&canForm(w,letters));
+    if(formable.length<nTargets+3) continue;
+    // Targets: base + a spread of the longest words (ties broken by rng)
+    const pool=formable.map(w=>({w,r:rng()})).sort((a,b)=>b.w.length-a.w.length||a.r-b.r).map(x=>x.w);
+    const targets=[base];
+    for(const w of pool){if(targets.length>=nTargets) break;if(w.length>=4||targets.length>=nTargets-1) targets.push(w);}
+    if(targets.length<nTargets) continue;
+    const defs=computeLayout(targets.map(word=>({word})));
+    if(defs.length!==targets.length||!layoutConnected(defs)) continue;
+    const rows=Math.max(...defs.map(d=>d.dir==='V'?d.row+d.word.length:d.row+1));
+    const cols=Math.max(...defs.map(d=>d.dir==='H'?d.col+d.word.length:d.col+1));
+    if(rows>9||cols>10) continue;
+    const bonus=pool.filter(w=>!targets.includes(w)).slice(0,10);
+    if(bonus.length<4) continue;
+    shuffleInPlace(letters);
+    return {letters,words:targets.map(word=>({word})),bonus,base};
+  }
+  return null;
+}
+// Endless: difficulty climbs every 5 puzzles; 7-letter wheels from puzzle 15
+function startEndless(){
+  PD.endless=PD.endless||{cleared:0,best:0};
+  const n=PD.endless.cleared;
+  const wheel=n>=15?7:6;
+  const targets=Math.min(3+Math.floor(n/5),6);
+  const lvl=generatePuzzle(Math.random,wheel,targets);
+  if(!lvl){toast('Could not build a puzzle — try again','',2000);return;}
+  lvl.name=`Endless #${n+1}`;
+  startLevel(-1,0,'classic',false,{kind:'endless',level:lvl,world:{icon:'♾️',name:'Endless'}});
+}
+// Weekly challenge: one seeded 7-letter, 6-word puzzle per week; first clear pays 500 coins
+function startWeeklyChallenge(){
+  const wk=weekStr();
+  const seed=parseInt(wk.replace(/-/g,''),10)*7+3;
+  const lvl=generatePuzzle(seededRng(seed),7,6)||generatePuzzle(seededRng(seed+1),7,5);
+  if(!lvl){toast('Weekly challenge unavailable','',2000);return;}
+  lvl.name='Weekly Challenge';
+  startLevel(-1,0,'classic',false,{kind:'weekly',level:lvl,world:{icon:'🏆',name:'Weekly'}});
+}
+function weeklyDone(){return !!(PD.weeklyChallenge&&PD.weeklyChallenge[weekStr()]);}
+function onCustomPuzzleWin(stars){
+  if(G.custom.kind==='endless'){
+    PD.endless=PD.endless||{cleared:0,best:0};
+    PD.endless.cleared++;
+    PD.endless.best=Math.max(PD.endless.best,PD.endless.cleared);
+    checkAchievements('endless',PD.endless.cleared);
+  } else if(G.custom.kind==='weekly'&&!weeklyDone()){
+    PD.weeklyChallenge=PD.weeklyChallenge||{};
+    PD.weeklyChallenge[weekStr()]=stars;
+    G.coinsEarned+=500;addCoins(500);
+    setTimeout(()=>toast('🏆 Weekly Challenge complete! +500🪙','gold',3500),800);
+  }
+}
+
 // ─── WIN SCREEN ──────────────────────────────────
 function showWin(){
   stopWheelAnim();
@@ -3121,17 +3318,20 @@ function showWin(){
   const need2=bl>=2?2:1;
   const stars=G.foundBonus.size>=need3?3:G.foundBonus.size>=need2?2:1;
   const key=`${G.worldIdx}_${G.levelIdx}`;
-  const prevStars=PD.completed[key]||0;
-  if(stars>prevStars) PD.completed[key]=stars;
+  const prevStars=G.custom?3:(PD.completed[key]||0); // generated puzzles never change campaign progress
+  if(!G.custom&&stars>prevStars) PD.completed[key]=stars;
+  if(G.custom) onCustomPuzzleWin(stars);
   PD.totalDone++;
   PD.levelsCompletedTotal=(PD.levelsCompletedTotal||0)+1;
   recordDayStreak();
   // Time bonus
   const elapsed=(Date.now()-G.startTime)/1000;
   const speedBonus=elapsed<60?200:elapsed<120?100:0;
-  if(speedBonus>0&&(!G.isReplay||stars>prevStars)){G.coinsEarned+=speedBonus;addCoins(speedBonus);}
+  if(!G.custom&&!G.isDaily&&G.mode!=='blitz') PD.fastestLevel=Math.min(PD.fastestLevel||Infinity,Math.round(elapsed));
+  if(speedBonus>0&&!G.custom&&(!G.isReplay||stars>prevStars)){G.coinsEarned+=speedBonus;addCoins(speedBonus);}
   // Achievements
   checkAchievements('levels',Object.keys(PD.completed).length);
+  checkAchievements('seven_levels',0);
   checkAchievements('perfectlevels',Object.values(PD.completed).filter(v=>v>=3).length);
   if(G.hintsUsed===0) PD.achievements['special_nohint']=(PD.achievements['special_nohint']||0)+1;
   if(elapsed<60) PD.achievements['special_speed']=(PD.achievements['special_speed']||0)+1;
@@ -3155,7 +3355,7 @@ function showWin(){
   // Detect world unlock: check if this was a NEW level completion that crossed an unlockAt threshold
   const totalDoneNow=Object.keys(PD.completed).length;
   let newWorldUnlocked=null;
-  if(prevStars===0){// Only new completions can unlock a world
+  if(prevStars===0&&!G.custom){// Only new completions can unlock a world
     const totalDoneBefore=totalDoneNow-1;
     WORLDS.forEach((w,wi)=>{
       if(wi===0) return;
@@ -3203,15 +3403,15 @@ function showWin(){
     };
     btns.appendChild(db);
   }
-  if(!G.isDaily){
-    const nb=makeBtn('gold',G.levelIdx+1<WORLDS[G.worldIdx].levels.length?'Next Level →':'Next World →',()=>{
+  if(!G.isDaily&&G.custom?.kind!=='weekly'){
+    const nb=makeBtn('gold',G.custom?'Next Puzzle →':G.levelIdx+1<WORLDS[G.worldIdx].levels.length?'Next Level →':'Next World →',()=>{
       leaveWin();nextLevel();
     });
     btns.appendChild(nb);
   }
-  const hb=makeBtn('green',G.isDaily?'🎮 Free Play':'← Back to Map',()=>{
+  const hb=makeBtn('green',G.isDaily?'🎮 Free Play':G.custom?'🏠 Home':'← Back to Map',()=>{
     leaveWin();
-    if(G.isDaily) navTo('home'); else{renderLevelSelect(G.worldIdx);}
+    if(G.isDaily||G.custom) navTo('home'); else{renderLevelSelect(G.worldIdx);}
   });
   btns.appendChild(hb);
   document.getElementById('win-overlay').classList.add('show');
@@ -3270,6 +3470,7 @@ function makeBtn(type,label,cb){
 }
 
 function nextLevel(){
+  if(G.custom?.kind==='endless'){startEndless();return;}
   const nextLi=G.levelIdx+1;
   if(nextLi<WORLDS[G.worldIdx].levels.length){
     startLevel(G.worldIdx,nextLi,G.mode,false);
@@ -3280,14 +3481,14 @@ function nextLevel(){
 
 // ─── SHARE ───────────────────────────────────────
 function shareResult(){
-  const stars=PD.completed[`${G.worldIdx}_${G.levelIdx}`]||1;
+  const stars=G.custom?3:(PD.completed[`${G.worldIdx}_${G.levelIdx}`]||1);
   const starEmoji='⭐'.repeat(stars)+'☆'.repeat(3-stars);
   // Emoji grid: target words (🟩=found, ⬛=missed) then bonus (🟨=found, ⬜=available)
   const targetGrid=G.wordDefs.map(w=>G.foundWords.has(w.word)?'🟩':'⬛').join('');
   const bonusGrid=G.bonusList.map(w=>G.foundBonus.has(w)?'🟨':'⬜').join('');
   const grid=[targetGrid,bonusGrid].filter(Boolean).join('\n');
   const text=`🍃 Leafy Word Connect\n`+
-    `${WORLDS[G.worldIdx].icon} ${WORLDS[G.worldIdx].name} · Level ${G.levelIdx+1}\n`+
+    (G.custom?`${G.custom.world.icon} ${G.levelName}\n`:`${WORLDS[G.worldIdx].icon} ${WORLDS[G.worldIdx].name} · Level ${G.levelIdx+1}\n`)+
     `${starEmoji}\n`+
     `${grid}\n`+
     `${G.foundBonus.size}/${G.bonusList.length} bonus • 🪙${G.coinsEarned}\n`+
@@ -3304,13 +3505,19 @@ function startDailyPuzzle(){
   if(PD.dailyDone[key]){toast('Today\'s puzzle already complete! Come back tomorrow 🌞','gold');return;}
   const seed=parseInt(key.replace(/-/g,''),10);
   const rng=seededRng(seed);
-  const wi=Math.floor(rng()*WORLDS.length);
+  // Pick from worlds the player has unlocked, leaning toward their newest worlds so the daily
+  // puzzle gets harder as they progress (60% newest two unlocked worlds, 40% any unlocked)
+  const totalDone=Object.keys(PD.completed).length;
+  const unlocked=WORLDS.map((w,i)=>i).filter(i=>totalDone>=(WORLDS[i].unlockAt||0));
+  const recent=unlocked.slice(-2);
+  const pool=rng()<0.6?recent:unlocked;
+  const wi=pool[Math.floor(rng()*pool.length)];
   const li=Math.floor(rng()*WORLDS[wi].levels.length);
   startLevel(wi,li,'classic',true);
 }
 
 // ─── START LEVEL ─────────────────────────────────
-function startLevel(wi,li,mode,isDaily){
+function startLevel(wi,li,mode,isDaily,custom){
   stopWheelAnim();
   if(G.blitzInterval){clearInterval(G.blitzInterval);G.blitzInterval=null;}
   if(G.stuckInterval){clearInterval(G.stuckInterval);G.stuckInterval=null;}
@@ -3319,9 +3526,12 @@ function startLevel(wi,li,mode,isDaily){
   document.getElementById('blitz-timer').classList.remove('urgent');
   document.getElementById('win-overlay').classList.remove('show');
   document.getElementById('blitz-result').classList.remove('show');
-  const world=WORLDS[wi],level=world.levels[li];
-  G.worldIdx=wi;G.levelIdx=li;G.mode=mode||'classic';G.isDaily=isDaily||false;
-  G.isReplay=!G.isDaily&&G.mode!=='blitz'&&(PD.completed[`${wi}_${li}`]||0)>0;
+  // custom = {kind:'endless'|'weekly', level, world:{icon,name}} for generated puzzles
+  G.custom=custom||null;
+  const world=custom?custom.world:WORLDS[wi],level=custom?custom.level:world.levels[li];
+  G.worldIdx=custom?-1:wi;G.levelIdx=custom?0:li;G.mode=mode||'classic';G.isDaily=isDaily||false;
+  G.levelName=level.name;
+  G.isReplay=!custom&&!G.isDaily&&G.mode!=='blitz'&&(PD.completed[`${wi}_${li}`]||0)>0;
   if(G.isReplay) setTimeout(()=>toast('🔁 Replay — coins reduced to 20%','',2200),600);
   G.letters=[...level.letters];
   G.wordDefs=computeLayout(level.words);
@@ -3350,7 +3560,7 @@ function startLevel(wi,li,mode,isDaily){
   if(!PD.tutorialDone){
     stopWheelAnim();
     setTimeout(()=>showHowToPlay(true),400);
-  } else if(!isDaily&&li<LEVEL_TIPS.length){
+  } else if(!isDaily&&!custom&&li<LEVEL_TIPS.length){
     // Show contextual tips for early levels
     triggerLevelTips(li);
   }
@@ -3375,9 +3585,9 @@ function pauseGame(){
   if(G.blitzInterval){clearInterval(G.blitzInterval);G.blitzInterval=null;}
   const overlay=document.getElementById('pause-overlay');
   // Info line
-  const world=WORLDS[G.worldIdx];
+  const world=G.custom?G.custom.world:WORLDS[G.worldIdx];
   document.getElementById('pause-level-info').textContent=
-    `${world.icon} ${world.name} — Level ${G.levelIdx+1}: ${world.levels[G.levelIdx]?.name||''} • ${G.foundWords.size}/${G.wordDefs.length} words found`;
+    `${world.icon} ${world.name} — Level ${G.levelIdx+1}: ${G.levelName||''} • ${G.foundWords.size}/${G.wordDefs.length} words found`;
   // Build buttons
   const btns=document.getElementById('pause-btns');
   btns.innerHTML='';
@@ -3391,13 +3601,14 @@ function pauseGame(){
   const stCv=document.createElement('canvas');drawGreenBtn(stCv,280,50);
   const stLbl=document.createElement('div');stLbl.className='lbl light';stLbl.style.fontSize='14px';stLbl.textContent='🔄 Restart Level';
   restartWrap.appendChild(stCv);restartWrap.appendChild(stLbl);
-  restartWrap.onclick=()=>{hidePause();startLevel(G.worldIdx,G.levelIdx,G.mode,G.isDaily);};
+  restartWrap.onclick=()=>{hidePause();startLevel(G.worldIdx,G.levelIdx,G.mode,G.isDaily,G.custom);};
   btns.appendChild(restartWrap);
   const exitWrap=document.createElement('div');exitWrap.className='cbtn';exitWrap.style.width='100%';
   const exCv=document.createElement('canvas');drawDarkBtn(exCv,280,50);
   const exLbl=document.createElement('div');exLbl.className='lbl light';exLbl.style.fontSize='14px';exLbl.textContent='← Back to Map';
   exitWrap.appendChild(exCv);exitWrap.appendChild(exLbl);
   exitWrap.onclick=()=>{hidePause();exitGame();};
+  if(G.custom) exLbl.textContent='🏠 Leave Puzzle';
   btns.appendChild(exitWrap);
   const homeWrap=document.createElement('div');homeWrap.className='cbtn';homeWrap.style.width='100%';
   const hmCv=document.createElement('canvas');drawDarkBtn(hmCv,280,50);
@@ -3490,6 +3701,7 @@ function armBackHistory(){
 
 // ── App lifecycle: pause gameplay, timers, animations and audio while backgrounded
 function onAppHidden(){
+  scheduleReminders();
   const inGame=document.getElementById('screen-game').classList.contains('active');
   const overlayUp=document.getElementById('win-overlay').classList.contains('show')||
     document.getElementById('blitz-result').classList.contains('show');
@@ -3508,8 +3720,9 @@ function exitGame(){
   stopWheelAnim();
   if(G.blitzInterval){clearInterval(G.blitzInterval);G.blitzInterval=null;}
   if(G.foundWords.size>0) recordDayStreak();
-  // Return to level select for the current world
-  if(WORLDS[G.worldIdx]){
+  // Return to level select for the current world (generated puzzles go home)
+  if(G.custom){navTo('home');}
+  else if(WORLDS[G.worldIdx]){
     renderLevelSelect(G.worldIdx);
   } else {
     navTo('map');renderWorldMap();
@@ -3699,6 +3912,16 @@ function recordDayStreak(){
     PD.dayStreak=1;// First ever play
   }
   PD.lastPlay=today;
+  setTimeout(scheduleReminders,0); // first play today → move tonight's reminder to tomorrow
+  PD.bestStreak=Math.max(PD.bestStreak||0,PD.dayStreak||0);
+  // Streak milestones: one-time rewards at 7, 30 and 100 days
+  const MILESTONES={7:250,30:1000,100:3000};
+  PD.streakMilestones=PD.streakMilestones||{};
+  const m=MILESTONES[PD.dayStreak];
+  if(m&&!PD.streakMilestones[PD.dayStreak]){
+    PD.streakMilestones[PD.dayStreak]=today;addCoins(m);
+    setTimeout(()=>rewardGranted('🔥',`+${m} coins`,`${PD.dayStreak}-day streak milestone!`),600);
+  }
   checkAchievements('streak',PD.dayStreak);
   save();
 }
@@ -3801,9 +4024,11 @@ function renderHomeActions(){
   const tiles=[
     {icon:'🗺️',name:'All Worlds',sub:'100 levels',color1:'#0a2818',color2:'#040e08',cb:()=>{navTo('map');renderWorldMap();}},
     {icon:'⚡',name:'Blitz',sub:'60 second rush',color1:'#2a1808',color2:'#100804',cb:()=>startRandomBlitz()},
+    {icon:'♾️',name:'Endless',sub:PD.endless?.cleared?`${PD.endless.cleared} cleared`:'Never runs out',color1:'#08202a',color2:'#040c10',cb:()=>startEndless()},
+    {icon:'🏆',name:'Weekly',sub:weeklyDone()?'Done ✓ — new Monday':'Big puzzle · +500🪙',color1:'#2a2008',color2:'#100c04',cb:()=>startWeeklyChallenge()},
     {icon:'🏅',name:'Achievements',sub:Object.keys(PD.achievements).filter(k=>!k.startsWith('_')).length+'/'+ACHIEVEMENTS.length,color1:'#0a0a2a',color2:'#04040e',cb:()=>navTo('achievements')},
     {icon:'📚',name:'Encyclopedia',sub:Object.keys(PD.encyclopedia).length+' words',color1:'#1a1a08',color2:'#0a0a04',cb:()=>navTo('encyclopedia')},
-    {icon:'🏆',name:'Leaderboard',sub:'Weekly ranking',color1:'#1a0a28',color2:'#0a0414',cb:()=>navTo('leaderboard')},
+    {icon:'📊',name:'Stats',sub:`${(PD.totalWords||0).toLocaleString()} words found`,color1:'#1a0a28',color2:'#0a0414',cb:()=>navTo('leaderboard')},
     {icon:'🌻',name:'Garden',sub:(PD.garden.plots||[]).length+' plants',color1:'#0a2010',color2:'#041008',cb:()=>navTo('garden')},
   ];
   tiles.forEach(t=>{
@@ -3892,7 +4117,7 @@ function renderShop(){
       {icon:'🏆',name:'Mega',desc:'8,000 coins',price:'$7.99',iap:true,cb:()=>buyIAP('8000 coins','$7.99')},
     ]},
     {title:'⚡ Power-Ups',items:[
-      {icon:'💡',name:'5× Hints',desc:'Highlight first letter',price:'🪙 150',cb:()=>buyPu('hint',5,150)},
+      {icon:'💡',name:'5× Hints',desc:'Light up the next letter',price:'🪙 150',cb:()=>buyPu('hint',5,150)},
       {icon:'🔮',name:'3× Reveals',desc:'Show any word',price:'🪙 200',cb:()=>buyPu('reveal',3,200)},
       {icon:'🔀',name:'5× Shuffles',desc:'Rearrange letters',price:'🪙 100',cb:()=>buyPu('shuffle',5,100)},
       {icon:'✨',name:'3× Extra',desc:'Add a bonus letter',price:'🪙 180',cb:()=>buyPu('extra',3,180)},
@@ -4189,40 +4414,59 @@ function switchLbTab(tab,el){
   renderLeaderboard();
 }
 function renderLeaderboard(){
+  // "Your Stats" screen — all numbers are local to this device
   const list=document.getElementById('lb-list');
   list.innerHTML='';
-  const levelsComplete=Object.keys(PD.completed).length;
-  const perfectLevels=Object.values(PD.completed).filter(v=>v>=3).length;
-  const totalStars=Object.values(PD.completed).reduce((a,v)=>a+v,0);
-  const bestBlitz=PD.achievements['_bestBlitz']||0;
-  const records=[
-    {icon:'⚡',label:'Best Blitz Score',value:bestBlitz.toLocaleString(),detail:'single blitz run'},
-    {icon:'🏆',label:'Weekly Blitz',value:(PD.weeklyScore||0).toLocaleString(),detail:'resets Monday'},
-    {icon:'📊',label:'All-Time Score',value:(PD.allTimeScore||PD.xp||0).toLocaleString(),detail:'lifetime'},
-    {icon:'🗺️',label:'Levels Complete',value:`${levelsComplete}/100`,detail:'campaign progress'},
-    {icon:'⭐',label:'Perfect Levels',value:`${perfectLevels}`,detail:'3-star completions'},
-    {icon:'✨',label:'Total Stars',value:`${totalStars}`,detail:'across all levels'},
-    {icon:'🔤',label:'Words Found',value:(PD.totalWords||0).toLocaleString(),detail:'lifetime total'},
-    {icon:'🔥',label:'Login Streak',value:`${PD.dayStreak||0} days`,detail:'current streak'},
-    {icon:'📚',label:'Encyclopedia',value:`${Object.keys(PD.encyclopedia||{}).length} words`,detail:'collected'},
-  ];
-  records.forEach((r,i)=>{
-    const el=document.createElement('div');
-    el.className='lb-entry me';
-    const rankIcon=i===0?'🥇':i===1?'🥈':i===2?'🥉':`${i+1}`;
-    el.innerHTML=`
-      <div class="lb-rank ${i<3?['gold','silver','bronze'][i]:''}">${rankIcon}</div>
-      <div class="lb-avatar">${r.icon}</div>
-      <div class="lb-info">
-        <div class="lb-name">${r.label}</div>
-        <div class="lb-detail">${r.detail}</div>
-      </div>
-      <div class="lb-score">${r.value}</div>`;
-    list.appendChild(el);
+  const done=Object.keys(PD.completed).length;
+  const perfect=Object.values(PD.completed).filter(v=>v>=3).length;
+  const stars=Object.values(PD.completed).reduce((a,v)=>a+v,0);
+  const fmtTime=sec=>!isFinite(sec)||!sec?'—':sec<60?`${sec}s`:`${Math.floor(sec/60)}m ${sec%60}s`;
+  const achieved=Object.keys(PD.achievements).filter(k=>!k.startsWith('_')&&ACHIEVEMENTS.some(a=>a.id===k)).length;
+  const section=title=>{const h=document.createElement('div');h.className='stats-sec';h.textContent=title;list.appendChild(h);};
+  const grid=items=>{
+    const g=document.createElement('div');g.className='stats-grid';
+    items.forEach(([icon,label,value])=>{
+      const c=document.createElement('div');c.className='stats-card';
+      c.innerHTML=`<div class="stats-icon">${icon}</div><div class="stats-val"></div><div class="stats-lbl"></div>`;
+      c.querySelector('.stats-val').textContent=value;c.querySelector('.stats-lbl').textContent=label;
+      g.appendChild(c);
+    });
+    list.appendChild(g);
+  };
+  section('Words');
+  grid([
+    ['🔤','Words found',(PD.totalWords||0).toLocaleString()],
+    ['⭐','Bonus words',(PD.achievements['_totalBonus']||0).toLocaleString()],
+    ['📏','Longest word',`${PD.achievements['_maxWordLen']||0} letters`],
+    ['📚','Encyclopedia',`${Object.keys(PD.encyclopedia||{}).length}`],
+  ]);
+  section('Play');
+  grid([
+    ['🗺️','Levels cleared',`${done}/${WORLDS.reduce((n,w)=>n+w.levels.length,0)}`],
+    ['🏆','Perfect levels',`${perfect}`],
+    ['✨','Total stars',`${stars}`],
+    ['⏱️','Fastest level',fmtTime(PD.fastestLevel)],
+    ['🔥','Current streak',`${PD.dayStreak||0} days`],
+    ['🏅','Longest streak',`${Math.max(PD.bestStreak||0,PD.dayStreak||0)} days`],
+    ['🌞','Daily puzzles',`${countDailyPuzzles()}`],
+    ['♾️','Endless cleared',`${PD.endless?.cleared||0}`],
+    ['⚡','Best Blitz',(PD.achievements['_bestBlitz']||0).toLocaleString()],
+    ['🎖️','Achievements',`${achieved}/${ACHIEVEMENTS.length}`],
+  ]);
+  section('World progress');
+  WORLDS.forEach((w,wi)=>{
+    const cleared=w.levels.filter((_,li)=>PD.completed[`${wi}_${li}`]>0).length;
+    const st=w.levels.reduce((n,_,li)=>n+(PD.completed[`${wi}_${li}`]||0),0);
+    const row=document.createElement('div');row.className='stats-world';
+    const pct=Math.round(cleared/w.levels.length*100);
+    row.innerHTML=`<span class="stats-world-icon">${w.icon}</span>
+      <div style="flex:1;min-width:0;"><div class="stats-world-name">${w.name} <span>${cleared}/${w.levels.length} · ⭐${st}/${w.levels.length*3}</span></div>
+      <div class="stats-bar"><div style="width:${pct}%"></div></div></div>`;
+    list.appendChild(row);
   });
   const note=document.createElement('div');
   note.style.cssText='padding:14px;text-align:center;font-size:10px;color:rgba(255,255,255,0.3);';
-  note.textContent='All stats are local to this device';
+  note.textContent='All stats are stored on this device';
   list.appendChild(note);
 }
 
@@ -4230,16 +4474,61 @@ function renderLeaderboard(){
 //  AUDIO ENGINE
 // ═══════════════════════════════════════════════════════════════
 let audioCtx=null;
+let sfxBus=null,musicBus=null;
 function getAudio(){
-  if(!audioCtx) try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  if(!audioCtx) try{
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    sfxBus=audioCtx.createGain();sfxBus.connect(audioCtx.destination);
+    musicBus=audioCtx.createGain();musicBus.connect(audioCtx.destination);
+    applyVolumes();
+  }catch(e){}
   return audioCtx;
 }
+function applyVolumes(){
+  if(!audioCtx) return;
+  const st=PD.settings||{};
+  sfxBus.gain.value=st.sfxVol??0.8;
+  musicBus.gain.value=(st.music===false?0:(st.musicVol??0.5))*0.35; // music sits well under the effects
+}
+// Ambient music: a slow pad over a 4-chord loop plus sparse pentatonic plucks, synthesised live
+// (no audio files). Starts after the first tap (browser audio policy) and pauses with the app.
+const MUSIC_CHORDS=[[261.63,329.63,392.00,493.88],[220.00,261.63,329.63,392.00],[174.61,220.00,261.63,329.63],[196.00,246.94,293.66,392.00]];
+const MUSIC_PLUCKS=[523.25,587.33,659.25,783.99,880.00,1046.5];
+let musicTimer=null,musicStep=0;
+function startMusic(){
+  if(musicTimer||PD.settings?.music===false) return;
+  const ctx=getAudio();if(!ctx) return;
+  const playBar=()=>{
+    if(!audioCtx||audioCtx.state!=='running') return;
+    const t=audioCtx.currentTime,len=6;
+    MUSIC_CHORDS[musicStep%MUSIC_CHORDS.length].forEach((fq,i)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain(),lp=audioCtx.createBiquadFilter();
+      o.type=i%2?'triangle':'sine';o.frequency.value=fq/2;o.detune.value=(i-1.5)*4;
+      lp.type='lowpass';lp.frequency.value=900;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+2);
+      g.gain.setValueAtTime(0.18,t+len-2);g.gain.exponentialRampToValueAtTime(0.0001,t+len+0.5);
+      o.connect(lp);lp.connect(g);g.connect(musicBus);o.start(t);o.stop(t+len+0.6);
+    });
+    for(let k=0;k<3;k++){ // a few soft plucks per bar
+      if(Math.random()<0.35) continue;
+      const pt=t+0.8+k*1.7+Math.random()*0.4,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type='sine';o.frequency.value=MUSIC_PLUCKS[Math.floor(Math.random()*MUSIC_PLUCKS.length)];
+      g.gain.setValueAtTime(0.0001,pt);g.gain.exponentialRampToValueAtTime(0.12,pt+0.02);g.gain.exponentialRampToValueAtTime(0.0001,pt+1.6);
+      o.connect(g);g.connect(musicBus);o.start(pt);o.stop(pt+1.7);
+    }
+    musicStep++;
+  };
+  playBar();
+  musicTimer=setInterval(playBar,6000);
+}
+function stopMusic(){clearInterval(musicTimer);musicTimer=null;}
+document.addEventListener('pointerdown',()=>{getAudio();if(audioCtx?.state==='suspended'&&!document.hidden) audioCtx.resume();startMusic();},{once:true});
 function playTone(freq,dur,type='sine',vol=0.15){
   // Respect sound setting
   if(PD.settings?.sound===false) return;
   const ctx=getAudio();if(!ctx) return;
   const osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.connect(gain);gain.connect(ctx.destination);
+  osc.connect(gain);gain.connect(sfxBus||ctx.destination);
   osc.type=type;osc.frequency.setValueAtTime(freq,ctx.currentTime);
   gain.gain.setValueAtTime(vol,ctx.currentTime);
   gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);
@@ -4316,6 +4605,87 @@ function startAmbientLeaves(){
     p.style.animationTimingFunction='linear';
     document.body.appendChild(p);setTimeout(()=>p.remove(),24000);
   },5000);
+}
+
+// ─── "Not in our word list" chip ─────────────────
+// After a rejected 4+ letter swipe, offer to report it. Reports are kept on-device
+// (PD.reportedWords) and can be shared from Settings → Help → Reported words.
+let notInListTimer=null;
+function showNotInListChip(word){
+  document.getElementById('not-in-list')?.remove();
+  const already=(PD.reportedWords||[]).includes(word);
+  const el=document.createElement('div');
+  el.id='not-in-list';
+  const bubble=document.getElementById('word-bubble-canvas')?.getBoundingClientRect();
+  el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:260;display:flex;gap:8px;align-items:center;'+
+    'background:rgba(10,22,40,0.96);border:1px solid rgba(255,255,255,0.15);border-radius:50px;padding:6px 8px 6px 14px;'+
+    'font-size:12px;color:var(--text-bright);box-shadow:0 4px 18px rgba(0,0,0,0.5);top:'+((bubble?bubble.bottom:300)+6)+'px;';
+  const label=document.createElement('span');
+  label.textContent=`“${word}” isn’t in our word list`;
+  const btn=document.createElement('button');
+  btn.textContent=already?'Reported ✓':'Report';
+  btn.disabled=already;
+  btn.style.cssText='border:none;border-radius:50px;padding:5px 12px;font-weight:800;font-size:11px;cursor:pointer;'+
+    'background:'+(already?'rgba(255,255,255,0.1)':'linear-gradient(180deg,var(--gold2),var(--gold-dark))')+';color:'+(already?'var(--text-mid)':'#1a0e04')+';';
+  btn.onclick=()=>{
+    PD.reportedWords=[...new Set([...(PD.reportedWords||[]),word])].slice(-200);save();
+    btn.textContent='Reported ✓';btn.disabled=true;
+    toast('Thanks! We will review “'+word+'”','green',1800);
+    clearTimeout(notInListTimer);notInListTimer=setTimeout(()=>el.remove(),1200);
+  };
+  el.appendChild(label);el.appendChild(btn);
+  document.body.appendChild(el);
+  clearTimeout(notInListTimer);
+  notInListTimer=setTimeout(()=>el.remove(),3500);
+}
+async function shareReportedWords(){
+  const list=PD.reportedWords||[];
+  if(!list.length){toast('No reported words yet','',2000);return;}
+  const text='Leafy Word Connect — words to add:\n'+list.join(', ');
+  try{
+    if(navigator.share){await navigator.share({title:'Reported words',text});return;}
+  }catch(e){if(e&&e.name==='AbortError') return;}
+  try{await navigator.clipboard.writeText(text);toast(`📋 Copied ${list.length} words`,'green',2000);}
+  catch(e){toast(list.slice(0,12).join(', ')+(list.length>12?'…':''),'',4000);}
+}
+
+// ─── Daily reminder (local notification, opt-in) ─
+// One reminder at 19:00: today if the player hasn't played yet, otherwise tomorrow. It is
+// rescheduled whenever the app is backgrounded, so it always reflects the latest streak.
+// Uses inexact scheduling (no exact-alarm permission). Fails quietly in the browser.
+const REMINDER_ID=1001,REMINDER_HOUR=19;
+function notifPlugin(){return (window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.Plugins?.LocalNotifications)||null;}
+async function enableReminders(){
+  const LN=notifPlugin();
+  if(!LN){toast('Reminders work in the Android app','',2200);return;}
+  try{
+    let perm=await LN.checkPermissions();
+    if(perm.display!=='granted') perm=await LN.requestPermissions();
+    if(perm.display!=='granted'){
+      PD.settings.reminders=false;save();
+      document.getElementById('toggle-reminders')?.classList.remove('on');
+      document.getElementById('setting-icon-reminders').textContent='🔕';
+      toast('Notifications are off for this app — allow them in Android settings','',3500);
+      return;
+    }
+    await scheduleReminders();
+    toast('🔔 Daily reminder set for 7 pm','green',2200);
+  }catch(e){console.warn('reminders:',e);}
+}
+async function scheduleReminders(){
+  const LN=notifPlugin();if(!LN) return;
+  try{
+    await LN.cancel({notifications:[{id:REMINDER_ID}]});
+    if(PD.settings?.reminders!==true) return;
+    const now=new Date(),at=new Date();
+    at.setHours(REMINDER_HOUR,0,0,0);
+    if(PD.lastPlay===todayStr()||at<=now) at.setDate(at.getDate()+1);
+    const streak=PD.dayStreak||0;
+    const body=streak>1
+      ?`Keep your 🔥 ${streak}-day streak alive — a new Word of the Day is waiting.`
+      :'A new Word of the Day is waiting in your garden 🍃';
+    await LN.schedule({notifications:[{id:REMINDER_ID,title:'Leafy Word Connect',body,schedule:{at},smallIcon:'ic_stat_leaf',iconColor:'#3db358'}]});
+  }catch(e){console.warn('scheduleReminders:',e);}
 }
 
 // ─── Reward granted popup ────────────────────────
@@ -4483,7 +4853,7 @@ function navTo(id){
   // Native AdMob banner never shows over gameplay (avoids accidental taps on the wheel)
   if(isGame) hideBannerAd(); else if(AD_STATE.ready) showBannerAd();
   // Screen-specific init
-  if(id==='home'){updateHomeStats();renderLoginBonus();renderHomeActions();showWordOfTheDay();}
+  if(id==='home'){updateHomeStats();renderLoginBonus();renderHomeActions();showWordOfTheDay();showSeasonalBanner();}
   if(id==='shop'){renderShop();updateAllCoinDisplays();}
   if(id==='achievements') renderAchievements();
   if(id==='encyclopedia') renderEncyclopedia();
@@ -4800,7 +5170,7 @@ function checkShowTutorial(){
 // from a 6-letter wheel and would be permanently unfindable.
 const WOTD_LIST=[
   {word:'ZENITH',meaning:'The highest point directly overhead',reward:150,worlds:['☁️ Sky','🌌 Cosmos']},
-  {word:'AURORA',meaning:'Natural light display in polar skies',reward:150,worlds:['☁️ Sky']},
+  {word:'STARRY',meaning:'Full of stars, or shining like them',reward:130,worlds:['☁️ Sky']},
   {word:'NEBULA',meaning:'A cloud of gas and dust in outer space',reward:150,worlds:['🌌 Cosmos']},
   {word:'FENNEL',meaning:'A fragrant herb with feathery leaves',reward:120,worlds:['🌿 Herbs']},
   {word:'PASTEL',meaning:'A soft pale shade of colour',reward:120,worlds:['🌸 Garden']},
@@ -4906,7 +5276,7 @@ const WOTD_LIST=[
   {word:'SCALE', meaning:'A sequence of musical notes; a flake on a fish or reptile',reward:120,worlds:['🐠 Deep Sea']},
   {word:'NURSE', meaning:'A trained healthcare professional who cares for patients',reward:110,worlds:['🌌 Cosmos']},
   {word:'SPINE', meaning:'The column of vertebrae that runs down the back',reward:130,worlds:['🌲 Forest']},
-  {word:'SOLAR', meaning:'Of or relating to the sun and its energy',reward:130,worlds:['☁️ Sky']},
+  {word:'SOLAR', meaning:'Of or relating to the sun and its energy',reward:130,worlds:['🐠 Deep Sea']},
   {word:'ZEAL',  meaning:'Great enthusiasm and eagerness for a cause or task',reward:140,worlds:['🍂 Autumn']},
 ];
 function getWOTD(){
@@ -5076,23 +5446,79 @@ function renderWeeklyTournament(){
 // ═══════════════════════════════════════════════════════════════
 //  SEASONAL EVENTS
 // ═══════════════════════════════════════════════════════════════
-const SEASONS=[
-  {months:[2,3,4],name:'Spring Bloom',icon:'🌸',color:'#3a1a28',bonus:1.2,desc:'All rewards +20%'},
-  {months:[5,6,7],name:'Summer Harvest',icon:'☀️',color:'#3a2808',bonus:1.3,desc:'All rewards +30%'},
-  {months:[8,9,10],name:'Autumn Leaves',icon:'🍂',color:'#3a1808',bonus:1.25,desc:'All rewards +25%'},
-  {months:[11,0,1],name:'Winter Frost',icon:'❄️',color:'#0a1a3a',bonus:1.35,desc:'All rewards +35%'},
+// Events rotate every 14 days (anchored to Monday 2026-01-05). Every word found during an event
+// earns 1 point, an event-theme word earns 5. Reaching the goal unlocks the event's reward:
+// coins plus an exclusive garden plant. Progress resets when the next event starts.
+const EVENT_EPOCH=new Date(2026,0,5).getTime();
+const EVENT_LENGTH_DAYS=14;
+const EVENT_GOAL=150;
+const EVENTS=[
+  {id:'bloom',name:'Spring Bloom',icon:'🌸',color:'#3a1a28',bonus:1.2,reward:{coins:300,item:'ev_bloom'},
+   words:'ROSE,ROSES,TULIP,TULIPS,DAISY,LILY,LILAC,PETAL,PETALS,BLOOM,BUD,BUDS,STEM,SEED,SEEDS,POLLEN,IRIS,ASTER,POPPY,VIOLET,ORCHID,FLORA,FLOWER,GARDEN,SPRING,NECTAR,BEE,BEES,SPROUT,LEAF,LEAVES'},
+  {id:'ocean',name:'Ocean Week',icon:'🌊',color:'#0a2238',bonus:1.25,reward:{coins:300,item:'ev_ocean'},
+   words:'SEA,SEAS,WAVE,WAVES,TIDE,TIDES,SHELL,SHELLS,CORAL,REEF,SALT,SAND,FISH,SHARK,WHALE,SQUID,CRAB,CLAM,CLAMS,PEARL,PEARLS,SHORE,OCEAN,SAIL,BOAT,KELP,EEL,EELS,SEAL,SEALS,ORCA'},
+  {id:'harvest',name:'Harvest Festival',icon:'🌾',color:'#3a2808',bonus:1.3,reward:{coins:300,item:'ev_harvest'},
+   words:'CORN,WHEAT,GRAIN,BREAD,APPLE,APPLES,PEAR,PEARS,PLUM,PLUMS,GRAPE,GRAPES,MELON,PIE,PIES,BEAN,BEANS,PEA,PEAS,OAT,OATS,RYE,HAY,BARN,FARM,CROP,CROPS,FEAST,HARVEST,SQUASH,GOURD'},
+  {id:'starlight',name:'Starlight Nights',icon:'✨',color:'#120a30',bonus:1.25,reward:{coins:300,item:'ev_star'},
+   words:'STAR,STARS,MOON,MOONS,SUN,NOVA,COMET,ORBIT,ORBITS,SPACE,SKY,NIGHT,DUSK,DAWN,GLOW,SHINE,LIGHT,NEBULA,PLANET,PLANETS,COSMOS,ASTRAL,LUNAR,SOLAR,MARS,COMETS,GALAXY,ECLIPSE,TWINKLE'},
+  {id:'forest',name:'Forest Trail',icon:'🌲',color:'#0a2814',bonus:1.2,reward:{coins:300,item:'ev_forest'},
+   words:'TREE,TREES,PINE,PINES,OAK,OAKS,ELM,ASH,FERN,FERNS,MOSS,MOSSY,LOG,LOGS,TRAIL,TRAILS,BARK,ROOT,ROOTS,BRANCH,TWIG,TWIGS,ACORN,ACORNS,OWL,OWLS,DEER,FOX,BEAR,WOODS,GROVE,CEDAR,MAPLE'},
+  {id:'frost',name:'Winter Frost',icon:'❄️',color:'#0a1a3a',bonus:1.35,reward:{coins:300,item:'ev_frost'},
+   words:'SNOW,SNOWY,ICE,ICY,FROST,COLD,CHILL,SLED,SLEDS,SKI,SKIS,COAT,SCARF,MITTEN,WINTER,FREEZE,FROZE,FROZEN,HAIL,STORM,FLAKE,FLAKES,POLAR,IGLOO,COCOA,GLOVE,GLOVES,BOOTS'},
 ];
-function getCurrentSeason(){const m=new Date().getMonth();return SEASONS.find(s=>s.months.includes(m))||SEASONS[0];}
-function getSeasonalBonus(){return getCurrentSeason().bonus;}
+EVENTS.forEach(e=>{e.wordSet=new Set(e.words.split(','));});
+function currentEventIndex(){return Math.floor((Date.now()-EVENT_EPOCH)/(EVENT_LENGTH_DAYS*86400000));}
+function getCurrentEvent(){
+  const n=currentEventIndex();
+  const ev=EVENTS[((n%EVENTS.length)+EVENTS.length)%EVENTS.length];
+  const ends=new Date(EVENT_EPOCH+(n+1)*EVENT_LENGTH_DAYS*86400000);
+  return {...ev,round:n,ends,desc:`All rewards +${Math.round((ev.bonus-1)*100)}%`};
+}
+// Kept for callers that predate events
+function getCurrentSeason(){return getCurrentEvent();}
+function getSeasonalBonus(){return getCurrentEvent().bonus;}
+function eventState(){
+  const ev=getCurrentEvent();
+  if(!PD.event||PD.event.round!==ev.round) PD.event={round:ev.round,id:ev.id,points:0,claimed:false};
+  return PD.event;
+}
+function addEventPoints(word){
+  const ev=getCurrentEvent();const st=eventState();
+  if(st.claimed) return;
+  const before=st.points;
+  st.points=Math.min(EVENT_GOAL,st.points+(ev.wordSet.has(word)?5:1));
+  if(ev.wordSet.has(word)) setTimeout(()=>toast(`${ev.icon} Event word! +5 points`,'gold',1600),700);
+  if(before<EVENT_GOAL&&st.points>=EVENT_GOAL) setTimeout(()=>toast(`${ev.icon} ${ev.name} goal reached — claim your reward on the home screen!`,'gold',3500),1200);
+}
+function claimEventReward(){
+  const ev=getCurrentEvent();const st=eventState();
+  if(st.claimed||st.points<EVENT_GOAL) return;
+  st.claimed=true;
+  addCoins(ev.reward.coins);
+  PD.unlockedItems=[...new Set([...(PD.unlockedItems||[]),ev.reward.item])];
+  save();
+  const item=GARDEN_ITEMS.find(i=>i.id===ev.reward.item);
+  rewardGranted(item?item.icon:ev.icon,`+${ev.reward.coins} coins`,item?`${item.name} unlocked for your garden!`:'Event complete!');
+  showSeasonalBanner();
+}
 function showSeasonalBanner(){
-  const s=getCurrentSeason();
+  const s=getCurrentEvent();const st=eventState();
   document.getElementById('season-banner')?.remove();
   const b=document.createElement('div');b.id='season-banner';
-  b.style.cssText=`width:calc(100% - 28px);margin:6px 14px;background:linear-gradient(135deg,${s.color},rgba(6,13,24,0.9));border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px;`;
-  b.innerHTML=`<span style="font-size:28px;">${s.icon}</span>
-    <div style="flex:1;"><div style="font-family:Cinzel,serif;font-size:13px;color:var(--cream2);">${s.name}</div>
-    <div style="font-size:10px;color:rgba(255,255,255,0.5);margin-top:2px;">${s.desc}</div></div>
-    <div style="font-size:11px;font-weight:800;color:var(--gold2);background:rgba(232,184,75,0.15);border:1px solid rgba(232,184,75,0.3);border-radius:50px;padding:4px 10px;">×${s.bonus}</div>`;
+  b.style.cssText=`width:calc(100% - 28px);margin:6px 14px;background:linear-gradient(135deg,${s.color},rgba(6,13,24,0.9));border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:10px 14px;`;
+  const days=Math.max(1,Math.ceil((s.ends-Date.now())/86400000));
+  const pct=Math.round(st.points/EVENT_GOAL*100);
+  const item=GARDEN_ITEMS.find(i=>i.id===s.reward.item);
+  const action=st.claimed?`<div style="font-size:11px;font-weight:800;color:var(--green3);">✓ Claimed</div>`
+    :st.points>=EVENT_GOAL?`<button onclick="claimEventReward()" style="border:none;border-radius:50px;padding:6px 12px;font-weight:800;font-size:11px;cursor:pointer;background:linear-gradient(180deg,var(--gold2),var(--gold-dark));color:#1a0e04;">Claim ${item?item.icon:'🎁'}</button>`
+    :`<div style="font-size:11px;font-weight:800;color:var(--gold2);background:rgba(232,184,75,0.15);border:1px solid rgba(232,184,75,0.3);border-radius:50px;padding:4px 10px;">×${s.bonus}</div>`;
+  b.innerHTML=`<div style="display:flex;align-items:center;gap:12px;">
+    <span style="font-size:28px;">${s.icon}</span>
+    <div style="flex:1;min-width:0;"><div style="font-family:Cinzel,serif;font-size:13px;color:var(--cream2);">${s.name} <span style="font-family:Nunito;font-size:10px;color:rgba(255,255,255,0.45);">· ${days} day${days>1?'s':''} left</span></div>
+    <div style="font-size:10px;color:rgba(255,255,255,0.55);margin-top:2px;">${s.desc} · Reward: ${s.reward.coins}🪙 + ${item?item.icon+' '+item.name:'a garden plant'}</div></div>
+    ${action}</div>
+    <div style="margin-top:8px;height:6px;border-radius:6px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--green2),var(--gold2));"></div></div>
+    <div style="font-size:9px;color:rgba(255,255,255,0.45);margin-top:3px;">${st.points}/${EVENT_GOAL} points · every word 1 · theme words (like ${[...s.wordSet].slice(0,3).join(', ')}) 5</div>`;
   document.getElementById('wotd-section')?.after(b)||document.getElementById('login-strip')?.after(b);
 }
 
@@ -5157,8 +5583,12 @@ function drawGardenAnimated(){
       gg.addColorStop(0,item.color+'40');gg.addColorStop(1,'transparent');
       ctx.fillStyle=gg;ctx.beginPath();ctx.arc(0,-14,24,0,Math.PI*2);ctx.fill();
     }
-    ctx.font='26px serif';ctx.textAlign='center';ctx.textBaseline='bottom';
-    ctx.fillText(item.icon,0,0);
+    const stage=plantStage(plot);
+    ctx.font=`${[14,18,22,26][stage]}px serif`;ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.fillText(stage===0?'🌱':item.icon,0,0);
+    if(stage>=3&&PD.garden.lastHarvest!==todayStr()&&(PD.garden.plots||[]).filter(p=>plantStage(p)>=3).length>=3){
+      ctx.fillStyle=`rgba(255,240,150,${0.5+0.4*Math.sin(gardenTime*3+pi)})`;ctx.beginPath();ctx.arc(10,-26,2.2,0,Math.PI*2);ctx.fill();
+    }
     ctx.restore();
   });
   // Fireflies
@@ -5217,7 +5647,7 @@ function checkWord(){
   const targetMatch=G.wordDefs.find(w=>w.word===word);
   const isBonus=G.bonusList.includes(word)&&!BLOCKED_WORDS.has(word);
   const inDict=isWord(word);
-  if(!targetMatch&&!isBonus&&!inDict){playSound('wrong');haptic('error');shakeWheel();return;}
+  if(!targetMatch&&!isBonus&&!inDict){playSound('wrong');haptic('error');shakeWheel();if(word.length>=4&&!BLOCKED_WORDS.has(word)) showNotInListChip(word);return;}
   const mult=getSeasonalBonus();
   // Replays of a cleared campaign level pay 20% coins and 50% XP (blitz never counts as a replay)
   const replay=G.isReplay&&!G.isDaily&&G.mode!=='blitz';
@@ -5237,7 +5667,8 @@ function checkWord(){
     PD.achievements['_maxWordLen']=Math.max(PD.achievements['_maxWordLen']||0,word.length);
     checkAchievements('words',PD.totalWords);
     checkAchievements('wordlen',word.length);
-    checkWordOfTheDay(word);
+    checkPlantUnlocks();
+    checkWordOfTheDay(word);addEventPoints(word);
     triggerCombo();
     G.currentPath.forEach(idx=>{
       if(G.letterPositions[idx]) G.letterPositions[idx].bounce=0.22;
@@ -5268,7 +5699,8 @@ function checkWord(){
     PD.totalWords++;addToEncyclopedia(word);
     PD.achievements['_totalBonus']=(PD.achievements['_totalBonus']||0)+1;
     checkAchievements('bonus',PD.achievements['_totalBonus']);
-    checkWordOfTheDay(word);triggerCombo();
+    checkPlantUnlocks();
+    checkWordOfTheDay(word);addEventPoints(word);triggerCombo();
     playSound('bonus');haptic('light');
     const tag=mult>1?` ×${mult.toFixed(1)}`:'';
     toast(`⭐ ${word}! +${coins}🪙${tag}`,'gold');
@@ -5314,6 +5746,12 @@ function openSettings(){
   const th=document.getElementById('toggle-haptic');
   if(ts){ts.classList.toggle('on',snd);document.getElementById('setting-icon-sound').textContent=snd?'🔊':'🔇';}
   if(th){th.classList.toggle('on',hap);document.getElementById('setting-icon-haptic').textContent=hap?'📳':'📴';}
+  const mus=s.music!==false,rem=s.reminders===true;
+  document.getElementById('toggle-music')?.classList.toggle('on',mus);
+  document.getElementById('toggle-reminders')?.classList.toggle('on',rem);
+  document.getElementById('setting-icon-reminders').textContent=rem?'🔔':'🔕';
+  document.getElementById('vol-music').value=Math.round((s.musicVol??0.5)*100);
+  document.getElementById('vol-sfx').value=Math.round((s.sfxVol??0.8)*100);
   const nd=document.getElementById('settings-name-desc');
   if(nd) nd.textContent=PD.playerName||'Word Explorer';
   ov.style.display='flex';
@@ -5335,6 +5773,13 @@ function toggleSetting(key){
   if(key==='sound'&&icon) icon.textContent=!cur?'🔊':'🔇';
   if(key==='haptic'&&icon) icon.textContent=!cur?'📳':'📴';
   if(!cur) haptic('light');// Feel the haptic being turned on
+  if(key==='music'){applyVolumes();if(!cur) startMusic(); else stopMusic();}
+  if(key==='reminders'){if(icon) icon.textContent=!cur?'🔔':'🔕';if(!cur) enableReminders(); else scheduleReminders();}
+}
+function setVolume(key,val){
+  if(!PD.settings) PD.settings={};
+  PD.settings[key]=Math.max(0,Math.min(1,val/100));save();
+  getAudio();applyVolumes();
 }
 
 function openNameEdit(){

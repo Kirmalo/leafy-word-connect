@@ -55,3 +55,23 @@ process.chdir(root);
   }
   console.log('✅ Icons and splash regenerated. Play Store icon: assets/play-store-icon-512.png');
 })();
+
+// Status-bar notification icon (white silhouette, vein cut out) for daily reminders
+(async () => {
+  const sizes = { mdpi: 24, hdpi: 36, xhdpi: 48, xxhdpi: 72, xxxhdpi: 96 };
+  const svg = fs.readFileSync(path.join(root, 'assets/source/notification-icon.svg'), 'utf8');
+  for (const [d, px] of Object.entries(sizes)) {
+    const dir = path.join(root, `android/app/src/main/res/drawable-${d}`);
+    fs.mkdirSync(dir, { recursive: true });
+    const raw = await sharp(Buffer.from(svg)).resize(px, px).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    // keep only white pixels opaque (the black vein becomes transparent)
+    const { data, info } = raw;
+    for (let i = 0; i < data.length; i += 4) {
+      const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
+      data[i] = data[i + 1] = data[i + 2] = 255;
+      data[i + 3] = Math.round(data[i + 3] * (lum / 255));
+    }
+    await sharp(data, { raw: info }).png().toFile(path.join(dir, 'ic_stat_leaf.png'));
+  }
+  console.log('✅ Notification icon: drawable-*/ic_stat_leaf.png');
+})();
