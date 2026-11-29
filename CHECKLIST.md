@@ -86,6 +86,36 @@ All of these are either non-words or unformable from the wheel. Replace each wit
 
 ---
 
+## 🔴 GROUP 6 — Play Store Release Blockers (2026-11-29)
+
+- [x] **R1** Capacitor 6 → **8.6** and `@capacitor-community/admob` 5.3 (built for Capacitor 5) → **8.5**. Android project moved to the Capacitor 8 template: compileSdk/targetSdk **36**, minSdk 24, AGP 8.13, Gradle 8.14.3. Build with **JDK 21**.
+- [x] **R2** **UMP consent** — `initAdMob()` now calls `requestConsentInfo()` and `showConsentForm()` before any ad request, and only loads ads when `canRequestAds`. Settings → Data has an "Ad Privacy Options" button (shown only when UMP requires it).
+- [x] **R3** Removed the web **AdSense** `adsbygoogle.js` script (not allowed inside an app; also failed offline).
+- [x] **R4** The native **banner is hidden on the game screen** and placed above the bottom nav (adaptive size, margin 52dp); `body.has-banner` reserves space. The empty "Advertisement" placeholder bar is hidden.
+- [x] **R5** **Rewarded ads** go through one helper, `showRewardedAd()`: prepare → show → reward only on the `onRewardedVideoAdReward` event. Before, the coin ad listened for a misspelled event, so it never paid; the hint ad never loaded an ad and paid even when it was closed early. Browser builds no longer give free rewards.
+- [x] **R6** Interstitials are preloaded and shown via `showInterstitialAd()`. None appear in a player's first 6 levels.
+- [x] **R7** **Blocked words** — `BLOCKED_WORDS` (slurs, sexual and crude terms) is filtered out of DICT and the bonus lists. Level bonus words TIT (Twilight Hour) → removed, DONG (Golden Hour) → LONG.
+- [x] **R8** **Save corruption** — `save()` also writes `lwc_master_v1_bak`. `load()` falls back to the backup; an unreadable save is kept under `lwc_master_v1_corrupt` instead of being overwritten. Nested defaults (`settings`, `garden`, `powerups`) are backfilled on old saves.
+- [x] **R9** **Reveal** charged 3× its price (2× when used from inventory) and could make coins negative; it now charges the listed 50 once.
+- [ ] **R10** Still to do by hand: real AdMob IDs, release keystore, enable GitHub Pages for `privacy-policy.html` (the Settings link points to `kirmalo.github.io/leafy-word-connect/privacy-policy.html`), then test consent and ads on a real device.
+
+---
+
+## 🟠 GROUP 7 — First-Week Player Issues (2026-11-29)
+
+- [x] **P1** `isWord()` accepts regular inflections of DICT words: -S/-ES/-IES plurals and -ED/-D/-IED/doubled-consonant past tenses (CATS, PETALS, BOXES, BERRIES, CARED, TRIED, HOPPED). It rejects FLYS-style forms, -ED on 3-letter bases (CATED), and anything blocked. Also added MOST, SEA, TACO, NEWS, ENDS, USES, MANGO(S), TIED, LIARS to DICT.
+- [x] **P2** App lifecycle: on `visibilitychange`/`pagehide` the game pauses (shows Resume; stops the Blitz timer and wheel animation), the garden animation stops, and audio is suspended and resumed. The stuck-hint timer and ambient leaves don't run while hidden.
+- [x] **P3** `hiDPI()` sizes canvases at `devicePixelRatio` (capped at 3×): all `draw*` button/tile functions, the wheel, crossword, word bubble, toasts, theme chips and scene background. The garden canvas is unchanged (its hit-testing reads the backing size).
+- [x] **P4** Back button: on the home screen the first press shows "Press back again to exit" and the second exits the app. Every other screen still goes back. The review prompt closes on back.
+- [x] **P5** `touchcancel`, window blur and app hide drop a half-finished swipe without submitting it.
+- [x] **P6** Economy:
+  - Replays of a cleared campaign level pay 20% coins and 50% XP. The speed bonus pays only on a first clear or a star improvement.
+  - Login bonus is a 7-day cycle that resets after a missed day; the strip, label and payout all read `loginChain()`.
+  - Daily achievements count only `YYYY-MM-DD` keys (`countDailyPuzzles()`).
+  - The flash challenge's "pending" state is kept in memory only; stale saved `pending` keys are removed on load.
+
+---
+
 ## ✅ Already Done (reference)
 
 All items from the first review (S1–S9, A1–A17, B1–B7, C1–C8) were resolved on 2026-05-23.  
