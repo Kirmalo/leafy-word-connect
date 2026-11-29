@@ -849,9 +849,10 @@ body{font-family:'Nunito',sans-serif;color:var(--text-bright);position:relative;
   background:var(--navy);border-top:1px solid rgba(255,255,255,0.05);
   display:flex;flex-direction:column;align-items:center;padding:3px 0 2px;
 }
+#ad-bar{display:none !important;}
+body.has-banner .screen{padding-bottom:132px;} /* nav (52) + adaptive banner (~60) + gap */
 .ad-micro-label{font-size:8px;color:rgba(255,255,255,0.15);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;}
 </style>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-app-pub-3661688224543291" crossorigin="anonymous"></script>
 </head>
 <body>
 <canvas id="scene-bg"></canvas>
@@ -1144,15 +1145,14 @@ body{font-family:'Nunito',sans-serif;color:var(--text-bright);position:relative;
 
     <div class="settings-section">
       <div class="settings-sec-label">Data</div>
+      <button class="settings-btn" id="settings-privacy-options" style="display:none;" onclick="openAdPrivacyOptions()">🔒 Ad Privacy Options</button>
       <button class="settings-btn" onclick="confirmResetProgress()" style="color:rgba(255,80,80,0.8);border-color:rgba(255,80,80,0.2);">⚠️ Reset All Progress</button>
     </div>
 
     <div style="padding:20px 0 0;text-align:center;display:flex;flex-direction:column;gap:8px;">
       <div style="display:flex;gap:16px;justify-content:center;">
-        <span onclick="window.open('https://leafywordconnect.com/privacy','_blank')"
+        <span onclick="window.open('https://kirmalo.github.io/leafy-word-connect/privacy-policy.html','_blank')"
           style="font-size:11px;color:var(--text-mid);text-decoration:underline;cursor:pointer;">Privacy Policy</span>
-        <span onclick="window.open('https://leafywordconnect.com/terms','_blank')"
-          style="font-size:11px;color:var(--text-mid);text-decoration:underline;cursor:pointer;">Terms of Use</span>
       </div>
       <div style="font-size:10px;color:rgba(255,255,255,0.2);">Leafy Word Connect · v1.0.0</div>
     </div>
@@ -1297,10 +1297,32 @@ function load(){
       localStorage.setItem(SAVE_KEY,legacy);
       localStorage.removeItem('LWCD');
     }
-    return JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');
-  }catch(e){return{};}
+  }catch(e){}
+  // Try the main save, then the last-known-good backup. A save that can't be parsed is
+  // never overwritten silently: its raw text is kept under SAVE_KEY+'_corrupt' for recovery.
+  const parse=k=>{
+    let raw=null;
+    try{raw=localStorage.getItem(k);}catch(e){return{ok:false,raw:null};}
+    if(raw===null) return{ok:false,raw:null};
+    try{const v=JSON.parse(raw);if(v&&typeof v==='object'&&!Array.isArray(v)) return{ok:true,v};}catch(e){}
+    return{ok:false,raw};
+  };
+  const main=parse(SAVE_KEY);
+  if(main.ok) return main.v;
+  const bak=parse(SAVE_KEY+'_bak');
+  if(main.raw!==null){
+    try{if(localStorage.getItem(SAVE_KEY+'_corrupt')===null) localStorage.setItem(SAVE_KEY+'_corrupt',main.raw);}catch(e){}
+    console.warn('Save data unreadable — restored from backup:',bak.ok);
+  }
+  return bak.ok?bak.v:{};
 }
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(PD));}catch(e){}}
+function save(){
+  try{
+    const data=JSON.stringify(PD);
+    localStorage.setItem(SAVE_KEY,data);
+    localStorage.setItem(SAVE_KEY+'_bak',data);
+  }catch(e){console.warn('save failed:',e);}
+}
 let PD=load();
 const DEF={
   coins:500,xp:0,rank:0,dayStreak:0,lastPlay:'',lastClaim:'',claimDay:0,
@@ -1313,8 +1335,15 @@ const DEF={
   playerName:'',reviewPromptShown:false,streakShield:0,levelsCompletedTotal:0,
 };
 Object.keys(DEF).forEach(k=>{if(PD[k]===undefined) PD[k]=DEF[k];});
-Object.keys(DEF.powerups).forEach(k=>{if(PD.powerups[k]===undefined) PD.powerups[k]=DEF.powerups[k];});
+Object.keys(PD.dailyDone||{}).forEach(k=>{if(PD.dailyDone[k]==='pending') delete PD.dailyDone[k];});
+// Backfill nested defaults too, so fields added in later versions exist on old saves
+['powerups','garden','settings'].forEach(g=>{
+  if(!PD[g]||typeof PD[g]!=='object') PD[g]=JSON.parse(JSON.stringify(DEF[g]));
+  Object.keys(DEF[g]).forEach(k=>{if(PD[g][k]===undefined) PD[g][k]=JSON.parse(JSON.stringify(DEF[g][k]));});
+});
 
+function countDailyPuzzles(){return Object.keys(PD.dailyDone||{}).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).length;}
+function dateStrOffset(days){const d=new Date();d.setDate(d.getDate()+days);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function todayStr(){const d=new Date();const m=String(d.getMonth()+1).padStart(2,'0');const dy=String(d.getDate()).padStart(2,'0');return`${d.getFullYear()}-${m}-${dy}`;}
 function weekStr(){
   // Returns the ISO date of the Monday that starts the current week (YYYY-M-D format).
@@ -1461,7 +1490,7 @@ function getAchievementProgress(a){
   if(t==='streak') return PD.dayStreak;
   if(t==='wordlen') return PD.achievements['_maxWordLen']||0;
   if(t==='bonus') return PD.achievements['_totalBonus']||0;
-  if(t==='daily') return Object.keys(PD.dailyDone).length;
+  if(t==='daily') return countDailyPuzzles();
   if(t==='perfectlevels') return Object.values(PD.completed).filter(v=>v>=3).length;
   if(t==='plants') return (PD.garden.plots||[]).length;
   if(t==='coins_earned') return PD.achievements['_totalCoinsEarned']||0;
@@ -1528,7 +1557,7 @@ const WORLDS=[
     L(['D','A','W','N','S','E'],[{word:'DAWNS',row:0,col:0,dir:'H'},{word:'WANED',row:1,col:0,dir:'H'},{word:'DEANS',row:2,col:0,dir:'H'}],['WANE','DEAN','SAND','AWED'],'Breaking Dawn'),
     L(['A','U','R','O','R','A'],[{word:'AURORA',row:0,col:0,dir:'H'},{word:'ROAR',row:1,col:0,dir:'H'},{word:'AURA',row:2,col:0,dir:'H'}],['OUR','OAR'],'Aurora Glow'),
     L(['S','U','N','R','I','S'],[{word:'RUINS',row:0,col:0,dir:'H'},{word:'RUNS',row:1,col:0,dir:'H'},{word:'SINUS',row:2,col:0,dir:'H'}],['RUIN','URNS','SUN','RINS'],'Sunrise View'),
-    L(['T','W','I','L','I','T'],[{word:'TWILIT',row:0,col:0,dir:'H',hint:'softly lit by twilight'},{word:'WILT',row:1,col:0,dir:'H'},{word:'TILT',row:2,col:0,dir:'H'}],['TWIT','LIT','WIT','TIT'],'Twilight Hour'),
+    L(['T','W','I','L','I','T'],[{word:'TWILIT',row:0,col:0,dir:'H',hint:'softly lit by twilight'},{word:'WILT',row:1,col:0,dir:'H'},{word:'TILT',row:2,col:0,dir:'H'}],['TWIT','LIT','WIT'],'Twilight Hour'),
     L(['Z','E','N','I','T','H'],[{word:'ZENITH',row:0,col:0,dir:'H'},{word:'THEN',row:1,col:0,dir:'H'},{word:'HINT',row:2,col:0,dir:'H'}],['THIN','ZINE','NITE','TINE'],'High Zenith'),
     L(['S','U','N','S','E','T'],[{word:'SUNSET',row:0,col:0,dir:'H'},{word:'TUNES',row:1,col:0,dir:'H'},{word:'NESTS',row:2,col:0,dir:'H'}],['TUNE','NESS','NEST','TENS'],'Golden Sunset'),
     L(['M','E','T','E','O','R'],[{word:'METEOR',row:0,col:0,dir:'H'},{word:'EMOTE',row:1,col:0,dir:'H',hint:'to express emotions dramatically'},{word:'TORE',row:2,col:0,dir:'H',hint:'past tense of tear'}],['MORE','MOTE','ROTE','TERM'],'Meteor Streak'),
@@ -1572,7 +1601,7 @@ const WORLDS=[
   {name:'Autumn',icon:'🍂',colorA:'#3a1a08',colorB:'#140804',scene:'forest',unlockAt:54,levels:[
     L(['L','E','A','V','E','S'],[{word:'LEAVES',row:0,col:0,dir:'H'},{word:'VEALS',row:1,col:0,dir:'H'},{word:'SLAVE',row:2,col:0,dir:'H'}],['VALE','SEAL','VASE','VEAL'],'Falling Leaves'),
     L(['A','C','O','R','N','S'],[{word:'ACORN',row:0,col:0,dir:'H'},{word:'NARCO',row:1,col:0,dir:'H',hint:'slang for a drug trafficker'},{word:'CORNS',row:2,col:0,dir:'H'}],['NARC','CORN','SONAR','ORCA'],'Acorn Drop'),
-    L(['G','O','L','D','E','N'],[{word:'GOLDEN',row:0,col:0,dir:'H'},{word:'LONGED',row:1,col:0,dir:'H'},{word:'OGLED',row:2,col:0,dir:'H',hint:'stared at with desire'}],['GONE','LODE','NODE','DONG'],'Golden Hour'),
+    L(['G','O','L','D','E','N'],[{word:'GOLDEN',row:0,col:0,dir:'H'},{word:'LONGED',row:1,col:0,dir:'H'},{word:'OGLED',row:2,col:0,dir:'H',hint:'stared at with desire'}],['GONE','LODE','NODE','LONG'],'Golden Hour'),
     L(['H','A','Z','E','L','S'],[{word:'HAZEL',row:0,col:0,dir:'H'},{word:'SHALE',row:1,col:0,dir:'H'},{word:'LAZE',row:2,col:0,dir:'H'}],['HALE','ZEAL','HEAL','LASH'],'Hazel Wood'),
     L(['M','A','P','L','E','D'],[{word:'MAPLE',row:0,col:0,dir:'H'},{word:'LAMED',row:1,col:0,dir:'H'},{word:'PEDAL',row:2,col:0,dir:'H'}],['PALE','DAME','LADE','PALED'],'Maple Blaze'),
     L(['W','A','L','N','U','T'],[{word:'WALNUT',row:0,col:0,dir:'H'},{word:'LAWN',row:1,col:0,dir:'H'},{word:'WANT',row:2,col:0,dir:'H'}],['ULNA','TUNA','AUNT','LUNA'],'Walnut'),
@@ -1607,6 +1636,12 @@ const WORLDS=[
   ]},
 ];
 
+// Words never accepted anywhere (slurs, sexual and crude terms) — keeps the game family-friendly
+// for its Play Store content rating. Applied to DICT and checked again in checkWord.
+const BLOCKED_WORDS=new Set(('FAG,FAGS,WOP,WOPS,SPIC,SPICS,KIKE,KIKES,CHINK,GOOK,GOOKS,DYKE,DYKES,HOMO,HOMOS,'+
+  'NAZI,NAZIS,RAPE,RAPED,RAPES,RAPIST,ASS,ASSES,ARSE,COCK,COCKS,DICK,DICKS,DONG,DONGS,PRICK,TIT,TITS,TITTY,'+
+  'BOOB,BOOBS,CRAP,CRAPS,BUTT,BUTTS,PISS,SHIT,FUCK,CUNT,TWAT,SLUT,SLUTS,WHORE,BITCH,BONER,PORN,PORNO,HORNY,'+
+  'SEXY,CUM,JIZZ,ANAL,ANUS,PUBE,PUBES').split(','));
 // ═══════════════════════════════════════════════════════════════
 //  DICTIONARY
 // ═══════════════════════════════════════════════════════════════
@@ -1860,10 +1895,38 @@ SUPER,SWATH,TAILS,TALES,TAMED,TANES,TANS,TAPE,TEACH,TEAMS,TEARS,TENS,TERN,THAWS,
 TINE,TIRES,TOGS,TOMES,TONES,TOSH,TRIES,TSAR,TULIP,TUNA,TUNES,TURNS,TWILIT,
 TWIT,ULNA,URNS,URSA,VASE,VEAL,VEALS,VEND,VERT,VICE,VICES,VIOL,VIOLET,VISE,VOLE,WADES,
 WALES,WANED,WANT,WAVER,WEARS,WEEDS,WHAT,YEAR,ZENITH,ZINE,
-PASTEL,PLATE,STEAL,SLATE,STALE,PLEAT,SNEAK,PLUME,EMOTE,ACORN,CHORE,SHORE,HORSE,ORBIT,VOTER,PRUNE,MAPLE,OAKEN
-`.replace(/\s/g,'').split(',').filter(w=>w.length>=3&&w.length<=6);
+PASTEL,PLATE,STEAL,SLATE,STALE,PLEAT,SNEAK,PLUME,EMOTE,ACORN,CHORE,SHORE,HORSE,ORBIT,VOTER,PRUNE,MAPLE,OAKEN,
+MOST,SEA,TACO,NEWS,ENDS,USES,MANGO,MANGOS,TIED,LIARS
+`.replace(/\s/g,'').split(',').filter(w=>w.length>=3&&w.length<=6&&!BLOCKED_WORDS.has(w));
 return new Set(w);
 })();
+
+// isWord(): DICT plus regular inflections of DICT words, so obvious plurals and
+// past tenses (CATS, PETALS, CARED, TRIED) aren't rejected. Blocked words never pass.
+function isWord(w){
+  if(w.length<3||BLOCKED_WORDS.has(w)) return false;
+  if(DICT.has(w)) return true;
+  const has=b=>b.length>=3&&DICT.has(b)&&!BLOCKED_WORDS.has(b);
+  const V='AEIOU';
+  if(w.endsWith('S')&&!w.endsWith('SS')){
+    const b=w.slice(0,-1);
+    // CATS, TAPES — but not FLYS (consonant+Y takes -IES)
+    if(has(b)&&!(b.endsWith('Y')&&!V.includes(b[b.length-2]))&&!/(S|X|Z|CH|SH)$/.test(b)) return true;
+    if(w.endsWith('ES')){
+      const b2=w.slice(0,-2);
+      if(has(b2)&&/(S|X|Z|CH|SH|O)$/.test(b2)) return true;   // BOXES, DISHES, HEROES
+      if(w.endsWith('IES')&&has(w.slice(0,-3)+'Y')) return true; // BERRIES→BERRY
+    }
+  }
+  if(w.endsWith('ED')){
+    const b=w.slice(0,-2);
+    if(b.length>=4&&has(b)&&!b.endsWith('E')&&!(b.endsWith('Y')&&!V.includes(b[b.length-2]))) return true; // BARKED
+    if(has(w.slice(0,-1))&&w.slice(0,-1).endsWith('E')) return true;                           // CARED
+    if(w.endsWith('IED')&&has(w.slice(0,-3)+'Y')) return true;                                  // TRIED
+    if(b.length>=4&&b[b.length-1]===b[b.length-2]&&has(b.slice(0,-1))) return true;            // HOPPED
+  }
+  return false;
+}
 
 // Word definitions for encyclopedia (C12: expanded to cover all 100 level theme words)
 const DEFINITIONS={
@@ -2126,6 +2189,14 @@ function drawGarden(){
 // ═══════════════════════════════════════════════════════════════
 //  GRAPHICS ENGINE — All canvas-rendered buttons & UI
 // ═══════════════════════════════════════════════════════════════
+// Size a canvas for the screen's pixel density: the backing store is w×h × devicePixelRatio
+// and the context is pre-scaled, so drawing code keeps using CSS-pixel coordinates.
+// Callers whose canvas has no CSS size of its own also set style.width/height.
+function hiDPI(cv,w,h){
+  const d=Math.min(Math.max(window.devicePixelRatio||1,1),3);
+  cv.width=Math.round(w*d);cv.height=Math.round(h*d);
+  cv.getContext('2d').setTransform(d,0,0,d,0,0);
+}
 function rRect(ctx,x,y,w,h,r){
   ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
   ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);
@@ -2134,7 +2205,7 @@ function rRect(ctx,x,y,w,h,r){
 }
 
 function drawGoldBtn(canvas,w,h){
-  canvas.width=w;canvas.height=h;
+  hiDPI(canvas,w,h);
   const ctx=canvas.getContext('2d'),r=h/2;
   ctx.shadowColor='rgba(232,184,75,0.5)';ctx.shadowBlur=14;
   const g=ctx.createLinearGradient(0,0,0,h);
@@ -2148,7 +2219,7 @@ function drawGoldBtn(canvas,w,h){
 }
 
 function drawGreenBtn(canvas,w,h){
-  canvas.width=w;canvas.height=h;
+  hiDPI(canvas,w,h);
   const ctx=canvas.getContext('2d'),r=h/2;
   ctx.shadowColor='rgba(61,179,88,0.4)';ctx.shadowBlur=12;
   const g=ctx.createLinearGradient(0,0,0,h);
@@ -2162,7 +2233,7 @@ function drawGreenBtn(canvas,w,h){
 }
 
 function drawDarkBtn(canvas,w,h){
-  canvas.width=w;canvas.height=h;
+  hiDPI(canvas,w,h);
   const ctx=canvas.getContext('2d'),r=h/2;
   const g=ctx.createLinearGradient(0,0,0,h);
   g.addColorStop(0,'#1a2a40');g.addColorStop(1,'#0a1628');
@@ -2172,7 +2243,7 @@ function drawDarkBtn(canvas,w,h){
 
 function drawGem(canvas,colorTop,colorBot){
   const w=canvas.offsetWidth||120,h=50;
-  canvas.width=w;canvas.height=h;
+  hiDPI(canvas,w,h);
   const ctx=canvas.getContext('2d'),r=10;
   const g=ctx.createLinearGradient(0,0,0,h);
   g.addColorStop(0,colorTop);g.addColorStop(1,colorBot);
@@ -2185,7 +2256,7 @@ function drawGem(canvas,colorTop,colorBot){
 
 function drawActionTile(canvas,colorA,colorB){
   const w=canvas.offsetWidth||200,h=canvas.offsetHeight||120;
-  canvas.width=w;canvas.height=h;
+  hiDPI(canvas,w,h);
   const ctx=canvas.getContext('2d'),r=18;
   const g=ctx.createLinearGradient(0,0,w,h);
   g.addColorStop(0,colorA);g.addColorStop(1,colorB);
@@ -2204,7 +2275,7 @@ function drawActionTile(canvas,colorA,colorB){
 
 function drawHeroBand(canvas,colorA,colorB){
   const w=canvas.offsetWidth||480,h=canvas.offsetHeight||130;
-  canvas.width=w;canvas.height=h;
+  hiDPI(canvas,w,h);
   const ctx=canvas.getContext('2d');
   const g=ctx.createLinearGradient(0,0,w,h);
   g.addColorStop(0,colorA);g.addColorStop(1,colorB);
@@ -2219,7 +2290,7 @@ function drawHeroBand(canvas,colorA,colorB){
 
 function drawDailyCard(canvas){
   const w=canvas.offsetWidth||400,h=72;
-  canvas.width=w;canvas.height=h;
+  hiDPI(canvas,w,h);
   const ctx=canvas.getContext('2d'),r=18;
   const g=ctx.createLinearGradient(0,0,w,h);
   g.addColorStop(0,'#2a1a06');g.addColorStop(0.5,'#3a2810');g.addColorStop(1,'#1a1006');
@@ -2232,7 +2303,7 @@ function drawDailyCard(canvas){
 
 function drawWorldCard(canvas,colorA,colorB){
   const w=canvas.offsetWidth||440,h=88;
-  canvas.width=w;canvas.height=h;
+  hiDPI(canvas,w,h);
   const ctx=canvas.getContext('2d'),r=18;
   const g=ctx.createLinearGradient(0,0,w,h);
   g.addColorStop(0,colorA);g.addColorStop(1,colorB);
@@ -2247,7 +2318,7 @@ function drawWorldCard(canvas,colorA,colorB){
 
 function drawLvlTile(canvas,state){
   const w=canvas.offsetWidth||56,h=w;
-  canvas.width=w;canvas.height=h;
+  hiDPI(canvas,w,h);
   const ctx=canvas.getContext('2d'),r=12;
   let gA,gB,bdr,glow=false;
   if(state==='done'){gA='#1a5028';gB='#0a2014';bdr='rgba(61,179,88,0.5)';}
@@ -2267,7 +2338,7 @@ function drawLvlTile(canvas,state){
 
 function drawPuTile(canvas,highlight){
   const w=canvas.offsetWidth||70,h=68;
-  canvas.width=w;canvas.height=h;
+  hiDPI(canvas,w,h);
   const ctx=canvas.getContext('2d'),r=14;
   const gA=highlight?'rgba(232,184,75,0.25)':'rgba(20,36,60,0.9)';
   const gB=highlight?'rgba(120,80,0,0.2)':'rgba(8,18,36,0.9)';
@@ -2281,20 +2352,20 @@ function drawPuTile(canvas,highlight){
 
 function drawShopItemBg(canvas,colorA,colorB,h){
   const w=canvas.offsetWidth||160;
-  canvas.width=w;canvas.height=h||110;
+  const H=h||110;hiDPI(canvas,w,H);
   const ctx=canvas.getContext('2d'),r=16;
-  const g=ctx.createLinearGradient(0,0,w,canvas.height);
+  const g=ctx.createLinearGradient(0,0,w,H);
   g.addColorStop(0,colorA);g.addColorStop(1,colorB);
-  ctx.fillStyle=g;rRect(ctx,0,0,w,canvas.height,r);ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,0.1)';ctx.lineWidth=1;rRect(ctx,0,0,w,canvas.height,r);ctx.stroke();
-  const shine=ctx.createLinearGradient(0,0,0,canvas.height*0.42);
+  ctx.fillStyle=g;rRect(ctx,0,0,w,H,r);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.1)';ctx.lineWidth=1;rRect(ctx,0,0,w,H,r);ctx.stroke();
+  const shine=ctx.createLinearGradient(0,0,0,H*0.42);
   shine.addColorStop(0,'rgba(255,255,255,0.1)');shine.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle=shine;rRect(ctx,0,0,w,canvas.height*0.42,r);ctx.fill();
+  ctx.fillStyle=shine;rRect(ctx,0,0,w,H*0.42,r);ctx.fill();
 }
 
 function drawGameBar(canvas){
   const w=canvas.offsetWidth||480,h=56;
-  canvas.width=w;canvas.height=h;
+  hiDPI(canvas,w,h);
   const ctx=canvas.getContext('2d');
   const g=ctx.createLinearGradient(0,0,0,h);
   g.addColorStop(0,'#0e2040');g.addColorStop(1,'#060d18');
@@ -2305,7 +2376,7 @@ function drawGameBar(canvas){
 
 function drawWinCard(canvas){
   const w=340,h=460;
-  canvas.width=w;canvas.height=h;
+  hiDPI(canvas,w,h);
   const ctx=canvas.getContext('2d'),r=24;
   const g=ctx.createLinearGradient(0,0,0,h);
   g.addColorStop(0,'#0e2248');g.addColorStop(0.5,'#0a1628');g.addColorStop(1,'#060c18');
@@ -2325,7 +2396,7 @@ function drawWinCard(canvas){
 function drawSceneBackground(){
   const sc=document.getElementById('scene-bg');
   const w=window.innerWidth,h=window.innerHeight;
-  sc.width=w;sc.height=h;
+  hiDPI(sc,w,h);
   const ctx=sc.getContext('2d');
   const g=ctx.createLinearGradient(0,0,0,h);
   g.addColorStop(0,'#060d18');g.addColorStop(0.5,'#0a1628');g.addColorStop(1,'#060e0a');
@@ -2347,7 +2418,7 @@ function drawSceneBackground(){
 
 function drawHomeHero(canvas){
   const w=canvas.offsetWidth||480,h=200;
-  canvas.width=w;canvas.height=h;
+  hiDPI(canvas,w,h);
   const ctx=canvas.getContext('2d');
   // Night garden scene
   const sky=ctx.createLinearGradient(0,0,0,h);
@@ -2428,7 +2499,7 @@ const WHEEL_THEMES={
 
 function buildWheel(){
   const n=G.letters.length;
-  WC.width=WSIZE;WC.height=WSIZE;
+  hiDPI(WC,WSIZE,WSIZE);
   WC.style.width=WSIZE+'px';WC.style.height=WSIZE+'px';
   G.letterPositions=G.letters.map((letter,i)=>{
     const angle=(i/n)*Math.PI*2-Math.PI/2;
@@ -2613,7 +2684,7 @@ function drawCrossword(){
   });
   const PAD=4,BADGE_W=22;
   const W=(maxC+1)*CELL+PAD*2+BADGE_W,H=(maxR+1)*CELL+PAD*2;
-  cv.width=W;cv.height=H;
+  hiDPI(cv,W,H);
 
   // Scale to fit width ≤320px AND height ≤210px
   const scale=Math.min(1,320/W,210/H);
@@ -2711,7 +2782,7 @@ function drawCrossword(){
 // Word bubble
 function drawWordBubble(word,isValid){
   const cv=document.getElementById('word-bubble-canvas');
-  const w=320,h=50;cv.width=w;cv.height=h;
+  const w=320,h=50;hiDPI(cv,w,h);cv.style.width=w+'px';cv.style.height=h+'px';
   const ctx=cv.getContext('2d'),r=25;
   const hasWord=word&&word.length>0;
   const g=ctx.createLinearGradient(0,0,0,h);
@@ -2765,7 +2836,7 @@ function renderPuTray(){
     tray.appendChild(div);
   });
   // "Watch ad" chip when hints are depleted AND player can't afford one
-  if((PD.powerups.hint||0)===0&&PD.coins<30&&!PD.settings?.noAds){
+  if((PD.powerups.hint||0)===0&&PD.coins<30&&adPlugin()){
     const adDiv=document.createElement('div');
     adDiv.className='pu-tile';
     adDiv.style.cssText='flex:1;max-width:80px;border:1px solid rgba(232,184,75,0.3);border-radius:14px;'+
@@ -2778,22 +2849,12 @@ function renderPuTray(){
   }
 }
 
-function watchAdForHints(){
-  try{
-    if(window.Capacitor?.Plugins?.AdMob){
-      Capacitor.Plugins.AdMob.showRewardVideoAd().then(()=>{
-        PD.powerups.hint=(PD.powerups.hint||0)+3;
-        save();renderPuTray();
-        toast('💡 +3 Hints unlocked!','gold',2500);
-        haptic('success');
-      }).catch(()=>toast('Ad not available right now','',2000));
-      return;
-    }
-  }catch(e){}
-  // Dev/browser fallback: grant hints anyway for testing
+async function watchAdForHints(){
+  if(!(await showRewardedAd())) return;
   PD.powerups.hint=(PD.powerups.hint||0)+3;
   save();renderPuTray();
-  toast('💡 +3 Hints added!','gold',2000);
+  toast("💡 +3 Hints unlocked!","gold",2500);
+  haptic("success");
 }
 
 // ─── INTERACTION ─────────────────────────────────
@@ -2841,11 +2902,20 @@ WC.addEventListener('mouseleave',e=>{if(G.isDragging){G.isDragging=false;checkWo
 WC.addEventListener('touchstart',onStart,{passive:false});
 WC.addEventListener('touchmove',onMove,{passive:false});
 WC.addEventListener('touchend',onEnd,{passive:false});
+// A system gesture, notification or incoming call can cancel a touch mid-swipe:
+// drop the partial path without submitting it, so the wheel never stays stuck mid-drag.
+function cancelSwipe(){
+  if(!G.isDragging&&!G.currentPath.length) return;
+  G.isDragging=false;G.currentPath=[];updateBubble();
+}
+WC.addEventListener('touchcancel',cancelSwipe);
+window.addEventListener('blur',cancelSwipe);
+document.addEventListener('visibilitychange',()=>{if(document.hidden) cancelSwipe();});
 
 function updateBubble(){
   const word=G.currentPath.map(i=>G.letters[i]).join('');
   const valid=word.length>=3&&!G.foundWords.has(word)&&!G.foundBonus.has(word)&&
-    (G.wordDefs.some(w=>w.word===word)||G.bonusList.includes(word)||DICT.has(word));
+    (G.wordDefs.some(w=>w.word===word)||G.bonusList.includes(word)||isWord(word));
   drawWordBubble(word,valid);
 }
 
@@ -2896,7 +2966,6 @@ function usePowerup(type,cost){
     if(!unfound.length) return;
     const pick=unfound[Math.floor(Math.random()*unfound.length)];
     G.foundWords.add(pick.word);drawCrossword();updateProgBar();
-    addCoins(-(cost*2));// Reveal is expensive — extra cost
     toast(`🔮 "${pick.word}" revealed!`,'green');
     if(G.foundWords.size===G.wordDefs.length) setTimeout(showWin,500);
   } else if(type==='extra'){
@@ -2930,14 +2999,13 @@ function startBlitz(){
 function showBlitzResult(){
   if(G.stuckInterval){clearInterval(G.stuckInterval);G.stuckInterval=null;}
   // Flash Challenge resolution (B11 fix)
-  if(G.activeFlashKey&&PD.dailyDone[G.activeFlashKey]==='pending'){
+  if(G.activeFlashKey&&!PD.dailyDone[G.activeFlashKey]){
     if(G.blitzScore>=300){
       PD.dailyDone[G.activeFlashKey]='done';
       addCoins(500);addXP(200);
       toast('⚡ Flash Challenge Complete! +500🪙','gold',4000);
       spawnParticles(20,window.innerWidth/2,window.innerHeight*0.4);
     } else {
-      delete PD.dailyDone[G.activeFlashKey]; // allow retry — not marked done
       toast(`⚡ ${G.blitzScore}/300 — not quite! Flash window still open, try again!`,'',3500);
     }
     G.activeFlashKey=null;save();
@@ -2977,7 +3045,7 @@ function showWin(){
   // Time bonus
   const elapsed=(Date.now()-G.startTime)/1000;
   const speedBonus=elapsed<60?200:elapsed<120?100:0;
-  if(speedBonus>0){G.coinsEarned+=speedBonus;addCoins(speedBonus);}
+  if(speedBonus>0&&(!G.isReplay||stars>prevStars)){G.coinsEarned+=speedBonus;addCoins(speedBonus);}
   // Achievements
   checkAchievements('levels',Object.keys(PD.completed).length);
   checkAchievements('perfectlevels',Object.values(PD.completed).filter(v=>v>=3).length);
@@ -2998,7 +3066,7 @@ function showWin(){
   }
   if(G.isDaily){
     PD.dailyDone[todayStr()]={stars,coins:G.coinsEarned};
-    checkAchievements('daily',Object.keys(PD.dailyDone).length);
+    checkAchievements('daily',countDailyPuzzles());
   }
   // Detect world unlock: check if this was a NEW level completion that crossed an unlockAt threshold
   const totalDoneNow=Object.keys(PD.completed).length;
@@ -3014,18 +3082,9 @@ function showWin(){
     });
   }
   save();
-  // Interstitial ad: every 3rd non-daily level completion
-  if(!G.isDaily&&!PD.settings?.noAds&&(PD.levelsCompletedTotal%3===0)){
-    setTimeout(async()=>{
-      try{
-        if(window.Capacitor?.Plugins?.AdMob&&Capacitor.isNativePlatform()){
-          await Capacitor.Plugins.AdMob.prepareInterstitial({adId: AD_UNITS.interstitial});
-          await Capacitor.Plugins.AdMob.showInterstitial();
-          // Pre-load next one in background after showing
-          setTimeout(()=>prepareInterstitialAd(),2000);
-        }
-      }catch(e){console.warn('Interstitial show:',e);}
-    },800);// slight delay so win overlay paints first
+  // Interstitial ad: every 3rd non-daily level completion, none in a player's first 6 levels
+  if(!G.isDaily&&!PD.settings?.noAds&&PD.levelsCompletedTotal>=6&&(PD.levelsCompletedTotal%3===0)){
+    setTimeout(showInterstitialAd,800);// slight delay so win overlay paints first
   }
   // Win card
   drawWinCard(document.getElementById('win-card-canvas'));
@@ -3082,7 +3141,7 @@ function promptAppReview(){
     }
   }catch(e){}
   // Fallback: gentle in-game prompt
-  const el=document.createElement('div');
+  const el=document.createElement('div');el.id='review-prompt';
   el.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:280;'+
     'background:linear-gradient(135deg,#1a2a1a,#0e1a0e);border:1px solid rgba(232,184,75,0.4);'+
     'border-radius:18px;padding:14px 20px;max-width:300px;text-align:center;'+
@@ -3162,6 +3221,8 @@ function startLevel(wi,li,mode,isDaily){
   document.getElementById('blitz-result').classList.remove('show');
   const world=WORLDS[wi],level=world.levels[li];
   G.worldIdx=wi;G.levelIdx=li;G.mode=mode||'classic';G.isDaily=isDaily||false;
+  G.isReplay=!G.isDaily&&G.mode!=='blitz'&&(PD.completed[`${wi}_${li}`]||0)>0;
+  if(G.isReplay) setTimeout(()=>toast('🔁 Replay — coins reduced to 20%','',2200),600);
   G.letters=[...level.letters];
   G.wordDefs=computeLayout(level.words);
   G.bonusList=level.bonus||[];
@@ -3290,13 +3351,46 @@ function handleBackPress(){
   }
   // If in game → pause
   if(document.getElementById('screen-game').classList.contains('active')){pauseGame();return;}
+  // Dismiss the review prompt if it is showing
+  const rp=document.getElementById('review-prompt');
+  if(rp){rp.remove();armBackHistory();return;}
   // Otherwise navigate back in stack
   const prev=NAV_STACK.pop();
-  if(prev) navTo(prev);
-  else if(!document.getElementById('screen-home').classList.contains('active')) navTo('home');
-  // Repush so Android back fires again next time
-  history.pushState(null,'',location.href);
+  if(prev||!document.getElementById('screen-home').classList.contains('active')){
+    navTo(prev||'home');
+    armBackHistory();
+    return;
+  }
+  // On the home screen: first press warns, second press exits the app. The history
+  // entry was just consumed and is not re-pushed, so the next Android back closes the app.
+  backHistoryArmed=false;
+  toast('Press back again to exit','',2000);
+  clearTimeout(backExitTimer);
+  backExitTimer=setTimeout(armBackHistory,2000); // re-arm if they don't press again
 }
+// One extra history entry lets Android's back button arrive as a popstate event
+let backHistoryArmed=false,backExitTimer=null;
+function armBackHistory(){
+  if(backHistoryArmed) return;
+  history.pushState(null,'',location.href);
+  backHistoryArmed=true;
+}
+
+// ── App lifecycle: pause gameplay, timers, animations and audio while backgrounded
+function onAppHidden(){
+  const inGame=document.getElementById('screen-game').classList.contains('active');
+  const overlayUp=document.getElementById('win-overlay').classList.contains('show')||
+    document.getElementById('blitz-result').classList.contains('show');
+  if(inGame&&!gamePaused&&!overlayUp) pauseGame();   // stops wheel anim + blitz timer, shows Resume
+  stopGardenAnimation();
+  try{if(audioCtx&&audioCtx.state==='running') audioCtx.suspend();}catch(e){}
+}
+function onAppVisible(){
+  try{if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();}catch(e){}
+  if(document.getElementById('screen-garden')?.classList.contains('active')) startGardenAnimation();
+}
+document.addEventListener('visibilitychange',()=>{document.hidden?onAppHidden():onAppVisible();});
+window.addEventListener('pagehide',onAppHidden);
 
 function exitGame(){
   stopWheelAnim();
@@ -3424,24 +3518,30 @@ function renderLevelSelect(wi){
 // ═══════════════════════════════════════════════════════════════
 //  LOGIN BONUS
 // ═══════════════════════════════════════════════════════════════
-const LOGIN_REWARDS=[50,75,100,125,150,200,300,400,500,750];
+const LOGIN_REWARDS=[50,75,100,150,200,300,500]; // 7-day cycle
+// Consecutive claims so far; 0 if the chain is broken (last claim before yesterday)
+function loginChain(){
+  if(PD.lastClaim===todayStr()||PD.lastClaim===dateStrOffset(-1)) return PD.claimDay||0;
+  return 0;
+}
 function renderLoginBonus(){
   const today=todayStr();
   const claimed=PD.lastClaim===today;
   const days=document.getElementById('login-days');
   days.innerHTML='';
+  const chain=loginChain();
+  const doneInCycle=claimed?((chain-1)%7)+1:chain%7;
   for(let i=0;i<7;i++){
     const d=document.createElement('div');
-    const dayNum=((PD.claimDay||0)-1+i)%10;
-    const isClaimed=i<(PD.dayStreak%7);
-    const isToday=i===(PD.dayStreak%7)-1||(!PD.dayStreak&&i===0);
+    const isClaimed=i<doneInCycle;
+    const isToday=!claimed&&i===doneInCycle;
     d.className='login-day'+(isClaimed?' done':'')+(isToday&&!claimed?' today':'');
     d.textContent=isClaimed?'✓':(i+1);
     days.appendChild(d);
   }
-  const nextReward=LOGIN_REWARDS[Math.min((PD.claimDay||0),LOGIN_REWARDS.length-1)];
-  document.getElementById('login-reward').textContent=claimed?`Next reward: ${LOGIN_REWARDS[Math.min((PD.claimDay||0),LOGIN_REWARDS.length-1)]}🪙 tomorrow`:`Today: +${nextReward}🪙`;
-  document.getElementById('login-label').textContent=`Day ${(PD.dayStreak||0)+1} Login Bonus`;
+  const nextReward=LOGIN_REWARDS[chain%7];
+  document.getElementById('login-reward').textContent=claimed?`Next reward: ${nextReward}🪙 tomorrow`:`Today: +${nextReward}🪙`;
+  document.getElementById('login-label').textContent=`Day ${claimed?((chain-1)%7)+1:(chain%7)+1} Login Bonus`;
   const btn=document.getElementById('login-claim-btn');
   btn.disabled=claimed;
   btn.textContent=claimed?'Claimed ✓':'Claim!';
@@ -3450,9 +3550,10 @@ function renderLoginBonus(){
 function claimLoginBonus(){
   const today=todayStr();
   if(PD.lastClaim===today){toast('Already claimed today!','');return;}
-  const reward=LOGIN_REWARDS[Math.min(PD.claimDay||0,LOGIN_REWARDS.length-1)];
+  const chain=loginChain(); // resets to 0 after a missed day
+  const reward=LOGIN_REWARDS[chain%7];
   PD.lastClaim=today;
-  PD.claimDay=(PD.claimDay||0)+1;
+  PD.claimDay=chain+1;
   PD.achievements['_totalLogins']=(PD.achievements['_totalLogins']||0)+1;
   addCoins(reward);addXP(reward/2);
   checkAchievements('logins',PD.achievements['_totalLogins']);
@@ -3697,7 +3798,7 @@ function renderShop(){
       strip.className='theme-strip';
       const drawThemeChipCanvas=(cv,th)=>{
         const W=86,H=64;
-        cv.width=W;cv.height=H;
+        hiDPI(cv,W,H);cv.style.width=W+'px';cv.style.height=H+'px';
         const ctx=cv.getContext('2d');
         // Background
         const bg=ctx.createLinearGradient(0,0,0,H);
@@ -3828,51 +3929,120 @@ const AD_UNITS = {
 //   rewarded:     'ca-app-pub-XXXXXXXXXXXXXXXX/NNNNNNNNNN',
 // };
 
+// ─── AdMob runtime ───────────────────────────────
+// Flow: initialize → UMP consent (EEA/UK) → only request ads if canRequestAds.
+// Failure stance: any ad error fails closed (no ad, no reward) and never blocks play.
+const AD_STATE={ready:false,canRequestAds:false,privacyOptionsRequired:false,bannerShown:false,bannerWanted:true};
+const BANNER_NAV_MARGIN=52; // dp — keep the banner above the bottom nav bar
+function adPlugin(){
+  return (window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.Plugins?.AdMob)||null;
+}
 async function initAdMob(){
-  if(!window.Capacitor||!Capacitor.isNativePlatform()) return;
+  const AdMob=adPlugin();
+  if(!AdMob) return;
   try{
-    await Capacitor.Plugins.AdMob.initialize({
-      requestTrackingAuthorization: false,
-      initializeForTesting: false, // false = use real/test ad unit IDs directly
-    });
-    // Banner — bottom of screen, shown persistently
-    await Capacitor.Plugins.AdMob.showBanner({
-      adId: AD_UNITS.banner,
-      adSize: 'BANNER',
-      position: 'BOTTOM_CENTER',
-      margin: 0,
-    });
+    await AdMob.initialize({initializeForTesting:false});
+    // Google UMP consent — required before serving ads in the EEA/UK
+    let info=await AdMob.requestConsentInfo();
+    if(!info.canRequestAds&&info.isConsentFormAvailable&&info.status==='REQUIRED'){
+      info=await AdMob.showConsentForm();
+    }
+    AD_STATE.canRequestAds=!!info.canRequestAds;
+    AD_STATE.privacyOptionsRequired=info.privacyOptionsRequirementStatus==='REQUIRED';
+    updatePrivacyOptionsRow();
+    AD_STATE.ready=true;
+    if(!AD_STATE.canRequestAds) return;
+    const onGame=document.getElementById('screen-game')?.classList.contains('active');
+    if(!onGame) await showBannerAd();
+    prepareInterstitialAd();
   }catch(e){console.warn('AdMob init:',e);}
+}
+async function showBannerAd(){
+  AD_STATE.bannerWanted=true;
+  const AdMob=adPlugin();
+  if(!AdMob||!AD_STATE.canRequestAds||PD.settings?.noAds) return;
+  try{
+    if(AD_STATE.bannerShown){await AdMob.resumeBanner();}
+    else{
+      await AdMob.showBanner({adId:AD_UNITS.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:BANNER_NAV_MARGIN});
+      AD_STATE.bannerShown=true;
+    }
+    document.body.classList.add('has-banner');
+  }catch(e){console.warn('showBanner:',e);}
+}
+async function hideBannerAd(){
+  AD_STATE.bannerWanted=false;
+  document.body.classList.remove('has-banner');
+  const AdMob=adPlugin();
+  if(!AdMob||!AD_STATE.bannerShown) return;
+  try{await AdMob.hideBanner();}catch(e){console.warn('hideBanner:',e);}
+}
+// Settings → "Privacy options" (UMP requires a way to change consent)
+function updatePrivacyOptionsRow(){
+  const row=document.getElementById('settings-privacy-options');
+  if(row) row.style.display=AD_STATE.privacyOptionsRequired?'':'none';
+}
+async function openAdPrivacyOptions(){
+  const AdMob=adPlugin();
+  if(!AdMob) return;
+  try{
+    await AdMob.showPrivacyOptionsForm();
+    const info=await AdMob.requestConsentInfo();
+    AD_STATE.canRequestAds=!!info.canRequestAds;
+    if(!AD_STATE.canRequestAds) hideBannerAd();
+  }catch(e){toast('Privacy options unavailable right now','',2000);}
 }
 
 // Prepare an interstitial in the background so it is ready to show
+let interstitialReady=false;
 async function prepareInterstitialAd(){
-  if(!window.Capacitor?.Plugins?.AdMob||!Capacitor.isNativePlatform()) return;
-  if(PD.settings?.noAds) return;
+  const AdMob=adPlugin();
+  if(!AdMob||!AD_STATE.canRequestAds||PD.settings?.noAds) return;
   try{
-    await Capacitor.Plugins.AdMob.prepareInterstitial({adId: AD_UNITS.interstitial});
-  }catch(e){console.warn('prepareInterstitial:',e);}
+    await AdMob.prepareInterstitial({adId:AD_UNITS.interstitial});
+    interstitialReady=true;
+  }catch(e){interstitialReady=false;console.warn('prepareInterstitial:',e);}
+}
+async function showInterstitialAd(){
+  const AdMob=adPlugin();
+  if(!AdMob||!AD_STATE.canRequestAds||PD.settings?.noAds||!interstitialReady) return;
+  interstitialReady=false;
+  try{await AdMob.showInterstitial();}catch(e){console.warn('showInterstitial:',e);}
+  setTimeout(prepareInterstitialAd,2000);
+}
+
+// Rewarded video — the reward is granted ONLY on the SDK's Rewarded event
+// (closing the ad early grants nothing). Resolves true if the reward was earned.
+async function showRewardedAd(){
+  const AdMob=adPlugin();
+  if(!AdMob) return false;
+  if(!AD_STATE.canRequestAds){toast('Ads unavailable right now','',2000);return false;}
+  let earned=false;
+  const handles=[];
+  try{
+    handles.push(await AdMob.addListener('onRewardedVideoAdReward',()=>{earned=true;}));
+    const closed=new Promise(res=>{
+      AdMob.addListener('onRewardedVideoAdDismissed',()=>res()).then(h=>handles.push(h));
+      AdMob.addListener('onRewardedVideoAdFailedToShow',()=>res()).then(h=>handles.push(h));
+    });
+    await AdMob.prepareRewardVideoAd({adId:AD_UNITS.rewarded});
+    await Promise.race([AdMob.showRewardVideoAd().then(()=>{earned=true;}),closed]);
+  }catch(e){
+    console.warn('rewarded:',e);
+    if(!earned) toast('Ad not available right now','',2000);
+  }finally{
+    handles.forEach(h=>{try{h.remove();}catch(_){}});
+  }
+  return earned;
 }
 async function watchAdForCoins(){
-  if(!window.Capacitor||!Capacitor.isNativePlatform()){
-    toast('📺 Ad reward: +50 coins!','green',3000);
-    addCoins(50);
-    return;
-  }
-  const AdMob=Capacitor.Plugins.AdMob;
-  const listener=await AdMob.addListener('onRewardedVideoAdRewarded',()=>{
+  if(!adPlugin()){toast('Ads are only available in the app','',2000);return;}
+  if(await showRewardedAd()){
     addCoins(50);
     toast('📺 +50 coins!','green',2000);
-    listener.remove();
-  });
-  try{
-    await AdMob.prepareRewardVideoAd({adId: AD_UNITS.rewarded});
-    await AdMob.showRewardVideoAd();
-  }catch(e){
-    listener.remove();
-    toast('Ad not available right now','red',2000);
   }
 }
+
 
 // ═══════════════════════════════════════════════════════════════
 //  LEADERBOARD (simulated — wire to backend for live)
@@ -3998,6 +4168,7 @@ function spawnScorePop(text,cx,cy){
 function startAmbientLeaves(){
   const leaves=['🍃','🌿','🍀'];
   setInterval(()=>{
+    if(document.hidden) return; // no DOM churn while backgrounded
     const p=document.createElement('div');
     p.className='particle';p.style.position='fixed';p.style.zIndex='1';p.style.opacity='0.5';
     p.textContent=leaves[Math.floor(Math.random()*leaves.length)];
@@ -4018,7 +4189,7 @@ let toastQueue=[];
 function toast(msg,type='',dur=2200){
   const w=Math.min(msg.length*9.5+32,360),h=40;
   const cv=document.createElement('canvas');
-  cv.width=w;cv.height=h;
+  hiDPI(cv,w,h);cv.style.width=w+'px';cv.style.height=h+'px';
   const ctx=cv.getContext('2d'),r=20;
   const g=ctx.createLinearGradient(0,0,0,h);
   if(type==='gold'){g.addColorStop(0,'#2a1a04');g.addColorStop(1,'#0e0802');}
@@ -4113,6 +4284,7 @@ function showClueFlash(wd){
 
 // Stuck timer — ticks every second; after 90s without a target find, auto-shows a clue
 function tickStuckTimer(){
+  if(document.hidden||gamePaused) return;
   if(G.mode==='blitz'||!G.wordDefs||!G.wordDefs.length) return;
   G.stuckSeconds++;
   if(G.stuckSeconds>=90){
@@ -4134,6 +4306,7 @@ const NAV_MAP={home:'home',map:'map',garden:'garden',achievements:'achievements'
 // Navigation history stack for back button
 const NAV_STACK=[];
 function navTo(id){
+  if(typeof armBackHistory==='function'&&id!=='home') armBackHistory();
   // Stop garden animation when leaving
   if(id!=='garden') stopGardenAnimation();
   // Push to stack (don't push same screen or game)
@@ -4151,7 +4324,8 @@ function navTo(id){
   const hideNav=['game'];
   const isGame=hideNav.includes(id);
   document.getElementById('bottom-nav').style.display=isGame?'none':'flex';
-  document.getElementById('ad-bar').style.display=isGame?'none':'flex';
+  // Native AdMob banner never shows over gameplay (avoids accidental taps on the wheel)
+  if(isGame) hideBannerAd(); else if(AD_STATE.ready) showBannerAd();
   // Screen-specific init
   if(id==='home'){updateHomeStats();renderLoginBonus();renderHomeActions();showWordOfTheDay();}
   if(id==='shop'){renderShop();updateAllCoinDisplays();}
@@ -4698,9 +4872,8 @@ function checkFlashChallenge(){
     <div style="font-size:10px;color:rgba(180,130,255,0.6);margin-top:2px;">⏰ ${mins}min remaining</div></div>
     <div style="font-family:Cinzel,serif;font-size:18px;color:#ffd070;font-weight:700;">500🪙</div></div>`;
   banner.onclick=()=>{
-    PD.dailyDone[key]='pending'; // mark pending — completion + reward handled in showBlitzResult
-    G.activeFlashKey=key;
-    save();banner.remove();
+    G.activeFlashKey=key; // in memory only — completion + reward handled in showBlitzResult
+    banner.remove();
     toast('⚡ Flash Challenge! Score 300+ in Blitz to earn 500🪙!','',2500);
     // Start a random blitz game immediately
     setTimeout(()=>startRandomBlitz(),400);
@@ -4886,15 +5059,18 @@ function checkWord(){
   if(word.length<3) return;
   if(G.foundWords.has(word)||G.foundBonus.has(word)){toast('Already found! ✓','');return;}
   const targetMatch=G.wordDefs.find(w=>w.word===word);
-  const isBonus=G.bonusList.includes(word);
-  const inDict=DICT.has(word);
+  const isBonus=G.bonusList.includes(word)&&!BLOCKED_WORDS.has(word);
+  const inDict=isWord(word);
   if(!targetMatch&&!isBonus&&!inDict){playSound('wrong');haptic('error');shakeWheel();return;}
   const mult=getSeasonalBonus();
+  // Replays of a cleared campaign level pay 20% coins and 50% XP (blitz never counts as a replay)
+  const replay=G.isReplay&&!G.isDaily&&G.mode!=='blitz';
+  const coinMult=replay?0.2:1,xpMult=replay?0.5:1;
   if(targetMatch&&!G.foundWords.has(word)){
     G.foundWords.add(word);
     G.stuckSeconds=0; // reset stuck timer — player found a target word
-    const coins=Math.round(word.length*8*mult);
-    const xp=word.length*4;
+    const coins=Math.max(1,Math.round(word.length*8*mult*coinMult));
+    const xp=Math.round(word.length*4*xpMult);
     G.coinsEarned+=coins;G.xpEarned+=xp;
     addCoins(coins);addXP(xp);
     if(!PD.weeklyDate||PD.weeklyDate!==weekStr()){PD.weeklyScore=0;PD.weeklyDate=weekStr();}
@@ -4930,8 +5106,9 @@ function checkWord(){
   }
   if((isBonus||inDict)&&!G.foundBonus.has(word)){
     G.foundBonus.add(word);
-    const coins=Math.round((isBonus?word.length*5:word.length*3)*mult);
-    G.coinsEarned+=coins;addCoins(coins);addXP(coins/2);
+    const base=(isBonus?word.length*5:word.length*3)*mult;
+    const coins=Math.max(1,Math.round(base*coinMult));
+    G.coinsEarned+=coins;addCoins(coins);addXP(Math.round(base/2*xpMult));
     PD.totalWords++;addToEncyclopedia(word);
     PD.achievements['_totalBonus']=(PD.achievements['_totalBonus']||0)+1;
     checkAchievements('bonus',PD.achievements['_totalBonus']);
@@ -5057,9 +5234,9 @@ window.addEventListener('load',()=>{
       handleBackPress();
     }
   });
-  window.addEventListener('popstate',()=>handleBackPress());
+  window.addEventListener('popstate',()=>{backHistoryArmed=false;handleBackPress();});
   // Push a history state so popstate fires on Android back
-  history.pushState(null,'',location.href);
+  armBackHistory();
   setInterval(checkFlashChallenge,1800000);
   console.log('🍃 Leafy Word Connect — Master Build v3');
 });

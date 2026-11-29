@@ -1,6 +1,6 @@
 # Leafy Word Connect
 
-A Wordscapes-style mobile word puzzle game built as a single, self-contained HTML file. Features 100+ levels across 10 themed worlds, daily puzzles, blitz mode, zen mode, an interactive garden builder, achievements, an encyclopedia, weekly tournaments, and seasonal events. The entire game—HTML, CSS, and JavaScript—is bundled into one file for simple deployment to Android via Capacitor 6 with AdMob ad integration.
+A Wordscapes-style mobile word puzzle game built as a single, self-contained HTML file. Features 100+ levels across 10 themed worlds, daily puzzles, blitz mode, zen mode, an interactive garden builder, achievements, an encyclopedia, weekly tournaments, and seasonal events. The entire game—HTML, CSS, and JavaScript—is bundled into one file for simple deployment to Android via Capacitor 8 with AdMob ad integration.
 
 ## Tech Stack
 
@@ -11,7 +11,7 @@ A Wordscapes-style mobile word puzzle game built as a single, self-contained HTM
 | Rendering | HTML5 Canvas | Native | All UI components (buttons, tiles, cards, animations) drawn procedurally on canvas |
 | Storage | LocalStorage | Browser API | Persistent game state (progress, coins, achievements, garden) |
 | Styling | CSS3 (vanilla, no preprocessor) | Native | Grid, flexbox, custom properties (CSS variables), animations, gradients |
-| Mobile Wrapper | Capacitor | 6.x | Android app packaging and native integration |
+| Mobile Wrapper | Capacitor | 8.x (Android API 36, JDK 21) | Android app packaging and native integration |
 | Monetization | AdMob | Community plugin | Banner and interstitial ads |
 | Build | Node.js script | Custom | Copies `wordconnect.html` to `www/index.html` for Capacitor |
 
