@@ -10,7 +10,10 @@
    - **Interstitial** → type: Interstitial → copy ID
    - **Rewarded** → type: Rewarded → copy ID
 
-### Replace test IDs in two places:
+### Replace test IDs in three places:
+
+**`android/app/src/main/AndroidManifest.xml`** — the `com.google.android.gms.ads.APPLICATION_ID` meta-data value (this is the one the Android SDK actually reads).
+
 
 **`wordconnect.html`** — find `const AD_UNITS = {` and replace:
 ```javascript
@@ -52,31 +55,21 @@ You'll be prompted for:
 
 ---
 
-## Step 3 — Build the Signed Release APK
+## Step 3 — Build the Signed Release Bundle
 
-Set environment variables, then build:
+Needs **JDK 21** (Capacitor 8). The script finds an installed JDK 21 if `JAVA_HOME` isn't set.
 
 ```powershell
-# PowerShell
-$env:KEYSTORE_PATH = "C:\path\to\leafy-release.jks"
+$env:KEYSTORE_PATH = "C:path	oleafy-release.jks"
 $env:KEYSTORE_PASS = "your-keystore-password"
 $env:KEY_ALIAS     = "leafy-key"
 $env:KEY_PASS      = "your-key-password"
-
-# Build
-npm run build
-npm run sync
-cd android
-.\gradlew assembleRelease
+npm run release
 ```
 
-Output: `android/app/build/outputs/apk/release/app-release.apk`
-
-Or for an AAB (required for Play Store):
-```powershell
-.\gradlew bundleRelease
-```
-Output: `android/app/build/outputs/bundle/release/app-release.aab`
+Output: `android/app/build/outputs/bundle/release/app-release.aab` (upload this to Play).
+Add `-- --apk` to also build `app-release.apk` for installing on your own phone.
+The script warns if test ad IDs are still in place.
 
 ---
 
@@ -115,10 +108,8 @@ New levels and seasonal events added regularly!
 ```
 
 ### Privacy Policy URL:
-Host `privacy-policy.html` on GitHub Pages:
-1. Go to your repo on GitHub → Settings → Pages
-2. Source: Deploy from branch → main → / (root)
-3. Your URL will be: `https://kirmalo.github.io/leafy-word-connect/privacy-policy.html`
+Already live (GitHub Pages serves this repo from `master`):
+`https://christopherpettus.com/leafy-word-connect/privacy-policy.html` — the in-app Settings link uses this URL.
 
 ---
 
@@ -136,10 +127,10 @@ In Play Console → Content Rating → fill out questionnaire:
 
 ## Step 6 — Final Pre-Launch Checks
 
-- [ ] Real AdMob IDs in `wordconnect.html` (`AD_UNITS`) and `capacitor.config.json`
+- [ ] Real AdMob IDs in `wordconnect.html` (`AD_UNITS`), `AndroidManifest.xml` and `capacitor.config.json`
 - [ ] `npm run build && npm run sync` run after ID swap
 - [ ] Release AAB built with keystore signing
-- [ ] Privacy policy hosted and URL confirmed live
+- [x] Privacy policy hosted and URL confirmed live
 - [ ] All Play Console fields filled (description, screenshots, content rating)
 - [ ] Review `versionCode` in `android/app/build.gradle` (currently `1`)
 - [ ] Test on a physical device with the release APK before submitting

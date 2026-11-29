@@ -116,6 +116,32 @@ All of these are either non-words or unformable from the wheel. Replace each wit
 
 ---
 
+## 🟢 GROUP 8 — Difficulty, Ads, Polish, Release Tooling (2026-11-29)
+
+- [x] **N1** Difficulty curve:
+  - Worlds 1–4 keep 6-letter wheels and 3 targets.
+  - Herbs has 4 targets, and Harvest and Night have 5 (still 6-letter wheels).
+  - Autumn, Deep Sea and Cosmos use **7-letter wheels**: 5 targets in Autumn, 6 in Deep Sea and Cosmos.
+  - Every grid stays connected and at most 10×9 cells.
+  - Obscure bonus words were replaced in all worlds, and every WOTD entry except SOLAR (below) can be found in its world.
+  - DICT now allows 7-letter words, and 58 words were added.
+  - Known leftovers: Aurora (2 bonus words) and Twilight Hour (3) can't get more without changing world 4 targets. The WOTD SOLAR still can't be made from any Sky wheel (it was already broken).
+- [x] **N2** Rewarded ads:
+  - Watch an ad to double the level's coins on the win screen (once per win).
+  - Watch an ad for a free Streak Shield in the shop.
+  - Daily cap of 10 rewarded ads (`REWARDED_DAILY_CAP`).
+- [x] **N3** Interstitial pacing: shown on the Next/Back tap (never over the win screen), with at least 90 s between full-screen ads (`INTERSTITIAL_MIN_GAP_MS`).
+- [x] **N4** Real-money items (coin packs, Remove Ads) are hidden while `IAP_ENABLED=false`; `buyIAP` is still a stub until Play Billing is added.
+- [x] **N5** Polish:
+  - `@capacitor/haptics` installed, so the existing `haptic()` calls now buzz on Android.
+  - Cinzel and Nunito are embedded (OFL), so fonts work offline; the source woff2 files are in `fonts/`.
+  - Safe-area insets on screens, overlays and toasts (`viewport-fit=cover`), and zoom is no longer blocked.
+  - `prefers-reduced-motion` is honoured.
+  - Shuffle uses Fisher–Yates.
+- [x] **N6** Release tooling: `npm run release` builds the signed AAB (checks the keystore env vars, finds JDK 21, warns about test ad IDs). `versionName` is set to 1.0.0. The privacy link points at the live GitHub Pages URL.
+
+---
+
 ## ✅ Already Done (reference)
 
 All items from the first review (S1–S9, A1–A17, B1–B7, C1–C8) were resolved on 2026-05-23.  
