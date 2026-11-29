@@ -862,6 +862,29 @@ body{font-family:'Nunito',sans-serif;color:var(--text-bright);position:relative;
 #ad-bar{display:none !important;}
 body.has-banner .screen{padding-bottom:132px;} /* nav (52) + adaptive banner (~60) + gap */
 .ad-micro-label{font-size:8px;color:rgba(255,255,255,0.15);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;}
+/* ════════════════════════
+   REWARD GRANTED POPUP (shown after a rewarded ad pays out)
+════════════════════════ */
+#reward-granted{
+  position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;
+  background:rgba(3,8,14,0.72);padding:env(safe-area-inset-top,0) 24px env(safe-area-inset-bottom,0);
+}
+#reward-granted.show{display:flex;}
+.rg-card{
+  width:100%;max-width:300px;text-align:center;padding:26px 22px 20px;border-radius:24px;
+  background:linear-gradient(160deg,#1f4a2a,#0e2a14 55%,#081a0e);
+  border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(232,184,75,0.15),0 18px 50px rgba(0,0,0,0.6);
+  animation:rgPop 0.45s cubic-bezier(.2,1.4,.4,1) both;
+}
+@keyframes rgPop{from{transform:scale(0.6);opacity:0;}to{transform:scale(1);opacity:1;}}
+.rg-check{font-size:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--green3);margin-bottom:10px;}
+.rg-icon{font-size:58px;line-height:1;margin-bottom:8px;filter:drop-shadow(0 4px 10px rgba(232,184,75,0.5));}
+.rg-amount{font-family:Cinzel,serif;font-size:30px;font-weight:700;color:var(--gold2);}
+.rg-detail{font-size:13px;color:var(--text-bright);opacity:0.8;margin:6px 0 16px;}
+.rg-btn{
+  display:inline-block;padding:11px 34px;border-radius:50px;border:none;cursor:pointer;
+  background:linear-gradient(180deg,var(--gold2),var(--gold-dark));color:#1a0e04;font-weight:800;font-size:15px;
+}
 </style>
 </head>
 <body>
@@ -1288,6 +1311,17 @@ body.has-banner .screen{padding-bottom:132px;} /* nav (52) + adaptive banner (~6
 
 <!-- TOAST -->
 <div id="toast-container"></div>
+
+<!-- Reward granted popup (rewarded ads) -->
+<div id="reward-granted" role="alertdialog" aria-live="assertive" aria-labelledby="rg-amount" onclick="if(event.target===this)closeRewardGranted()">
+  <div class="rg-card">
+    <div class="rg-check">✓ Reward granted</div>
+    <div class="rg-icon" id="rg-icon">🪙</div>
+    <div class="rg-amount" id="rg-amount">+50 coins</div>
+    <div class="rg-detail" id="rg-detail">Thanks for watching!</div>
+    <button class="rg-btn" onclick="closeRewardGranted()">Collect</button>
+  </div>
+</div>
 
 <!-- AD BAR -->
 <div id="ad-bar">
@@ -2904,8 +2938,7 @@ async function watchAdForHints(){
   if(!(await showRewardedAd())) return;
   PD.powerups.hint=(PD.powerups.hint||0)+3;
   save();renderPuTray();
-  toast("💡 +3 Hints unlocked!","gold",2500);
-  haptic("success");
+  rewardGranted("💡","+3 Hints",`You now have ${PD.powerups.hint} hints`);
 }
 
 // ─── INTERACTION ─────────────────────────────────
@@ -3165,7 +3198,7 @@ function showWin(){
       if(await showRewardedAd()){
         addCoins(doubleAmt);updateHomeStats();
         db.textContent=`✅ +${doubleAmt}🪙 added!`;
-        toast(`📺 Coins doubled! +${doubleAmt}🪙`,'gold',2500);
+        rewardGranted('🪙',`+${doubleAmt} coins`,'Level coins doubled!');
       }else{delete db.dataset.used;db.style.opacity='';}
     };
     btns.appendChild(db);
@@ -3398,6 +3431,8 @@ function hidePause(){
 }
 
 function handleBackPress(){
+  // Reward popup open → close it
+  if(document.getElementById('reward-granted')?.classList.contains('show')){closeRewardGranted();return;}
   // If settings overlay open → close it
   if(document.getElementById('settings-overlay').style.display==='flex'){closeSettings();return;}
   // If name-prompt open → ignore back (first-launch required)
@@ -4129,7 +4164,7 @@ async function showRewardedAd(){
 async function watchAdForShield(){
   if(await showRewardedAd()){
     PD.streakShield=(PD.streakShield||0)+1;save();
-    toast(`🛡️ Free Streak Shield! (${PD.streakShield} held)`,'gold',2500);
+    rewardGranted('🛡️','+1 Streak Shield',`You now hold ${PD.streakShield}`);
     if(document.getElementById('screen-shop')?.classList.contains('active')) renderShop();
   }
 }
@@ -4137,7 +4172,7 @@ async function watchAdForCoins(){
   if(!adPlugin()){toast('Ads are only available in the app','',2000);return;}
   if(await showRewardedAd()){
     addCoins(50);
-    toast('📺 +50 coins!','green',2000);
+    rewardGranted('🪙','+50 coins',`Balance: ${PD.coins} coins`);
   }
 }
 
@@ -4281,6 +4316,26 @@ function startAmbientLeaves(){
     p.style.animationTimingFunction='linear';
     document.body.appendChild(p);setTimeout(()=>p.remove(),24000);
   },5000);
+}
+
+// ─── Reward granted popup ────────────────────────
+// Shown only after the ad SDK confirms the reward, so the player knows it was credited.
+let rewardGrantedTimer=null;
+function rewardGranted(icon,amount,detail){
+  const el=document.getElementById('reward-granted');
+  if(!el) return;
+  document.getElementById('rg-icon').textContent=icon;
+  document.getElementById('rg-amount').textContent=amount;
+  document.getElementById('rg-detail').textContent=detail||'Thanks for watching!';
+  el.classList.remove('show');void el.offsetWidth;el.classList.add('show'); // restart the pop animation
+  playSound('win');haptic('success');
+  spawnParticles(16,window.innerWidth/2,window.innerHeight*0.45);
+  clearTimeout(rewardGrantedTimer);
+  rewardGrantedTimer=setTimeout(closeRewardGranted,4000);
+}
+function closeRewardGranted(){
+  clearTimeout(rewardGrantedTimer);
+  document.getElementById('reward-granted')?.classList.remove('show');
 }
 
 // ═══════════════════════════════════════════════════════════════

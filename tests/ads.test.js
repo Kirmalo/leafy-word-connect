@@ -78,6 +78,7 @@ function makeAdMob(opts = {}) {
 function makeGame(adOpts) {
   const AdMob = makeAdMob(adOpts);
   const toasts = [];
+  const popups = []; // reward-granted popups shown to the player
   const elements = {
     'settings-privacy-options': { style: { display: 'none' } },
     'screen-game': { classList: { contains: () => false } },
@@ -90,6 +91,7 @@ function makeGame(adOpts) {
     document: { getElementById: id => elements[id] || null, body: { classList: { add() {}, remove() {} } } },
     PD: { coins: 100, powerups: { hint: 0 }, streakShield: 0, settings: { noAds: false } },
     toast: msg => toasts.push(msg),
+    rewardGranted: (icon, amount, detail) => popups.push(amount),
     save() {}, renderPuTray() {}, renderShop() {}, haptic() {},
     todayStr: () => ctx.__today || '2026-11-29',
     addCoins(n) { ctx.PD.coins += n; },
@@ -100,7 +102,7 @@ function makeGame(adOpts) {
       showInterstitialAd,prepareInterstitialAd,showBannerAd,hideBannerAd,
       AD_STATE,REWARDED_DAILY_CAP,INTERSTITIAL_MIN_GAP_MS,
       setInterstitialReady:v=>{interstitialReady=v;}};`, ctx);
-  return { ctx, api: ctx.api, AdMob, toasts };
+  return { ctx, api: ctx.api, AdMob, toasts, popups };
 }
 
 // ── Scenarios ────────────────────────────────────────────────────────────────
@@ -111,13 +113,14 @@ test('Coins ad watched to the end → +50 coins', async () => {
   const g = makeGame(); await g.api.initAdMob();
   await g.api.watchAdForCoins();
   assert.strictEqual(g.ctx.PD.coins, 150);
-  assert.ok(g.toasts.some(t => t.includes('+50')), 'shows a +50 confirmation toast');
+  assert.deepStrictEqual(g.popups, ['+50 coins'], 'shows the "Reward granted" popup');
 });
 
 test('Coins ad closed early → no coins', async () => {
   const g = makeGame({ behaviour: 'close-early' }); await g.api.initAdMob();
   await g.api.watchAdForCoins();
   assert.strictEqual(g.ctx.PD.coins, 100);
+  assert.strictEqual(g.popups.length, 0, 'no "Reward granted" popup');
 });
 
 test('Ad fails to load → no coins, "not available" message', async () => {
@@ -140,12 +143,14 @@ test('Hints ad watched → +3 hints; closed early → nothing', async () => {
   g.AdMob.behaviour = 'close-early';
   await g.api.watchAdForHints();
   assert.strictEqual(g.ctx.PD.powerups.hint, 3);
+  assert.deepStrictEqual(g.popups, ['+3 Hints']);
 });
 
 test('Streak shield ad watched → +1 shield', async () => {
   const g = makeGame(); await g.api.initAdMob();
   await g.api.watchAdForShield();
   assert.strictEqual(g.ctx.PD.streakShield, 1);
+  assert.deepStrictEqual(g.popups, ['+1 Streak Shield']);
 });
 
 test('Double-coins helper (win screen) returns true only when rewarded', async () => {
@@ -162,6 +167,14 @@ test('Listeners are cleaned up after every ad (no duplicate rewards later)', asy
   await g.api.watchAdForCoins();
   assert.strictEqual(g.AdMob.listenerCount(), 0);
   assert.strictEqual(g.ctx.PD.coins, 150);
+});
+
+test('Failed ads never show the "Reward granted" popup', async () => {
+  for (const behaviour of ['close-early', 'load-fail', 'show-fail']) {
+    const g = makeGame({ behaviour }); await g.api.initAdMob();
+    await g.api.watchAdForCoins(); await g.api.watchAdForHints(); await g.api.watchAdForShield();
+    assert.strictEqual(g.popups.length, 0, behaviour);
+  }
 });
 
 test('Daily cap: rewards stop after the cap, reset the next day', async () => {

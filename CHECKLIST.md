@@ -145,6 +145,7 @@ All of these are either non-words or unformable from the wheel. Replace each wit
   - **Limits:** daily cap with reset the next day, and the 90 s interstitial gap.
   - **Consent and banner:** consent gating, the privacy options button, banner hide/resume.
   - A mutation check (bringing back the old misspelled reward event) makes 6 of the 13 tests fail.
+- [x] **N9** "Reward granted" popup (`rewardGranted()`): after any rewarded ad pays out (coins, hints, shield, double coins) a card shows what was credited, with sound, haptic and particles. It closes with Collect, a tap outside, Back, or after 4 s. It never shows for a failed or closed-early ad (covered by `npm run test:ads`).
 - [x] **N8** App logo: a gold letter wheel spelling LEAF around a green leaf, on a deep-forest background. The sources are SVGs in `assets/source/`; `npm run icons` regenerates the adaptive, legacy and round icons, the splash screens (light and dark) and `assets/play-store-icon-512.png`.
 ---
 
