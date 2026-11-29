@@ -140,6 +140,12 @@ All of these are either non-words or unformable from the wheel. Replace each wit
   - Shuffle uses Fisher–Yates.
 - [x] **N6** Release tooling: `npm run release` builds the signed AAB (checks the keystore env vars, finds JDK 21, warns about test ad IDs). `versionName` is set to 1.0.0. The privacy link points at the live GitHub Pages URL.
 
+- [x] **N7** `npm run test:ads` runs 13 scenarios: the real ad code from `wordconnect.html` against a fake AdMob plugin.
+  - **Rewards:** paid only on the SDK's Rewarded event (coins, hints, shield, double coins); nothing for a closed-early, failed-to-load or failed-to-show ad; listeners cleaned up after every ad.
+  - **Limits:** daily cap with reset the next day, and the 90 s interstitial gap.
+  - **Consent and banner:** consent gating, the privacy options button, banner hide/resume.
+  - A mutation check (bringing back the old misspelled reward event) makes 6 of the 13 tests fail.
+- [x] **N8** App logo: a gold letter wheel spelling LEAF around a green leaf, on a deep-forest background. The sources are SVGs in `assets/source/`; `npm run icons` regenerates the adaptive, legacy and round icons, the splash screens (light and dark) and `assets/play-store-icon-512.png`.
 ---
 
 ## ✅ Already Done (reference)

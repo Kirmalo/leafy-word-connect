@@ -80,7 +80,7 @@ Go to [https://play.google.com/console](https://play.google.com/console) → Cre
 ### Required assets:
 | Asset | Size | Notes |
 |-------|------|-------|
-| App icon | 512×512 px PNG | No rounded corners (Play adds them) |
+| App icon | 512×512 px PNG | Ready: `assets/play-store-icon-512.png` (regenerate with `npm run icons`) |
 | Feature graphic | 1024×500 px PNG/JPG | Shown at top of listing |
 | Phone screenshots | Min 2, max 8 | Min 1080×1920, max 3840×2160 |
 | Short description | Max 80 chars | |
