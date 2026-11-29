@@ -106,7 +106,7 @@ All of these are either non-words or unformable from the wheel. Replace each wit
 - [x] **P1** `isWord()` accepts regular inflections of DICT words: -S/-ES/-IES plurals and -ED/-D/-IED/doubled-consonant past tenses (CATS, PETALS, BOXES, BERRIES, CARED, TRIED, HOPPED). It rejects FLYS-style forms, -ED on 3-letter bases (CATED), and anything blocked. Also added MOST, SEA, TACO, NEWS, ENDS, USES, MANGO(S), TIED, LIARS to DICT.
 - [x] **P2** App lifecycle: on `visibilitychange`/`pagehide` the game pauses (shows Resume; stops the Blitz timer and wheel animation), the garden animation stops, and audio is suspended and resumed. The stuck-hint timer and ambient leaves don't run while hidden.
 - [x] **P3** `hiDPI()` sizes canvases at `devicePixelRatio` (capped at 3×): all `draw*` button/tile functions, the wheel, crossword, word bubble, toasts, theme chips and scene background. The garden canvas is unchanged (its hit-testing reads the backing size).
-- [x] **P4** Back button: on the home screen the first press shows "Press back again to exit" and the second exits the app. Every other screen still goes back. The review prompt closes on back.
+- [x] **P4** Back button (via `@capacitor/app` backButton listener — without it Android closed the app on any press): on the home screen the first press shows "Press back again to exit" and the second exits the app. Every other screen still goes back. The review prompt closes on back.
 - [x] **P5** `touchcancel`, window blur and app hide drop a half-finished swipe without submitting it.
 - [x] **P6** Economy:
   - Replays of a cleared campaign level pay 20% coins and 50% XP. The speed bonus pays only on a first clear or a star improvement.

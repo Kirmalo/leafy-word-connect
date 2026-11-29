@@ -3428,15 +3428,25 @@ function handleBackPress(){
     armBackHistory();
     return;
   }
-  // On the home screen: first press warns, second press exits the app. The history
-  // entry was just consumed and is not re-pushed, so the next Android back closes the app.
+  // On the home screen: first press warns, second press (within 2 s) exits the app.
+  const AppPl=window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.Plugins?.App;
+  if(AppPl){
+    if(backExitPending){AppPl.exitApp();return;}
+    backExitPending=true;
+    toast('Press back again to exit','',2000);
+    clearTimeout(backExitTimer);
+    backExitTimer=setTimeout(()=>{backExitPending=false;},2000);
+    return;
+  }
+  // Browser fallback: the history entry was just consumed and is not re-pushed,
+  // so the next back leaves the page.
   backHistoryArmed=false;
   toast('Press back again to exit','',2000);
   clearTimeout(backExitTimer);
   backExitTimer=setTimeout(armBackHistory,2000); // re-arm if they don't press again
 }
 // One extra history entry lets Android's back button arrive as a popstate event
-let backHistoryArmed=false,backExitTimer=null;
+let backHistoryArmed=false,backExitTimer=null,backExitPending=false;
 function armBackHistory(){
   if(backHistoryArmed) return;
   history.pushState(null,'',location.href);
@@ -5325,6 +5335,9 @@ window.addEventListener('load',()=>{
       handleBackPress();
     }
   });
+  if(window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.Plugins?.App){
+    window.Capacitor.Plugins.App.addListener('backButton',()=>handleBackPress());
+  }
   window.addEventListener('popstate',()=>{backHistoryArmed=false;handleBackPress();});
   // Push a history state so popstate fires on Android back
   armBackHistory();
