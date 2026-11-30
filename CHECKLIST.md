@@ -106,7 +106,7 @@ All of these are either non-words or unformable from the wheel. Replace each wit
 - [x] **P1** `isWord()` accepts regular inflections of DICT words: -S/-ES/-IES plurals and -ED/-D/-IED/doubled-consonant past tenses (CATS, PETALS, BOXES, BERRIES, CARED, TRIED, HOPPED). It rejects FLYS-style forms, -ED on 3-letter bases (CATED), and anything blocked. Also added MOST, SEA, TACO, NEWS, ENDS, USES, MANGO(S), TIED, LIARS to DICT.
 - [x] **P2** App lifecycle: on `visibilitychange`/`pagehide` the game pauses (shows Resume; stops the Blitz timer and wheel animation), the garden animation stops, and audio is suspended and resumed. The stuck-hint timer and ambient leaves don't run while hidden.
 - [x] **P3** `hiDPI()` sizes canvases at `devicePixelRatio` (capped at 3×): all `draw*` button/tile functions, the wheel, crossword, word bubble, toasts, theme chips and scene background. The garden canvas is unchanged (its hit-testing reads the backing size).
-- [x] **P4** Back button: on the home screen the first press shows "Press back again to exit" and the second exits the app. Every other screen still goes back. The review prompt closes on back.
+- [x] **P4** Back button (via `@capacitor/app` backButton listener — without it Android closed the app on any press): on the home screen the first press shows "Press back again to exit" and the second exits the app. Every other screen still goes back. The review prompt closes on back.
 - [x] **P5** `touchcancel`, window blur and app hide drop a half-finished swipe without submitting it.
 - [x] **P6** Economy:
   - Replays of a cleared campaign level pay 20% coins and 50% XP. The speed bonus pays only on a first clear or a star improvement.
@@ -114,6 +114,39 @@ All of these are either non-words or unformable from the wheel. Replace each wit
   - Daily achievements count only `YYYY-MM-DD` keys (`countDailyPuzzles()`).
   - The flash challenge's "pending" state is kept in memory only; stale saved `pending` keys are removed on load.
 
+---
+
+## 🟢 GROUP 8 — Difficulty, Ads, Polish, Release Tooling (2026-11-29)
+
+- [x] **N1** Difficulty curve:
+  - Worlds 1–4 keep 6-letter wheels and 3 targets.
+  - Herbs has 4 targets, and Harvest and Night have 5 (still 6-letter wheels).
+  - Autumn, Deep Sea and Cosmos use **7-letter wheels**: 5 targets in Autumn, 6 in Deep Sea and Cosmos.
+  - Every grid stays connected and at most 10×9 cells.
+  - Obscure bonus words were replaced in all worlds, and every WOTD entry except SOLAR (below) can be found in its world.
+  - DICT now allows 7-letter words, and 58 words were added.
+  - Known leftovers: Aurora (2 bonus words) and Twilight Hour (3) can't get more without changing world 4 targets. The WOTD SOLAR still can't be made from any Sky wheel (it was already broken).
+- [x] **N2** Rewarded ads:
+  - Watch an ad to double the level's coins on the win screen (once per win).
+  - Watch an ad for a free Streak Shield in the shop.
+  - Daily cap of 10 rewarded ads (`REWARDED_DAILY_CAP`).
+- [x] **N3** Interstitial pacing: shown on the Next/Back tap (never over the win screen), with at least 90 s between full-screen ads (`INTERSTITIAL_MIN_GAP_MS`).
+- [x] **N4** Real-money items (coin packs, Remove Ads) are hidden while `IAP_ENABLED=false`; `buyIAP` is still a stub until Play Billing is added.
+- [x] **N5** Polish:
+  - `@capacitor/haptics` installed, so the existing `haptic()` calls now buzz on Android.
+  - Cinzel and Nunito are embedded (OFL), so fonts work offline; the source woff2 files are in `fonts/`.
+  - Safe-area insets on screens, overlays and toasts (`viewport-fit=cover`), and zoom is no longer blocked.
+  - `prefers-reduced-motion` is honoured.
+  - Shuffle uses Fisher–Yates.
+- [x] **N6** Release tooling: `npm run release` builds the signed AAB (checks the keystore env vars, finds JDK 21, warns about test ad IDs). `versionName` is set to 1.0.0. The privacy link points at the live GitHub Pages URL.
+
+- [x] **N7** `npm run test:ads` runs 13 scenarios: the real ad code from `wordconnect.html` against a fake AdMob plugin.
+  - **Rewards:** paid only on the SDK's Rewarded event (coins, hints, shield, double coins); nothing for a closed-early, failed-to-load or failed-to-show ad; listeners cleaned up after every ad.
+  - **Limits:** daily cap with reset the next day, and the 90 s interstitial gap.
+  - **Consent and banner:** consent gating, the privacy options button, banner hide/resume.
+  - A mutation check (bringing back the old misspelled reward event) makes 6 of the 13 tests fail.
+- [x] **N9** "Reward granted" popup (`rewardGranted()`): after any rewarded ad pays out (coins, hints, shield, double coins) a card shows what was credited, with sound, haptic and particles. It closes with Collect, a tap outside, Back, or after 4 s. It never shows for a failed or closed-early ad (covered by `npm run test:ads`).
+- [x] **N8** App logo: a gold letter wheel spelling LEAF around a green leaf, on a deep-forest background. The sources are SVGs in `assets/source/`; `npm run icons` regenerates the adaptive, legacy and round icons, the splash screens (light and dark) and `assets/play-store-icon-512.png`.
 ---
 
 ## ✅ Already Done (reference)

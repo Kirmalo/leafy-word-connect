@@ -6,14 +6,21 @@
   "scripts": {
     "build": "node scripts/build.js",
     "sync": "npm run build && npx cap sync",
-    "android": "npm run sync && npx cap open android"
+    "android": "npm run sync && npx cap open android",
+    "release": "node scripts/release.js",
+    "test:ads": "node tests/ads.test.js",
+    "icons": "node scripts/make-icons.js"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.5.1",
     "@capacitor/android": "^8.6.3",
-    "@capacitor/core": "^8.6.3"
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/local-notifications": "^8.3.1"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.6.3"
   }
 }
