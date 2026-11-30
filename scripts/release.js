@@ -18,10 +18,11 @@ if (!fs.existsSync(process.env.KEYSTORE_PATH)) {
   process.exit(1);
 }
 
-const html = fs.readFileSync(path.join(root, 'wordconnect.html'), 'utf8');
-const manifest = fs.readFileSync(path.join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
-if (html.includes('ca-app-pub-3940256099942544') || manifest.includes('ca-app-pub-3940256099942544')) {
-  console.warn('\n⚠️  wordconnect.html still uses Google TEST ad IDs (AD_UNITS in wordconnect.html and/or AndroidManifest.xml) — replace them before uploading.\n');
+// Release must use the real AdMob app ID (debug keeps Google's test app; see android/app/build.gradle)
+const gradle = fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8');
+if (!/release \{[^}]*admobAppId: "ca-app-pub-(?!3940256099942544)/.test(gradle)) {
+  console.error('Release build is not set to the real AdMob app ID (android/app/build.gradle).');
+  process.exit(1);
 }
 
 const env = { ...process.env };
@@ -36,7 +37,7 @@ if (!env.JAVA_HOME) {
 console.log('JAVA_HOME = ' + (env.JAVA_HOME || '(not set — using java on PATH)'));
 
 const run = (cmd, cwd = root) => execSync(cmd, { cwd, env, stdio: 'inherit' });
-run('node scripts/build.js');
+run('node scripts/build.js --release');
 run('npx cap sync android');
 const gradlew = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
 const tasks = process.argv.includes('--apk') ? 'bundleRelease assembleRelease' : 'bundleRelease';

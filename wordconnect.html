@@ -4260,22 +4260,22 @@ function buyStreakShield(){
 }
 // ─────────────────────────────────────────────────────────────
 //  AdMob ad unit IDs
-//  ⚠️  Replace ALL values below with real IDs from AdMob console
-//      before submitting to Play Store.
-//      Real IDs: https://apps.admob.com → Apps → Ad Units
+//  Debug builds use Google test units (no revenue, safe to tap).
+//  `npm run release` flips AD_RELEASE to true in www/index.html, so only
+//  the signed Play build requests the real units. Never tap your own real ads.
 // ─────────────────────────────────────────────────────────────
-const AD_UNITS = {
-  // Test IDs (safe for development — show test ads, no revenue)
+const AD_RELEASE=false; // set to true by scripts/build.js --release; leave false here
+const AD_UNITS_REAL = {
+  banner:       'ca-app-pub-3661688224543291/9494860293', // home-banner
+  interstitial: 'ca-app-pub-3661688224543291/7861893628', // level-complete
+  rewarded:     'ca-app-pub-3661688224543291/2274845823', // rewarded
+};
+const AD_UNITS_TEST = {
   banner:       'ca-app-pub-3940256099942544/6300978111',
   interstitial: 'ca-app-pub-3940256099942544/1033173712',
   rewarded:     'ca-app-pub-3940256099942544/5224354917',
 };
-// When you have real IDs, replace the object above with:
-// const AD_UNITS = {
-//   banner:       'ca-app-pub-XXXXXXXXXXXXXXXX/NNNNNNNNNN',
-//   interstitial: 'ca-app-pub-XXXXXXXXXXXXXXXX/NNNNNNNNNN',
-//   rewarded:     'ca-app-pub-XXXXXXXXXXXXXXXX/NNNNNNNNNN',
-// };
+const AD_UNITS = AD_RELEASE ? AD_UNITS_REAL : AD_UNITS_TEST;
 
 // ─── AdMob runtime ───────────────────────────────
 // Flow: initialize → UMP consent (EEA/UK) → only request ads if canRequestAds.
