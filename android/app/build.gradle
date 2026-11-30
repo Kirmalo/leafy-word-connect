@@ -32,7 +32,12 @@ android {
         }
     }
     buildTypes {
+        // AdMob app ID: Google test app for debug, the real Leafy Word Connect app for release
+        debug {
+            manifestPlaceholders = [admobAppId: "ca-app-pub-3940256099942544~3347511713"]
+        }
         release {
+            manifestPlaceholders = [admobAppId: "ca-app-pub-3661688224543291~5747186975"]
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release

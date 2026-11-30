@@ -17,7 +17,7 @@ function slice(startMarker, endMarker) {
   return html.slice(a, b);
 }
 // The ad module (AD_UNITS → just before the LEADERBOARD section) and the hint-ad handler
-const adModule = slice('const AD_UNITS = {', '// ═══════════════════════════════════════════════════════════════\n//  LEADERBOARD');
+const adModule = slice('const AD_RELEASE=false;', '// ═══════════════════════════════════════════════════════════════\n//  LEADERBOARD');
 const hintFn = slice('async function watchAdForHints(){', '\n// ─── INTERACTION');
 
 // ── Fake AdMob plugin ────────────────────────────────────────────────────────
