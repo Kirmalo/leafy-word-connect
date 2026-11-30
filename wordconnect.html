@@ -919,7 +919,6 @@ body.has-banner .screen{padding-bottom:132px;} /* nav (52) + adaptive banner (~6
         <div class="hero-title">Leafy Word<br>Connect</div>
         <div class="hero-sub">The Ultimate Word Game</div>
       </div>
-      <div class="home-gear-btn" onclick="openSettings()">⚙️</div>
     </div>
     <div class="gem-row">
       <div class="gem-stat" id="gem-levels"><canvas></canvas><div class="gv"><div class="gem-num" id="gn-levels">0</div><div class="gem-lbl">Levels</div></div></div>
@@ -1355,6 +1354,9 @@ body.has-banner .screen{padding-bottom:132px;} /* nav (52) + adaptive banner (~6
   </div>
   <div class="nav-tab" id="nav-shop" onclick="navTo('shop')">
     <span class="nav-icon">🛒</span><span class="nav-label">Shop</span>
+  </div>
+  <div class="nav-tab" id="nav-settings" onclick="openSettings()">
+    <span class="nav-icon">⚙️</span><span class="nav-label">Settings</span>
   </div>
 </div>
 
@@ -3668,9 +3670,12 @@ function handleBackPress(){
   const rp=document.getElementById('review-prompt');
   if(rp){rp.remove();armBackHistory();return;}
   // Otherwise navigate back in stack
-  const prev=NAV_STACK.pop();
-  if(prev||!document.getElementById('screen-home').classList.contains('active')){
-    navTo(prev||'home');
+  // Home is the root: back from home always goes to the exit prompt
+  const onHome=document.getElementById('screen-home').classList.contains('active');
+  if(onHome) NAV_STACK.length=0;
+  const prev=onHome?null:NAV_STACK.pop();
+  if(!onHome){
+    navTo(prev||'home',true);
     armBackHistory();
     return;
   }
@@ -4831,13 +4836,14 @@ const NAV_MAP={home:'home',map:'map',garden:'garden',achievements:'achievements'
 
 // Navigation history stack for back button
 const NAV_STACK=[];
-function navTo(id){
+function navTo(id,fromBack){
   if(typeof armBackHistory==='function'&&id!=='home') armBackHistory();
   // Stop garden animation when leaving
   if(id!=='garden') stopGardenAnimation();
   // Push to stack (don't push same screen or game)
   const current=document.querySelector('.screen.active')?.id?.replace('screen-','');
-  if(current&&current!==id&&current!=='game') NAV_STACK.push(current);
+  if(id==='home') NAV_STACK.length=0; // home is the root of the back stack
+  else if(!fromBack&&current&&current!==id&&current!=='game') NAV_STACK.push(current);
   if(NAV_STACK.length>10) NAV_STACK.shift();
 
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -4862,7 +4868,7 @@ function navTo(id){
 }
 function navBack(){
   const prev=NAV_STACK.pop();
-  if(prev) navTo(prev);
+  if(prev) navTo(prev,true);
   else navTo('home');
 }
 
